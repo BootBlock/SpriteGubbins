@@ -79,7 +79,7 @@ jobs:
         # package.json with the same parser the build will use. The Node still comes from `.nvmrc`,
         # as it does in every job of the gate in tests.yml, so a release runs on the toolchain the
         # project declares rather than whatever the runner image ships.
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
 
@@ -231,7 +231,7 @@ jobs:
         # The release notes are written by a TypeScript script node runs directly. It uses only
         # node's own modules, so nothing is installed. The Node comes from `.nvmrc`, as it does in
         # every other job.
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
 

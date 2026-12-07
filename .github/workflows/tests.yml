@@ -112,7 +112,7 @@ jobs:
         # No `cache: npm` — this job installs nothing. The scanner has no dependencies and reads
         # only git. It does need this Node: it is TypeScript run directly, so the runtime has to be
         # one that strips types, which is why the version is still pinned.
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
 
@@ -160,7 +160,7 @@ jobs:
           ref: ${{ github.sha }}
 
       - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           # The Node, and so the npm, a developer is told to use. `npm ci` never rewrites the
           # lockfile, so it could not notice an npm that disagrees with it; `engine-strict` in
@@ -209,7 +209,7 @@ jobs:
           ref: ${{ github.sha }}
 
       - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -291,7 +291,7 @@ jobs:
           ref: ${{ github.sha }}
 
       - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
