@@ -6,10 +6,9 @@ name: Deploy to GitHub Pages
 #
 # There is no version box, and the `release` job writes no commit. The version a release carries is
 # whatever `package.json` already declares, so bumping it is an ordinary change: edit the field in
-# a worktree, run the gate, land it on `main`, then dispatch this. `main` requires four status
-# checks on whatever reaches it, and a commit this workflow wrote with `GITHUB_TOKEN` can never
-# have them — a `GITHUB_TOKEN` push raises no events, so nothing would ever run on it. A release
-# commit is a commit, and issue #297 is precisely about an unchecked one reaching `main`.
+# a worktree, run the gate, land it on `main`, then dispatch this. A commit this workflow wrote would
+# reach `main` with no gate run on it at all, and issue #297 is precisely about an unchecked commit
+# reaching `main`.
 #
 # What the `release` job still does is refuse a release that cannot be recorded: a malformed
 # version, or one whose `v<version>` tag already names a different commit. Re-deploying the same
@@ -25,9 +24,8 @@ name: Deploy to GitHub Pages
 # stopping a broken or credential-carrying commit reaching every user's device in one click.
 #
 # The gate itself is `tests.yml`, as it is in the sibling Gubbins repository: a reusable workflow
-# this one invokes, which also runs on every push to every branch. Only that second half is new
-# here. Publishing is still manual and still this file's alone — what changed is that a commit no
-# longer waits for a release to find out whether it passes.
+# this one invokes, which otherwise runs only when somebody starts it by hand. Publishing is manual
+# and is this file's alone.
 on:
   workflow_dispatch:
 
@@ -119,9 +117,7 @@ jobs:
 
   # The gate, which is one definition rather than this file's own copy of it.
   #
-  # These jobs used to be inlined here, with a note saying they were inlined because Sprite Gubbins
-  # had no push or pull-request workflow to delegate to. It has one now — `tests.yml` runs the same
-  # secret scan, type-check, lint, format check, unit tests and build on every push — so the
+  # `tests.yml` holds the secret scan, type-check, lint, format check, unit tests and build, and the
   # deploy calls it instead of restating it. One definition means a check added to the gate is a
   # check a release runs, without anybody remembering to add it twice.
   #
@@ -129,7 +125,7 @@ jobs:
   # commit — the ref this run was dispatched against. That is the commit `release` resolved, the
   # commit the build ships and the commit the tag records.
   #
-  # It runs even though `main` has already gated this commit, and that is the point: any ref can be
+  # Nothing on GitHub has gated this commit before: no push starts the gate. Any ref can be
   # dispatched, including an unmerged branch, and this is the app's only publish path.
   gate:
     name: Gate

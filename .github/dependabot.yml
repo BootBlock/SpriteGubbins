@@ -15,9 +15,8 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    # Every bump's branch runs the full gate through `tests.yml`, and `main` requires those four
-    # checks, so a bump that breaks the build cannot be merged at all. `dependabot-auto-merge.yml`
-    # turns on auto-merge for each one, so a green bump lands without waiting to be noticed.
+    # Nothing on GitHub tests a bump or merges it. Run the local gate on its branch, or start
+    # `tests.yml` on it by hand, before you merge it.
     labels:
       - dependencies
       - 'area: dependencies'

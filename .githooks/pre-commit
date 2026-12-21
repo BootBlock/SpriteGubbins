@@ -11,10 +11,10 @@
 # It is a local first line of defence, not a guarantee — a --no-verify commit, or a clone that
 # never ran `npm install`, skips it entirely. `npm run lint`, `npm run format:check` and
 # `node scripts/secret-scan.ts` in its `--diff` and `--commits` modes are the authoritative
-# equivalents, the second reading every pushed commit rather than the tip alone, and they are what
-# the gate jobs in `.github/workflows/tests.yml` run on every push, to every branch, and again on
-# the commit a deploy is about to publish. `main` requires those jobs, so a commit this hook waved
-# through still has to pass them before it can land there.
+# equivalents, the second reading every commit in a range rather than the tip alone, and they are
+# what the gate jobs in `.github/workflows/tests.yml` run on the commit a deploy is about to publish.
+# No push starts those jobs, so a commit this hook waved through is read again only at the next
+# deploy, when it is already public.
 
 set -u
 

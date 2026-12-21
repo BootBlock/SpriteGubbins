@@ -62,16 +62,16 @@ npm run build
 npm run format
 ```
 
-Every push, to every branch, runs the same checks again in
-[tests.yml](workflows/tests.yml). `main` requires all four of them on whatever
-reaches it, so a commit whose run is red can be neither merged nor pushed there,
-and a Dependabot bump merges itself as soon as its run is green.
+GitHub runs the same checks only on demand: [tests.yml](workflows/tests.yml) starts by hand,
+and a deployment runs it on the commit it publishes. No push starts it, and GitHub does not
+stop a red commit from reaching `main`, so the local run above is the gate. A Dependabot bump
+takes the same local gate, and a person merges it.
 
 Two rules are worth repeating because the cost of missing them is unrecoverable:
 
 - **This repository is public, and a committed secret is permanent.** No API keys, tokens, private
   addresses or real personal data, in any tracked file — source, tests, fixtures, docs, comments or
-  commit messages. A pre-commit hook and a whole-tree scan in CI both look for them, but the rule
+  commit messages. A pre-commit hook and a scan before each deployment both look for them, but the rule
   is yours to keep. The app itself handles no model API key by design.
 - **The version is `0.x`, so nothing is kept alive for compatibility.** A change replaces what it
   supersedes: rename the symbol and update every call site, delete the retired option, change the

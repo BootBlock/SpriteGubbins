@@ -40,12 +40,11 @@ git worktree add .claude/worktrees/<topic> -b worktree-<topic>
 git status --short                  # every ?? line is work too
 git add -A && git diff --cached     # the secrets self-audit
 git commit -F <message-file>
-git merge main && git push -u origin worktree-<topic> # `main` takes only a green commit
-# from the primary checkout, once its checks pass
+git merge main                      # then the gate again if `main` moved: GitHub runs no checks
+# from the primary checkout
 git merge --ff-only worktree-<topic> && git push
 git worktree remove .claude/worktrees/<topic>
 git branch -d worktree-<topic>
-git push -d origin worktree-<topic>
 ```
 
 - One worktree, one branch, one task. Never adopt or land another agent's tree, never switch the

@@ -7,7 +7,7 @@
  * line of defence — but it runs only on a developer's machine, only against what a commit stages,
  * and can be skipped with `git commit --no-verify` or simply by never running `npm install` (which
  * is what wires the hook). It is a safety net, not a guarantee; the other two modes back the CI
- * gate, which runs both of them on every push.
+ * gate, which a deploy runs before it publishes and which can be started by hand.
  *
  *   node scripts/secret-scan.ts --staged             # pre-commit: what the staged diff adds
  *   node scripts/secret-scan.ts --diff <baseRef>     # what <baseRef>..HEAD adds

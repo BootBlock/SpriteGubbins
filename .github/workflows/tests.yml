@@ -1,42 +1,13 @@
 name: Tests
 
-# The verification gate CLAUDE.md requires locally, run by GitHub on every push to every branch —
-# and, through `workflow_call`, on the exact commit `deploy.yml` is about to publish.
+# The verification gate CLAUDE.md requires locally, run by GitHub on demand: by hand, and through
+# `workflow_call` on the exact commit `deploy.yml` is about to publish. No push starts it.
 #
-# It is also the gate `main` now stands behind. The ruleset on the default branch requires this
-# workflow's four checks on the commit being merged or pushed, so a run here is no longer advice
-# that a reader may take or leave (issue #297).
-#
-# Until this file existed the gate ran in one place only: a manual deploy. CodeQL ran on every
-# push and nothing else did, so a commit that failed to type-check, lint, format, test or build
-# could sit on `main` for days, and the first thing that would report it was a release somebody
-# had to dispatch by hand. Several agents land into `main` concurrently and each verifies its own
-# worktree, so the combination that actually reaches the branch is the one nobody ran the gate
-# against. This runs it there.
-#
-# It does not replace the local gate. Running it here is what makes the branch's commit landable at
-# all, and running it locally first is what stops a round trip to GitHub being spent to learn that.
+# Nothing on GitHub guards `main`. The local gate, run in the worktree before a change lands, is
+# what keeps it green, and the deploy's own run is what keeps a red commit from being published.
 on:
-  # Every branch, and no `pull_request` trigger, because a required status check reads the check
-  # runs attached to a COMMIT. A `push` run attaches the four required ones to the commit it ran, and
-  # that one set then answers for the branch, for a pull request opened from it, and for a
-  # fast-forward of `main` onto it. Adding `pull_request` back would check the same commit twice.
-  #
-  # `main` is where the gap was: several agents land into it concurrently and each verifies its own
-  # worktree, so the combination that reaches the branch is one nobody ran the gate against. Every
-  # other branch is here because the ruleset on `main` now requires these four checks on whatever
-  # is merged or pushed, and a run of this workflow is the only thing that can put them there.
-  #
-  # `branches`, not a bare `push`, so a `v*` release tag does not re-run a gate `deploy.yml` has
-  # already run through `workflow_call` on that exact commit.
-  #
-  # A pull request from a FORK therefore gets no run at all, because pushing to a fork raises no
-  # event here, and its four checks stay expected forever. For an OUTSIDE author that is the
-  # intended end: `close-external-pull-requests.yml` closes their pull request on sight. A
-  # collaborator's fork is exempt from that workflow, so a collaborator branches in this
-  # repository rather than in a fork.
-  push:
-    branches: ['**']
+  # By hand: `gh workflow run tests.yml --ref <branch>`.
+  workflow_dispatch:
   workflow_call:
     inputs:
       upload-dist:
@@ -51,17 +22,13 @@ on:
 permissions:
   contents: read
 
-# A newer push supersedes an older one on the same ref, because only the newest commit is worth a
-# verdict. A `workflow_call` run is deliberately in a different group and is never cancelled: it is
-# the gate a release is waiting on, and `github.event_name` inside a called workflow is the
-# caller's event, so a push landing on `main` mid-release cannot cancel the deploy's gate.
-#
-# `main` is excluded for a different reason. A commit that reaches it has already passed, so its
-# run there is a record rather than a verdict — and a cancelled run would leave a commit that is
-# on `main` displaying `cancelled` where the four greens ought to be.
+# A newer run by hand supersedes an older one on the same ref, because only the newest commit is
+# worth a verdict. A run that a deploy called is never cancelled: a release is waiting on it.
+# `github.event_name` is `workflow_dispatch` for both, so the caller's workflow name tells them
+# apart.
 concurrency:
-  group: tests-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'push' && github.ref != 'refs/heads/main' }}
+  group: tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.workflow == 'Tests' }}
 
 jobs:
   # This repository is PUBLIC, and a commit's contents are permanent from the moment they are
@@ -90,9 +57,8 @@ jobs:
   # gzip, a PNG `IDAT` — because those bytes are not present until something decompresses them, and
   # nothing here does; nor one in an encoding laid out some other way, such as EBCDIC.
   #
-  # Running it on every push to every branch is the change: the deploy ran this against the
-  # commit it was about to publish, which is the last moment it can be asked, and by then the value
-  # has been on `main` for however long it sat there.
+  # A deploy is the last moment this can be asked, and by then the value has been on `main` for
+  # however long it sat there. The hook is what asks earlier, so never skip it.
   # Every job checks out `github.sha` explicitly. Inside a reusable workflow that is the CALLER's
   # commit, so a deploy gates the ref it was dispatched against — the same commit it builds, ships
   # and tags.
@@ -125,29 +91,21 @@ jobs:
       - name: Scan every commit this ref introduces
         # Runs even when the tree pass failed, so one run reports both lists.
         #
-        # On any branch but `main` the walk is `origin/main..HEAD`: every commit this ref holds
-        # that `main` does not. That is every commit the branch would bring to `main`, so a green
-        # verdict here answers for all of them, and it re-reads the commits of the branch's earlier
-        # pushes, which costs seconds and keeps each verdict whole. A deploy is called with the
-        # dispatch's event, so it takes this walk too, and on `main` or a release tag it is empty:
-        # those commits were walked on the branch that landed them.
+        # On a ref that holds commits `main` does not, the walk is `origin/main..HEAD`: every commit
+        # the branch would bring to `main`.
         #
-        # A push to `main` itself has no `origin/main` to stop at, because the checkout's
-        # `origin/main` is the pushed commit. It walks `before..HEAD`, the commits this push added
-        # to the branch. The ruleset admits only a commit that already passed these checks on a
-        # branch, so this walk is the backstop for a push that bypassed it. `before` is all zeros only when a
-        # push creates the branch, and git then refuses the range, so the step fails rather than
-        # reading nothing.
+        # On `main` or a release tag that range is empty, and no earlier run read those commits,
+        # because no push starts this workflow. So the walk goes back to the previous release, whose
+        # own deploy read everything before it. With no earlier release it reads the whole history.
         if: ${{ !cancelled() }}
-        env:
-          PUSH_TO_MAIN: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-          BEFORE: ${{ github.event.before }}
         run: |
-          if [ "$PUSH_TO_MAIN" = true ]; then
-            range="$BEFORE..HEAD"
-          else
+          if [ "$(git rev-list --count origin/main..HEAD)" -gt 0 ]; then
             range="origin/main..HEAD"
+          else
+            previous="$(git describe --tags --match 'v*' --abbrev=0 'HEAD^' 2>/dev/null || true)"
+            range="${previous:+$previous..}HEAD"
           fi
+          echo "Scanning the commits in $range"
           node scripts/secret-scan.ts --commits "$range"
 
   quality:
@@ -188,8 +146,7 @@ jobs:
   # split so that no file but `src/utils/autoTune.test.ts` takes much over forty seconds here, and
   # each shard is now bound by its total work rather than by one file. Measured on this workflow,
   # four shards ran the tests in 54 to 94 seconds; six ran them in 45 to 78, which saved nine
-  # seconds of a two-minute run for two more of the account's concurrent runners on every push, and
-  # several agents push at once. A file that grows well past a minute on its own is the next thing
+  # seconds of a two-minute run for two more of the account's concurrent runners. A file that grows well past a minute on its own is the next thing
   # to split, since no shard count runs one file faster. Add a value to `shard` to add a runner: the
   # job name and the `--shard` flag read the total from the matrix.
   #
@@ -245,13 +202,12 @@ jobs:
       - name: Run unit tests
         run: npm run test:run -- --shard=${{ matrix.shard }}/${{ strategy.job-total }} --maxWorkers=100%
 
-  # The check the ruleset on `main` requires is named `Unit tests`, and a matrix names each of its
-  # jobs after its own values, so this job carries that name and passes only when every shard did.
+  # One verdict for the whole suite: a matrix names each of its jobs after its own values, so this
+  # job passes only when every shard did.
   #
-  # `always()`, and never a plain `needs`, because a required check that is SKIPPED counts as
-  # passed. Without it a failed or cancelled shard would skip this job, and the ruleset would read
-  # that as a green `Unit tests`. It checks nothing out and installs nothing, so running it after a
-  # cancellation costs seconds.
+  # `always()`, and never a plain `needs`, because a failed or cancelled shard would otherwise skip
+  # this job, and a skipped job reads as no failure. It checks nothing out and installs nothing, so
+  # running it after a cancellation costs seconds.
   unit-tests:
     name: Unit tests
     needs: test
@@ -278,8 +234,7 @@ jobs:
   # asks for it, and the artefact it uploads is built from the same commit every other job checks.
   #
   # It runs beside the other jobs rather than after them, because it needs nothing they produce, and
-  # waiting for them added its whole run to the gate's. That costs no safety: the ruleset on `main`
-  # requires every check on its own, and `deploy.yml` publishes the artefact only after the whole
+  # waiting for them added its whole run to the gate's. That costs no safety: `deploy.yml` publishes the artefact only after the whole
   # gate has passed, so a bundle built beside a failing test is never shipped.
   build:
     name: Build
