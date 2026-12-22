@@ -20,6 +20,17 @@
     <!-- Relative, not root-absolute: the site is served from /spriteGubbins/ on GitHub Pages,
          and these resolve against the document either way. -->
     <link rel="icon" href="favicon.ico" sizes="32x32" />
+    <!-- What a link to the site shows where it is shared. A reader of these resolves no relative path,
+         so the addresses are whole. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="spriteGubbins" />
+    <meta property="og:title" content="spriteGubbins" />
+    <meta
+      property="og:description"
+      content="Compose precise, model-targeted prompts for generating game sprite sheets and texture atlases."
+    />
+    <meta property="og:url" content="https://bootblock.github.io/spriteGubbins/" />
+    <meta property="og:image" content="https://bootblock.github.io/spriteGubbins/icon-512.png" />
     <!-- iOS ignores manifest icons entirely and needs its own link. -->
     <link rel="apple-touch-icon" href="icon-192.png" />
 

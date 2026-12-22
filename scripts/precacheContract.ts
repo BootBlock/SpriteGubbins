@@ -120,6 +120,9 @@
  * the shared chunk that carried `SheetStepButtons` is named after the second (15.27 kB, the step
  * buttons' “Previous sheet” and “Next sheet” among it), and the first is cut out of the chunks that
  * read it into one of its own (0.19 kB). The build reports 55 entries at 2767.79 KiB.
+ *
+ * **`projects` arrived with vite 8.4.4 and is no new code.** The newer bundler cuts a shared `projects`
+ * module out of the chunks that read it, into a chunk of its own.
  */
 export const PRECACHE_SHAPES: readonly string[] = [
   '404.html',
@@ -144,6 +147,7 @@ export const PRECACHE_SHAPES: readonly string[] = [
   'assets/database-*.js',
   'assets/iconCatalogueData-*.js',
   'assets/presets-*.js',
+  'assets/projects-*.js',
   'assets/quantiseDials-*.js',
   'assets/rolldown-runtime-*.js',
   'assets/spriteSegments-*.js',

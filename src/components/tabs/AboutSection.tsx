@@ -6,6 +6,7 @@ import {
   LICENCE_URL,
   REPOSITORY_URL,
 } from '../../constants/about.ts';
+import { AppIcon } from '../common/AppIcon.tsx';
 import { Badge } from '../common/Badge.tsx';
 import { ExternalLink } from '../common/ExternalLink.tsx';
 
@@ -26,6 +27,7 @@ export function AboutSection() {
   return (
     <section className="space-y-3 border-t border-foundry-700 pt-6">
       <div className="flex flex-wrap items-center gap-3">
+        <AppIcon className="size-12" />
         <h3 className="text-base font-bold text-tab">About</h3>
         <Badge tone="accent">v{APP_VERSION}</Badge>
       </div>

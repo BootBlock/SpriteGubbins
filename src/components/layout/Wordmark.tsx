@@ -1,4 +1,5 @@
 import { REPOSITORY_URL } from '../../constants/about.ts';
+import { AppIcon } from '../common/AppIcon.tsx';
 import { Badge } from '../common/Badge.tsx';
 
 /**
@@ -31,14 +32,7 @@ export function Wordmark() {
       title="View the spriteGubbins source code on GitHub — opens in a new tab"
       className="group flex items-center gap-3 rounded-xl"
     >
-      {/* The app's own icon, which is a finished glass tile, so nothing here frames it. */}
-      <img
-        src={`${import.meta.env.BASE_URL}icon-192.png`}
-        alt=""
-        width={48}
-        height={48}
-        className="size-12 transition-transform duration-585 group-hover:scale-105 group-hover:rotate-6"
-      />
+      <AppIcon className="size-12 transition-transform duration-585 group-hover:scale-105 group-hover:rotate-6" />
       <span>
         <span className="flex items-center gap-2 text-xl font-black tracking-tight">
           <span className="heading-spectrum animate-spectrum-pan">spriteGubbins</span>

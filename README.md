@@ -1,3 +1,5 @@
+<img src="public/icon-192.png" alt="" width="96" height="96">
+
 # spriteGubbins
 
 A local-first, offline-capable Progressive Web App for composing precise, model-targeted

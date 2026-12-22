@@ -1,6 +1,7 @@
 import { CHROME_TOOLTIPS } from '../../constants/tooltips/index.ts';
 import { useShowToast } from '../../hooks/useShowToast.ts';
 import { useUIStore } from '../../stores/useUIStore.ts';
+import { AppIcon } from '../common/AppIcon.tsx';
 import { ControlTooltip } from '../common/ControlTooltip.tsx';
 import { Button } from '../common/Button.tsx';
 
@@ -26,9 +27,9 @@ export function PWAInstallBanner() {
 
   return (
     <div className="animate-fade-in flex flex-wrap items-center justify-between gap-3 border-b border-accent/30 bg-accent/10 px-6 py-3 backdrop-blur-md">
-      <p className="text-xs text-ink-muted">
-        <span aria-hidden="true">📲</span> Install spriteGubbins to use it offline, with your prompt history
-        kept on this device.
+      <p className="flex items-center gap-2 text-xs text-ink-muted">
+        <AppIcon className="size-8" />
+        <span>Install spriteGubbins to use it offline, with your prompt history kept on this device.</span>
       </p>
 
       <div className="flex items-center gap-2">
