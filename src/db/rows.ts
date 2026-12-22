@@ -232,7 +232,7 @@ export function parseQuantisePresetRow(row: unknown): QuantisePreset | null {
  * Rejected for want of an **id or a project**, as a preset row is and for its reason — a row without a
  * project is storage edited by hand, and re-filing it would move the reader's icon into a library they
  * never chose — and for an entry `parseCustomIconEntry` refuses. **The entry is never repaired**: it is
- * the reader's own words, and a bracket or a count in it would break the prompt the moment it was
+ * the reader's own words, and a count in it would break the prompt the moment it was
  * ticked, so a hand-edited one is dropped rather than drawn.
  *
  * The same shape on both backends: the fallback stores this row verbatim, so one parser reads both.

@@ -24,7 +24,7 @@ export function unclosed(text: string): string {
 }
 
 /**
- * The refusals any one text earns on its own: its length, its brackets, a count, and a long dash in
+ * The refusals any one text earns on its own: its length, a count, and a long dash in
  * anything but the look, which is the one text that follows the line's own dash.
  */
 export function textRefusals(
@@ -36,7 +36,6 @@ export function textRefusals(
   if (text.length > CUSTOM_ICON_LIMITS[what]) {
     found.push({ field, message: CUSTOM_ICON_REFUSALS.tooLong(what, text.length) });
   }
-  if (/[[\]]/.test(text)) found.push({ field, message: CUSTOM_ICON_REFUSALS.brackets(what) });
   if (COUNT_MARKER.test(text)) found.push({ field, message: CUSTOM_ICON_REFUSALS.countMarker(what) });
   if (what !== 'look' && LINE_SEPARATOR.test(text)) {
     found.push({ field, message: CUSTOM_ICON_REFUSALS.separator(what) });

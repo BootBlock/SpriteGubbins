@@ -60,7 +60,7 @@ function readVariants(value: unknown): readonly CustomIconVariantDraft[] | null 
 
 /**
  * A stored library entry, on its own: its fields read by {@link readCustomIconDraft} and then held to
- * `checkCustomIcon` with no roster and no library beside it, so a bracket, a count, a dash or a slot
+ * `checkCustomIcon` with no roster and no library beside it, so a count, a dash or a slot
  * the catalogue or the overlay sheet answers to is refused here as the form would refuse it. The slot
  * name is derived again from the role rather than trusted from storage.
  *

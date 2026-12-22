@@ -163,13 +163,13 @@ describe('CustomIconForm — refusals', () => {
     expect(picks()).toEqual(cataloguePicks(['heal-minor']));
   });
 
-  it('refuses a look citing a section as it is typed, and adds nothing', async () => {
+  it('refuses a look holding a count as it is typed, and adds nothing', async () => {
     const user = userEvent.setup({ delay: null });
     render(<CustomIconForm entry={null} onClose={vi.fn()} />);
     await user.type(role(), RELIC.role);
-    await user.type(look(), 'a relic [[SEC:X]');
+    await user.type(look(), 'a relic x5');
 
-    expect(look()).toHaveAccessibleDescription(CUSTOM_ICON_REFUSALS.brackets('look'));
+    expect(look()).toHaveAccessibleDescription(CUSTOM_ICON_REFUSALS.countMarker('look'));
     await user.click(add());
     expect(look()).toHaveFocus();
     expect(picks()).toEqual(cataloguePicks(['heal-minor']));

@@ -117,17 +117,21 @@ describe('checkCustomIcon — what it refuses', () => {
   it.each([
     ['role', { role: 'Relic [SEC:X]' }],
     ['look', { look: 'a relic [SEC:X]' }],
-    ['firstState', { states: ['[SEC:X]', 'off'] as const }],
-    ['secondState', { states: ['on', 'off]'] as const }],
-  ] as const)(
-    'refuses a square bracket in the %s, which the compiler would read as a citation',
-    (field, draft) => {
-      const found = checkCustomIcon({ ...RELIC_DRAFT, ...draft }, [], null, []);
-      expect(found.entry).toBeNull();
-      expect(found.refusals.map((refusal) => refusal.field)).toContain(field);
-      expect(found.refusals.map((refusal) => refusal.message).join(' ')).toContain('square bracket');
-    },
-  );
+    ['states', { states: ['[on]', '[off]'] }],
+    [
+      'variants',
+      {
+        variants: [
+          { name: '[small]', look: 'a vial [SEC:X]' },
+          { name: 'large', look: '' },
+        ],
+      },
+    ],
+  ] as const)('accepts a square bracket in the %s, which the compiler writes as typed', (_what, draft) => {
+    const found = checkCustomIcon({ ...RELIC_DRAFT, ...draft }, [], null, []);
+    expect(found.refusals).toEqual([]);
+    expect(found.entry).not.toBeNull();
+  });
 
   it('refuses a state with no plain letter or digit, and two states of one name', () => {
     expect(messages({ states: ['', '…'] })).toEqual([
@@ -179,7 +183,7 @@ describe('checkCustomIcon — what it refuses', () => {
 
   it('reports every refusal at once, and makes no entry', () => {
     const found = checkCustomIcon(
-      { ...RELIC_DRAFT, role: '', look: '[x]', kind: 'SPELL', school: null },
+      { ...RELIC_DRAFT, role: '', look: 'a relic x5', kind: 'SPELL', school: null },
       [],
       null,
       [],
@@ -325,7 +329,6 @@ describe('checkCustomIcon — a family of variants', () => {
     ['a semicolon', 'a vial; a cap', CUSTOM_ICON_REFUSALS.variantSemicolon],
     ['the line’s dash', 'a vial — capped', CUSTOM_ICON_REFUSALS.separator('variantLook')],
     ['a count', 'a vial x3', CUSTOM_ICON_REFUSALS.countMarker('variantLook')],
-    ['a bracket', 'a vial [SEC:X]', CUSTOM_ICON_REFUSALS.brackets('variantLook')],
     ['too many characters', 'a'.repeat(81), CUSTOM_ICON_REFUSALS.tooLong('variantLook', 81)],
   ])(
     'refuses %s in a member’s look, which would move its words into the next member or the look',

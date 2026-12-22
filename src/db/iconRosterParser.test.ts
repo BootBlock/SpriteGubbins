@@ -115,9 +115,6 @@ describe('parseIconRoster — the reader’s own entries', () => {
   });
 
   it.each([
-    ['[SEC:X] in its look', { look: 'a relic marked [SEC:X]' }],
-    ['[SEC:X] in its role', { role: 'Relic [SEC:X]' }],
-    ['a bracket in a state', { states: ['on', '[off]'] }],
     ['a count in its role', { role: 'Arrow ×5' }],
     ['a count in its look', { look: 'bolt x3' }],
     ['the line’s dash in its role', { role: 'Relic — fire' }],

@@ -12,7 +12,7 @@ import { createMemoryStorage, type WebStorageLike } from './webStorage.ts';
 
 /**
  * The reader's own icons on the localStorage fallback: through the session, the prompt history, a saved
- * preset and the library pack, and a hand-edited entry the compiler would throw on dropped on the way in.
+ * preset and the library pack, and a hand-edited entry the form would refuse dropped on the way in.
  *
  * `sqliteBackendCustomIcons.test.ts` holds the same on the other backend.
  */
@@ -88,7 +88,7 @@ describe('LocalStorageBackend — icons of the reader’s own', () => {
     expect(preset?.subject).toEqual(customIconSubject());
   });
 
-  it('drops a stored entry citing a section, so the restored set compiles', async () => {
+  it('drops a stored entry the form would refuse, and restores the rest of the set', async () => {
     storage.setItem(
       STORAGE_KEYS.studioSession,
       JSON.stringify({ category: 'ICON', subject: hostileStoredSubject(), output: DEFAULT_OUTPUT_CONFIG }),
@@ -99,7 +99,7 @@ describe('LocalStorageBackend — icons of the reader’s own', () => {
     if (subject === undefined) throw new Error('the session did not load');
     // The first icon sheet, which opens the series and draws the reader's own entries.
     const prompt = generatePrompt('ICON', subject, { ...DEFAULT_OUTPUT_CONFIG, sheetIndex: 0 });
-    expect(prompt).not.toContain('[SEC:');
+    expect(prompt).not.toContain('Hostile relic');
     expect(prompt).toContain('Nightcity Keycard Relic ×1');
   });
 });
