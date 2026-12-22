@@ -1,4 +1,4 @@
-import type { TargetModel } from '../types/output.ts';
+import type { CanvasDelivery, TargetModel } from '../types/output.ts';
 
 /**
  * Midjourney's version flag.
@@ -27,6 +27,37 @@ import type { TargetModel } from '../types/output.ts';
 export const MIDJOURNEY_VERSION = '--v 8.2';
 
 /**
+ * How a request sets the canvas of every Gemini image model listed here.
+ *
+ * "Nano Banana image models generate 1K images by default and support 2K and 4K output", and the guide's
+ * size tables list all four of this app's shapes for both models.
+ * https://aistudio.google.com/docs/image-generation
+ *
+ * **Google's pages disagree about a request that names no ratio, so the control always gives one.** The
+ * API guide says the model "matches the output image size to that of your input image, or otherwise
+ * generates 1:1 squares". The Cloud guide says of Nano Banana 3 that it "picks an aspect ratio from the
+ * prompt (falling back to 16:9 if unspecified)", and to set the ratio "whenever you need a predictable
+ * frame".
+ * https://docs.cloud.google.com/gemini/platform/models/capabilities/gemini-image-generation-best-practices
+ *
+ * **2K rather than the largest tier.** A sheet divides one canvas among its components, so 1K leaves
+ * each of them few pixels. At 4K a 16:9 sheet from Pro is 5504 × 3072, which is past
+ * `MAX_IMAGE_PIXELS`, so the Quantise tab would refuse it.
+ */
+const GEMINI_CANVAS: CanvasDelivery = {
+  kind: 'REQUEST_RATIO',
+  ratioParameter: 'response_format.aspect_ratio',
+  ratios: {
+    WIDE_16_9: '16:9',
+    SQUARE_1_1: '1:1',
+    TALL_9_16: '9:16',
+    ULTRAWIDE_21_9: '21:9',
+  },
+  sizeParameter: 'response_format.image_size',
+  size: '2K',
+};
+
+/**
  * The generators a prompt can be written for, in selector order.
  *
  * Each entry pairs with a branch in `utils/modelWrappers.ts` that actually wraps the prompt, and
@@ -39,10 +70,10 @@ export const MIDJOURNEY_VERSION = '--v 8.2';
  * one with no citation at all, because the link makes it look checked. Two entries were removed
  * once checked rather than left to rot, and both retirements are on a vendor deprecation table:
  * Google Imagen (`imagen-3.0-generate-002` shut down 10 November 2025; the three
- * `imagen-4.0-*-001` endpoints shut down 17 August 2026, replacement `gemini-nano-banana-2.1`)
+ * `imagen-4.0-*-001` endpoints shut down 17 August 2026, replacement `gemini-nano-banana-3`)
  * and DALL·E 3 (`dall-e-2` and `dall-e-3` removed from the API on 12 May 2026, replacements
  * `gpt-image-2` / `gpt-image-1` / `gpt-image-1-mini`). Both had been dead or dying while the app
- * went on offering them. https://ai.google.dev/gemini-api/docs/deprecations and
+ * went on offering them. https://aistudio.google.com/docs/deprecations and
  * https://developers.openai.com/api/docs/deprecations
  */
 export const TARGET_MODELS: readonly TargetModel[] = [
@@ -241,65 +272,73 @@ export const TARGET_MODELS: readonly TargetModel[] = [
     },
   },
   {
-    // Google name this the migration target for the retired Imagen models: their deprecation table
-    // gives `gemini-nano-banana-2.1` as the replacement against all three `imagen-4.0-*-001`
-    // endpoints, and against `gemini-3.1-flash-image` as well. The image-generation guide's *When to
-    // use Imagen* section now reads "Imagen models are shut down. Use Nano Banana models for all image
-    // generation tasks." https://ai.google.dev/gemini-api/docs/deprecations and
-    // https://ai.google.dev/gemini-api/docs/image-generation
+    // Google's current Nano Banana model: the image generation guide calls it "The latest
+    // high-efficiency image generation and editing model" and says of Nano Banana 2 "Use Nano Banana 3
+    // for new projects". The deprecation table names `gemini-nano-banana-3` as the replacement against
+    // every retired Imagen id, where it named 2.1 until this release.
+    // https://aistudio.google.com/docs/image-generation and
+    // https://aistudio.google.com/docs/deprecations
     //
-    // **This entry was Nano Banana 2 (`gemini-3.1-flash-image`) until Google released 2.1 on 6
-    // October 2026, and it moved with the line rather than being split.** The changelog calls 2.1
-    // "the latest high-efficiency image generation and conversational editing model" and "An update
-    // to Nano Banana 2", and the guide now describes Nano Banana 2 as "The previous-generation
-    // high-efficiency workhorse model". The two take the same prompt and declare the same flags and
-    // the same input limit, so a second entry would offer the reader a choice this app's output does
-    // not vary on — the reading `GPT_IMAGE` below applies to OpenAI's 2.5 pair. The id names the
-    // line rather than a version, so the next release moves a name and not an id.
-    // https://ai.google.dev/gemini-api/docs/changelog
+    // **This entry has moved with the line twice, and the id names the line for that reason.** It was
+    // Nano Banana 2 (`gemini-3.1-flash-image`) until 2.1 came out on 6 October 2026, and 2.1 until this
+    // model came out on 8 December 2026. 2.1 "remains available with no announced shutdown date", and it
+    // is not offered beside its successor: the two take the same specification, and only this one returns
+    // the alpha channel a sheet can use.
+    // https://aistudio.google.com/docs/changelog
     //
-    // **The quotation the description's claim of a replacement rested on was the guide's, and it
-    // went with the shutdown.** This comment quoted the guide's Imagen notice as saying the models "will be shut
-    // down on August 17, 2026" — a date that has passed, and a sentence the page no longer carries.
-    // The claim now rests on the deprecation table, which names 2.1 against each retired id.
+    // It is a *thinking* model, as the Pro entry after it is: "Gemini 3 image models are thinking models
+    // that use a reasoning process ("Thinking") for complex prompts", which "cannot be disabled in the
+    // API", and the model card says "Nano Banana 3 is a member of the Gemini 3 series of models".
+    // https://aistudio.google.com/docs/image-generation and
+    // https://deepmind.google/models/model-cards/nano-banana-3/
     //
-    // It is a *thinking* model — "Gemini 3 image models are thinking models that use a reasoning
-    // process ("Thinking") for complex prompts", which "cannot be disabled in the API"; the guide's
-    // own example of a thinking level passes `gemini-nano-banana-2.1`, and the model page lists
-    // "Configurable Thinking levels" of minimal, medium and high rather than an off switch. It
-    // returns text as well as images, so unlike Imagen it can both work through the specification
-    // and hand back a component map. https://ai.google.dev/gemini-api/docs/image-generation and
-    // https://ai.google.dev/gemini-api/docs/models/gemini-nano-banana-2.1
+    // **The description's advice to raise the thinking level is Google's, for this kind of image.** The
+    // Cloud guide says a higher level buys "stronger multi-constraint adherence" and names the high one
+    // "for dense multilingual typography, multi-object layouts, and aligned layer decomposition". A sheet
+    // is a multi-object layout, and the default is medium.
+    // https://docs.cloud.google.com/gemini/platform/models/capabilities/gemini-image-generation-best-practices
+    //
+    // Its warning is the model card's: known limitations include "Occasional confusion around spatial
+    // localisation (e.g. left/right etc.)", and the turned views of a sheet rest on left and right.
+    // https://deepmind.google/models/model-cards/nano-banana-3/
     id: 'GEMINI_NANO_BANANA',
-    name: 'Gemini Nano Banana 2.1',
+    name: 'Gemini Nano Banana 3',
     description:
-      'Google’s current Nano Banana model, and the replacement Google name for the retired Imagen models. A thinking model that reasons over complex prompts, so it receives the full specification including the self-audit, and it can return a companion component map alongside the image.',
-    // The deep link is the one Google's own model page carries: its "Try in Google AI Studio" button
-    // is `aistudio.google.com?model=gemini-nano-banana-2.1`. The DeepMind model pages, whose buttons
-    // read the same and use the `prompts/new_chat?model=` shape, carry no button for 2.1 yet — only
-    // for Nano Banana 2's `-preview` id, which the deprecation table shut down on 25 June 2026, for
-    // Nano Banana 2 Lite and for Pro — so the API page is the only Google page that names the id AI
-    // Studio opens this model with.
-    // https://ai.google.dev/gemini-api/docs/models/gemini-nano-banana-2.1
+      'Google’s current Nano Banana model, and the replacement Google name for the retired Imagen models. It is the only Gemini image model documented to return an alpha channel, so it can take the TRANSPARENT background key. It reasons over the prompt, so it receives the full specification including the self-audit, and it can return a companion component map alongside the image. Set its thinking level to high for a sheet: Google recommend that level for layouts of many objects, and the default is medium. Google also say it can confuse left and right, so check each turned view.',
+    // The model page's own "Try in Google AI Studio" link.
+    // https://aistudio.google.com/docs/models/gemini-nano-banana-3
     generatorSite: {
       kind: 'PUBLIC',
-      url: 'https://aistudio.google.com?model=gemini-nano-banana-2.1',
+      url: 'https://aistudio.google.com/prompts/new_chat?model=gemini-nano-banana-3',
     },
     capabilities: {
       deliberates: true,
       // "The model generates up to two interim images to test composition and logic. The last image
-      // within Thinking is also the final rendered image." So it draws, looks and draws again before
-      // anything is delivered. https://ai.google.dev/gemini-api/docs/image-generation
+      // within Thinking is also the final rendered image."
+      // https://aistudio.google.com/docs/image-generation
       seesCanvasBeforeDelivery: true,
       emitsText: true,
-      // Neither the image-generation guide nor the model page mentions transparency, alpha or RGBA, as
-      // searched on 16 October 2026, so a sheet asked for alpha comes back opaque (audit finding T1).
-      // https://ai.google.dev/gemini-api/docs/image-generation
-      alpha: { kind: 'UNDOCUMENTED' },
-      canvas: { kind: 'PROMPT' },
-      // "Input token limit 131,072", and Output "Image and Text" — which is what earns the component
-      // map. Nano Banana 2's page gives the same figure.
-      // https://ai.google.dev/gemini-api/docs/models/gemini-nano-banana-2.1
+      // "Available only on Gemini Nano Banana 3 (`gemini-nano-banana-3`) using the `v1beta` API version".
+      // The option's default is `auto`, which "Chooses a transparent or opaque background based on the
+      // prompt and input alpha channel", so the prompt alone may return alpha and the option forces it.
+      // An opaque image is a JPEG unless the request asks otherwise: "Set `response_format.mime_type` to
+      // `"image/png"` when you need lossless PNG output." The guide's prompting tips are why the
+      // template leaves its checkerboard clause out here: "The model can paint gray-and-white squares
+      // into the RGB pixels." https://aistudio.google.com/docs/image-generation
+      alpha: {
+        kind: 'REQUEST_PARAMETER',
+        note: 'Gemini Nano Banana 3 reads the prompt to choose a transparent or an opaque background unless you choose for it. Set response_format.background to “transparent” in a v1beta request, or turn on the transparent background option of the tool you use.',
+        keyedNote:
+          'Gemini Nano Banana 3 returns an opaque image as a JPEG by default, which smears the key colour into the edges you cut along. Set response_format.mime_type to “image/png” in your request.',
+        paintsNamedCheckerboard: true,
+      },
+      canvas: GEMINI_CANVAS,
+      // "Input token limit 131,072", and Output "Image and Text", which is what earns the component map.
+      // https://aistudio.google.com/docs/models/gemini-nano-banana-3
+      //
+      // The model card says "64K token input" instead. The API's own page is the one followed, and the
+      // longest sheet this app composes is far inside both.
+      // https://deepmind.google/models/model-cards/nano-banana-3/
       promptBudget: {
         kind: 'CEILING',
         limit: 131_072,
@@ -309,33 +348,33 @@ export const TARGET_MODELS: readonly TargetModel[] = [
     },
   },
   {
-    // The same family, sold as "a professional design engine with a reasoning core for
+    // The same family, sold as "A professional design engine with a reasoning core for
     // studio-quality 4K visuals, complex layouts, and precise text rendering" — which is what an
-    // exploded component grid is. https://ai.google.dev/gemini-api/docs/models
+    // exploded component grid is. https://aistudio.google.com/docs/models
     id: 'GEMINI_PRO_IMAGE',
     name: 'Gemini 3 Pro Image / Nano Banana Pro',
     description:
-      'The heavier Gemini image model, built for complex layouts and precise text rendering. Same handling as Nano Banana 2.1 — full specification, self-audit and optional component map — at higher cost and quality.',
-    // The same source as Nano Banana 2.1's link: Google's own model page, whose “Try in Google AI
-    // Studio” button is `aistudio.google.com?model=gemini-3-pro-image`. This linked the id DeepMind's
-    // Nano Banana Pro page still carries, `gemini-3-pro-image-preview`, which the deprecation table
-    // shut down on 25 June 2026 with `gemini-3-pro-image` as its replacement.
-    // https://ai.google.dev/gemini-api/docs/models/gemini-3-pro-image and
-    // https://ai.google.dev/gemini-api/docs/deprecations
+      'The heavier Gemini image model, built for complex layouts and precise text rendering. It receives the same full specification and self-audit as Nano Banana 3 and can return a component map, but it is not documented to return an alpha channel, so its sheets need a coloured background key.',
+    // The link Google's own model page gives as “Try in Google AI Studio”. This linked the id
+    // DeepMind's Nano Banana Pro page still carries, `gemini-3-pro-image-preview`, which the
+    // deprecation table shut down on 25 June 2026 with `gemini-3-pro-image` as its replacement.
+    // https://aistudio.google.com/docs/models/gemini-3-pro-image and
+    // https://aistudio.google.com/docs/deprecations
     generatorSite: {
       kind: 'PUBLIC',
       url: 'https://aistudio.google.com?model=gemini-3-pro-image',
     },
     capabilities: {
       deliberates: true,
-      // The same interim images as Nano Banana 2.1, from the same page.
-      // https://ai.google.dev/gemini-api/docs/image-generation
+      // The same interim images as Nano Banana 3, from the same page.
+      // https://aistudio.google.com/docs/image-generation
       seesCanvasBeforeDelivery: true,
       emitsText: true,
-      // The same finding, from the same guide and https://ai.google.dev/gemini-api/docs/models/gemini-3-pro-image
+      // The same finding, from the same guide: native alpha is "Available only on Gemini Nano Banana 3".
+      // https://aistudio.google.com/docs/image-generation
       alpha: { kind: 'UNDOCUMENTED' },
-      canvas: { kind: 'PROMPT' },
-      // https://ai.google.dev/gemini-api/docs/models/gemini-3-pro-image
+      canvas: GEMINI_CANVAS,
+      // https://aistudio.google.com/docs/models/gemini-3-pro-image
       promptBudget: {
         kind: 'CEILING',
         limit: 65_536,
@@ -821,6 +860,9 @@ export const TARGET_MODELS: readonly TargetModel[] = [
       alpha: {
         kind: 'REQUEST_PARAMETER',
         note: 'GPT Image returns an alpha channel only when your request sets background to “transparent” and output_format to “png” or “webp”.',
+        // The image generation guide's own default is PNG, so a colour key needs no second option.
+        keyedNote: null,
+        paintsNamedCheckerboard: false,
       },
       // The image generation guide: “Width and height must be multiples of 16, the aspect ratio must be
       // between 1:3 and 3:1, and neither edge may exceed 3840 pixels. The total pixel count must be

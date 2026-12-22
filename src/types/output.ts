@@ -228,8 +228,12 @@ export interface TargetCapabilities {
  *
  * - `TOOL_CALL` — the model draws through an image tool whose call can ask for a transparent
  *   background, so its wrapper tells it to set that option.
- * - `REQUEST_PARAMETER` — the endpoint returns alpha only when the reader's own request sets an option
- *   the prompt cannot set; `note` says which, and the Background Key control shows it.
+ * - `REQUEST_PARAMETER` — the reader's own request sets an option that secures the alpha channel, which
+ *   the prompt cannot set; `note` says which, and the Background Key control shows it while the key is
+ *   `TRANSPARENT`. `keyedNote` is what the same control says on a colour key, for an endpoint whose
+ *   default opaque format would damage the key, or `null` where the default needs no change.
+ *   `paintsNamedCheckerboard` records a vendor's warning that naming a checkerboard, even to forbid it,
+ *   can paint one, so the template then describes the empty field instead.
  * - `UNDOCUMENTED` — the vendor documents no transparent output for a prompt alone, so `TRANSPARENT`
  *   is withdrawn (`backgroundKeysFor`): a sheet asked for alpha comes back with a drawn checkerboard
  *   or a flat matte, which the Quantise tab cannot key.
@@ -237,7 +241,12 @@ export interface TargetCapabilities {
  */
 export type AlphaDelivery =
   | { readonly kind: 'TOOL_CALL' }
-  | { readonly kind: 'REQUEST_PARAMETER'; readonly note: string }
+  | {
+      readonly kind: 'REQUEST_PARAMETER';
+      readonly note: string;
+      readonly keyedNote: string | null;
+      readonly paintsNamedCheckerboard: boolean;
+    }
   | { readonly kind: 'UNDOCUMENTED' }
   | { readonly kind: 'NO_VENDOR' };
 
@@ -251,10 +260,20 @@ export type AlphaDelivery =
  *   `parameter`, and the prompt's prose cannot change them. The Aspect Ratio control states the size
  *   to request, derived from `limits` by `requestSizeFor`, as the Background Key control states the
  *   request options a `REQUEST_PARAMETER` alpha channel needs.
+ * - `REQUEST_RATIO` — the reader's own request names a ratio from a published list through
+ *   `ratioParameter` and a size tier through `sizeParameter`, rather than a width and a height. `ratios`
+ *   spells each shape as that option takes it, and `size` is the tier this app recommends.
  */
 export type CanvasDelivery =
   | { readonly kind: 'PROMPT' }
-  | { readonly kind: 'REQUEST_SIZE'; readonly parameter: string; readonly limits: RequestSizeLimits };
+  | { readonly kind: 'REQUEST_SIZE'; readonly parameter: string; readonly limits: RequestSizeLimits }
+  | {
+      readonly kind: 'REQUEST_RATIO';
+      readonly ratioParameter: string;
+      readonly ratios: Readonly<Record<AspectRatio, string>>;
+      readonly sizeParameter: string;
+      readonly size: string;
+    };
 
 /** The sizes a target's request option accepts, as its vendor documents them. */
 export interface RequestSizeLimits {

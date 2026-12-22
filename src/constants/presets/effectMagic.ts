@@ -170,7 +170,7 @@ export const EFFECT_MAGIC_PRESETS: readonly PresetArchetype[] = [
     id: 'ink-void-projectile-trail',
     name: 'Hand-Drawn Void Projectile Trail',
     description:
-      'A projectile body with its own trail behind it, inked over three facings under a 2:1 dimetric camera. The travelling shape of an effect, rather than a burst or a loop.',
+      'A projectile body with its own trail behind it, inked over three facings under a 2:1 dimetric camera. The file’s own alpha channel keeps its smoke see-through, which no key colour can.',
     category: 'EFFECT',
     subject: {
       species: 'Projectile Body & Trail',
@@ -203,7 +203,9 @@ export const EFFECT_MAGIC_PRESETS: readonly PresetArchetype[] = [
       surfaceDetail: 'CLEAN_PRODUCTION',
       outlineStyle: 'PURE_BLACK_OUTLINE',
       lightingModel: 'ISOMETRIC_TOP_LEFT',
-      backgroundKey: 'PURE_WHITE',
+      // Smoke and refraction are see-through, so any key colour would show through them and stay there
+      // once the field was removed. This target returns a real alpha channel, so the smoke keeps its own.
+      backgroundKey: 'TRANSPARENT',
       aspectRatio: 'TALL_9_16',
       targetModel: 'GEMINI_NANO_BANANA',
     },

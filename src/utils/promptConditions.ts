@@ -1,4 +1,9 @@
-import { deliberates, returnsText, seesCanvasBeforeDelivery } from './targetCapabilities.ts';
+import {
+  deliberates,
+  paintsNamedCheckerboard,
+  returnsText,
+  seesCanvasBeforeDelivery,
+} from './targetCapabilities.ts';
 import {
   isPlanView,
   LETTERING_IS_A_COMPONENT,
@@ -284,6 +289,9 @@ export function promptConditions(
     // target that hands its render to a tool can obey "redraw rather than deliver" only with a
     // second image, so the gate is the target's declared sight of its canvas, not `deliberates`.
     SEES_CANVAS: seesCanvasBeforeDelivery(output.targetModel) ? 'yes' : '',
+    // How a transparent field is asked for: by forbidding a drawn checkerboard, or, where the vendor
+    // warns that naming one can paint it, by describing the empty space alone.
+    PAINTS_NAMED_CHECKERBOARD: paintsNamedCheckerboard(output.targetModel) ? 'yes' : '',
     // Section 0's category tripwire ends "say so rather than resolving it", which names a channel a
     // pure image endpoint does not have. It is the same argument as DELIBERATES above, applied to
     // the other capability: an instruction that cannot be carried out spends tokens in the
