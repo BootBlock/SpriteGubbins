@@ -1,11 +1,10 @@
 import type { ComponentOrientation } from '../types/components.ts';
-import type { AspectRatio, TargetModelId } from '../types/output.ts';
+import type { TargetModelId } from '../types/output.ts';
 import type { RenderStyleSurface } from '../types/rendering.ts';
 import type { CategoryAssembly, SettingComponents } from '../types/subject.ts';
 import {
   wrapForFlux,
   wrapForGemini,
-  wrapForMidjourney,
   wrapForQwen,
   wrapForSeedream,
   wrapForSol,
@@ -32,26 +31,21 @@ import type { SectionNumbers } from './templateEngine.ts';
  * survive, and a directive with nothing behind it is the "repeated statement of the same rule"
  * section 0 already makes. See `constants/models.ts`.
  *
- * The switch is exhaustive over `TargetModelId` with no `default`, so adding an id to the union is a
+ * **Midjourney is not here, because it is handed no specification to wrap.** It reads 4,096
+ * characters, so the compiler writes it a brief of its own (`midjourneyBrief`), flags included.
+ *
+ * The switch is exhaustive over `WrappedTargetId` with no `default`, so adding an id to the union is a
  * compile error here until it is answered. That is deliberate: the failure this pairing is most
  * prone to is a model offered in the dropdown whose prompt is silently unwrapped.
  */
+/** A target whose prompt is the specification, wrapped: every target but the one written a brief. */
+export type WrappedTargetId = Exclude<TargetModelId, 'MIDJOURNEY'>;
+
 export function wrapForModel(
   prompt: string,
-  target: TargetModelId,
+  target: WrappedTargetId,
   options: {
-    readonly aspectRatio: AspectRatio;
     readonly backgroundKeyDescription: string;
-    /**
-     * Whether a frame or a border is one of this sheet's components, from `FRAME_IS_A_COMPONENT` for a
-     * category whose every sheet draws one or the sheet's own `SheetPlan.frames` (audit finding T2).
-     *
-     * Only Midjourney reads it, and only because `--no` negates a thing where section 0 negates a
-     * *placement* — a limit no entry width gets round, which is what `wrapForMidjourney` says at
-     * length. It is passed rather than derived here so this file stays dispatch and knows nothing
-     * about categories.
-     */
-    readonly frameIsAComponent: boolean;
     /**
      * Whether this sheet's components are lettering, from `LETTERING_IS_A_COMPONENT`.
      *
@@ -102,12 +96,6 @@ export function wrapForModel(
     readonly everyComponent: string;
     /** How many components this sheet draws. Read by Flux, whose first sentence states it. */
     readonly componentCount: number;
-    /**
-     * Whether section 2 gives the sheet a key light, and so a shadow on every form, from `KEY_LIGHT`.
-     *
-     * Read by Midjourney, whose `--no` may read `cast shadow` as a bare `shadow` and so negate it.
-     */
-    readonly keyLight: boolean;
     /**
      * Whether section 2 emitted its native-grid block, from `nativeGridScale`.
      *
@@ -217,18 +205,6 @@ export function wrapForModel(
           transparent: options.transparent,
         },
         options.sectionNumbers,
-      );
-
-    case 'MIDJOURNEY':
-      return wrapForMidjourney(
-        prompt,
-        options.aspectRatio,
-        options.frameIsAComponent,
-        options.letteringIsAComponent,
-        options.surface,
-        options.ownBackdrop,
-        options.assembly,
-        options.keyLight,
       );
 
     case 'STABLE_DIFFUSION':

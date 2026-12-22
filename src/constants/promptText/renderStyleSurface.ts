@@ -12,7 +12,7 @@ import type { RenderStyle, RenderStyleSurface } from '../../types/rendering.ts';
  * 2 and had blending negatively weighted in the same prompt, and a 3D render asked for "soft form
  * shadow" while `smooth gradients` — which is what that shadow is made of — was weighted against it.
  * On Flux it was worse than a contradiction: the wrapper *leads* the prompt, where the model gives a
- * claim the most weight. This is the same shape as the `frame, border` correction in `wrapForMidjourney`, moved to
+ * claim the most weight. This is the same shape as the `frame, border` rule in `midjourneyFlags`, moved to
  * the other axis — a term that does real work for most configurations and fights the sheet's own
  * specification for the rest.
  *

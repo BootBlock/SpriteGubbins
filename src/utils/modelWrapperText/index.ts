@@ -29,7 +29,7 @@
 
 export { wrapForFlux } from './flux.ts';
 export { wrapForGemini } from './gemini.ts';
-export { wrapForMidjourney } from './midjourney.ts';
+export { midjourneyFlags } from './midjourney.ts';
 export { QWEN_NEGATIVE_BLOCK, wrapForQwen } from './qwen.ts';
 export { wrapForSeedream } from './seedream.ts';
 export { wrapForSol } from './sol.ts';

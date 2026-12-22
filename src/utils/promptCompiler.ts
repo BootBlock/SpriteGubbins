@@ -3,7 +3,6 @@ import { PROMPT_TEMPLATE } from '../constants/promptTemplate.ts';
 import {
   CATEGORY_ASSEMBLY,
   componentClaim,
-  FRAME_IS_A_COMPONENT,
   LETTERING_IS_A_COMPONENT,
   LIMBS_ARE_COMPONENTS,
   RENDER_STYLE_SURFACE,
@@ -12,10 +11,12 @@ import {
 } from '../constants/promptText/index.ts';
 import type { OutputConfig } from '../types/output.ts';
 import type { SubjectCategory, SubjectDefinition } from '../types/subject.ts';
+import { midjourneyBrief } from './midjourneyBrief/midjourneyBrief.ts';
 import { wrapForModel } from './modelWrappers.ts';
 import { promptConditions } from './promptConditions.ts';
 import { statesTileShare } from '../constants/promptText/statesTileShare.ts';
 import { sheetFacts } from './promptFacts.ts';
+import { promptBudgetFigureFor } from './targetCapabilities.ts';
 import { promptValues } from './promptValues.ts';
 import { holdTypedText, releaseTypedText } from './typedText.ts';
 import {
@@ -57,6 +58,13 @@ export function generatePrompt(
   // nothing below reads a stored field directly.
   const facts = sheetFacts(category, subject, output);
 
+  // Midjourney reads 4,096 characters, and the specification is several times that, so it is written
+  // a brief from the same facts and no template: see `midjourneyBrief.ts`.
+  if (output.targetModel === 'MIDJOURNEY') {
+    const limit = promptBudgetFigureFor(output.targetModel)?.limit ?? Number.POSITIVE_INFINITY;
+    return releaseTypedText(midjourneyBrief(category, subject, output, facts, limit));
+  }
+
   // Which of the template's blocks survive, which is what the numbering and every citation are
   // then resolved against.
   const config = promptConditions(category, output, facts);
@@ -86,10 +94,7 @@ export function generatePrompt(
   const prompt = substitute(resolved, values);
 
   const wrapped = wrapForModel(prompt, output.targetModel, {
-    aspectRatio: facts.aspectRatio,
     backgroundKeyDescription: BACKGROUND_KEY_TEXT[facts.backgroundKey],
-    // A category whose every sheet draws a frame, or this sheet's own declaration (audit finding T2).
-    frameIsAComponent: FRAME_IS_A_COMPONENT[category] || facts.plan.frames === 'DRAWN',
     letteringIsAComponent: LETTERING_IS_A_COMPONENT[category],
     surface: RENDER_STYLE_SURFACE[output.renderStyle],
     limbsAreComponents: LIMBS_ARE_COMPONENTS[category],
@@ -105,7 +110,6 @@ export function generatePrompt(
     oneSidedFeatures: config.ONE_SIDED_FEATURES === 'yes',
     orientation: facts.plan.orientation,
     ownBackdrop: config.OWN_BACKDROP === 'yes',
-    keyLight: config.KEY_LIGHT === 'yes',
     // The optional lines Sol's hand-off protects, read off the values their optionals emit from, so a
     // wrapper never names a line the prompt does not carry (audit finding T3).
     colours: isSet(values.PRIMARY_COLOURS) || isSet(values.ACCENT_COLOURS),

@@ -52,7 +52,7 @@ export interface CategoryAssembly {
    * stated flat by Qwen and Midjourney's `--no`.
    *
    * **A term belongs here only where no word of it names something any of this category's prompts
-   * requires.** That is the `--no` rule in `wrapForMidjourney` — a term belongs only while no
+   * requires.** That is the `--no` rule in `midjourneyFlags` — a term belongs only while no
    * subject the app can describe is made of it — applied to the two negative blocks, and it is what
    * a generator's cross-attention makes necessary: a weighted phrase is not read as an indivisible
    * unit.

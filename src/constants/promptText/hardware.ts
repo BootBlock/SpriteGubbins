@@ -144,7 +144,7 @@ function rule(palette: Palette, key: Rgba | null): string {
  * An entry that will not parse stays offered rather than vanishing from the prompt: the list is
  * text here, and the library's own suite is what checks every literal parses.
  */
-function partitionEntries(
+export function partitionEntries(
   entries: readonly string[],
   key: Rgba | null,
 ): { readonly offered: readonly string[]; readonly withheld: readonly string[] } {
@@ -223,7 +223,7 @@ function available(palette: Palette, key: Rgba | null): number | null {
 }
 
 /** The whole-sheet cap worth stating, or `null` where `rule()` has already given a number as tight. */
-function sheetLimit(palette: Palette, key: Rgba | null): number | null {
+export function sheetLimit(palette: Palette, key: Rgba | null): number | null {
   const { onScreenColors } = palette;
   if (onScreenColors === null) return null;
   const listed = available(palette, key);

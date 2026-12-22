@@ -1,30 +1,15 @@
 import type { CanvasDelivery, TargetModel } from '../types/output.ts';
 
 /**
- * Midjourney's version flag.
+ * The Midjourney version the brief pins.
  *
- * A constant rather than a literal in the wrapper, and rather than a user-facing control: a pinned
- * version goes stale by design, so it wants exactly one place to change — but no shipped preset
- * varies it, so it is not a setting. It went stale exactly as predicted: this said `--v 7` while
- * Midjourney's default moved to V8.1 on 10 June 2026 and to V8.2 on 24 July 2026.
- *
- * **What went stale with it was the flag syntax beside it**, which is the part a version constant
- * does not protect: this wrapper emitted `--style raw` while pinning a V8 version, and the flag whose
- * whole job is to stop Midjourney restyling a technical layout brief could not be relied on to apply.
- * It emits `--raw` now, which is what the Parameter List and the Raw page both give, and which the
- * Version page's chart marks supported under V8.1 and V8.2.
- *
- * **The version history that stood here was not on any Midjourney page, and it named the wrong
- * versions.** It read that raw mode "is `--raw` on the V8 line and `--style raw` on V7". No page
- * states a rename, and swept over all 105 help-centre articles the only one spelling the older form
- * is Legacy Features, whose parameter-compatibility table gives a Style row reading `raw` against V5
- * and V6 rather than V7. `utils/modelWrapperText/midjourney.ts` records that at length beside the
- * flags themselves. What holds is the lesson rather than the history: moving this constant means
- * re-checking that branch's flags against the vendor's current pages, not assuming they moved with it.
+ * “V9 released as the default version on December 9, 2026.” The version is written out all the same,
+ * because a reader's own settings can name an older one, and the brief is written to V9's length.
+ * Moving this constant means reading every flag in `utils/modelWrapperText/midjourney.ts` against the
+ * vendor's current pages again: a pinned version does not check the syntax beside it.
  * https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version
- * https://docs.midjourney.com/hc/en-us/articles/32859204029709-Parameter-List
  */
-export const MIDJOURNEY_VERSION = '--v 8.2';
+export const MIDJOURNEY_VERSION = '--v 9';
 
 /**
  * How a request sets the canvas of every Gemini image model listed here.
@@ -449,22 +434,21 @@ export const TARGET_MODELS: readonly TargetModel[] = [
     },
   },
   {
-    // **No figure, and how far that goes is worth stating.** Midjourney's public help centre carries
-    // no prompt length in any of its 105 articles, and the only lengths it publishes anywhere are a
-    // 21-second video and a 1,000-character profile bio. The widely-repeated “6,000 characters”
-    // traces to third parties and to a Discord forum post, never to Midjourney, so it is not
-    // recorded: the studio's opening configuration compiles to roughly 26,000 characters here, and a
-    // wrong ceiling would be worse than none.
-    //
-    // What Midjourney do publish is qualitative, and it is the opposite of a limit: “Short and
-    // simple prompts typically generate the best images with Midjourney”, and “Avoid making long
-    // lists or detailed instructions; these can confuse the process”. There is no number in it to
-    // measure a prompt against, which is exactly what separates this entry from Seedream's above.
+    // **It is written a brief and not the specification.** “In V8.X, text prompts longer than 1,024
+    // characters are automatically shortened and reworded. You'll see a note in the Imagine bar if your
+    // prompt is too long. In V9 this limit was increased to 4,096 characters.” The specification is
+    // three to six times that, so Midjourney would choose what is lost. The page does not say whether
+    // the flags count towards the figure, so `midjourneyBrief` counts them.
     // https://docs.midjourney.com/hc/en-us/articles/32023408776205-Prompt-Basics
+    //
+    // **The description states what `--thinking --hd` costs**, because both are on by default here and
+    // the reader pays for them. The GPU Speed page's table gives a V9 prompt 1 minute at standard
+    // resolution and 3.5 minutes with Thinking at HD.
+    // https://docs.midjourney.com/hc/en-us/articles/32016412137741-GPU-Speed-Fast-Relax-Turbo
     id: 'MIDJOURNEY',
     name: 'Midjourney',
     description:
-      'Appends Midjourney flags: aspect ratio, version, --raw, a low stylisation value, because high stylisation fights a technical layout brief, and a --no list of what the sheet must not contain. The background is deliberately not on that list — the sheet needs a keyable one.',
+      'Writes a brief for Midjourney V9 in place of the full specification: at most 4,096 characters that describe the sheet and list every component, because V9 shortens and rewords a longer prompt. The brief ends with flags: the aspect ratio, --v 9, --raw, a low stylisation value, --thinking, --hd and a --no list of what the sheet does not contain. The background is not on that list, because the sheet needs a background that you can key out. With --thinking and --hd one prompt uses about 3.5 minutes of GPU time, against 1 minute without them. You can delete the two flags.',
     // The Create page, whose URL is `/imagine` rather than `/create`: the docs call it the Create page
     // in prose and link it as `/imagine`, and no `/create` URL appears anywhere in them.
     // https://docs.midjourney.com/hc/en-us/articles/33329460426765-Website-Overview
@@ -479,8 +463,10 @@ export const TARGET_MODELS: readonly TargetModel[] = [
       alpha: { kind: 'UNDOCUMENTED' },
       canvas: { kind: 'PROMPT' },
       promptBudget: {
-        kind: 'UNPUBLISHED',
-        note: 'Midjourney publish no prompt length anywhere in their documentation, only advice to keep prompts short.',
+        kind: 'CEILING',
+        limit: 4_096,
+        unit: 'characters',
+        note: 'Midjourney V9 shortens and rewords a text prompt that is longer.',
       },
     },
   },
