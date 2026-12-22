@@ -11,9 +11,9 @@ import { backgroundKeysFor } from './backgroundKeysFor.ts';
  * Shown under the control, so it is plain text rather than card markup. The withdrawals are read off
  * `backgroundKeysFor`, the lookup the control's list is filtered by, so a sentence cannot name a key
  * that is still offered or miss one that has gone. A tint mask withdraws `PURE_WHITE` (audit finding
- * M1) and a target that documents no alpha output withdraws `TRANSPARENT`; a target that returns alpha
- * only when the reader's own request asks for it states that request while `key` is `TRANSPARENT`
- * (audit finding T1).
+ * M1) and a target that documents no alpha output withdraws `TRANSPARENT`; a target whose request
+ * secures the alpha channel states that option while `key` is `TRANSPARENT` (audit finding T1), and on a
+ * colour key states the option its default file format makes necessary, where there is one.
  */
 export function backgroundKeyNote(subject: SheetSubject, target: TargetModelId, key: BackgroundKey): string {
   const offered = backgroundKeysFor(subject, target);
@@ -24,7 +24,7 @@ export function backgroundKeyNote(subject: SheetSubject, target: TargetModelId, 
       'This icon set is a tint mask, whose lightest greys the PURE_WHITE key would cut out, so that key is not offered.',
     withheld('TRANSPARENT') &&
       'This target model documents no transparent output for a prompt, so TRANSPARENT is not offered.',
-    alpha.kind === 'REQUEST_PARAMETER' && key === 'TRANSPARENT' && alpha.note,
+    alpha.kind === 'REQUEST_PARAMETER' && (key === 'TRANSPARENT' ? alpha.note : (alpha.keyedNote ?? false)),
   ];
   return sentences.filter((sentence) => sentence !== false).join(' ');
 }

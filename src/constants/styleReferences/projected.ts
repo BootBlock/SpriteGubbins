@@ -58,6 +58,7 @@ const AGE_OF_EMPIRES_II: StyleReference = {
     'Silhouettes are hard-edged: a pixel is either drawn or not, with no partial transparency and no softening against the background.',
     'Units are small, roughly 20 to 100 pixels in each direction, while buildings are drawn far larger.',
   ],
+  hardAlpha: true,
   settings: {
     renderStyle: 'RENDERED_3D',
     surfaceDetail: 'CLEAN_PRODUCTION',

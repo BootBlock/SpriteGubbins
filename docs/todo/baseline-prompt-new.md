@@ -373,8 +373,14 @@ Satisfy this section before any aesthetic consideration.
    shade near enough to be taken for it, whatever colour anything below names.
 [/IF]
 [IF:KEY_COLOUR!=yes]
+[IF:PAINTS_NAMED_CHECKERBOARD!=yes]
    Deliver that transparency as the file’s alpha channel. A drawn checkerboard, a grid of grey
    squares or a flat matte in place of it is a painted background and fails this rule.
+[/IF]
+[IF:PAINTS_NAMED_CHECKERBOARD]
+   Deliver that transparency as the file’s alpha channel: every pixel between the components is
+   empty, with nothing painted there.
+[/IF]
 [/IF]
 [IF:OWN_BACKDROP]
    Each component is a square painted edge to edge, its subject and the backdrop behind it together,
@@ -1341,8 +1347,14 @@ still be fixed.
 [N]. No part of any component is in the key colour, or in a shade near enough to be taken for it.
 [/IF]
 [IF:KEY_COLOUR!=yes]
+[IF:PAINTS_NAMED_CHECKERBOARD!=yes]
 [N]. The space between the components is transparent in the file’s alpha channel, not a drawn
    checkerboard or a painted matte.
+[/IF]
+[IF:PAINTS_NAMED_CHECKERBOARD]
+[N]. The space between the components is transparent in the file’s alpha channel, and every pixel of
+   it is empty.
+[/IF]
 [/IF]
 [IF:LETTERING_IS_A_COMPONENT!=yes]
 [N]. No text or labels anywhere.
@@ -1937,6 +1949,17 @@ long rule lists poorly, so consider emitting a **condensed** variant for this ta
 > wrapper: they read the prompt as a specification rather than conditioning on it as a caption,
 > which is what the framing sentence above was compensating for.
 
+> **Corrected on 22 December 2026 — Nano Banana 3 replaced 2.1, and the Gemini models have a wrapper.**
+> Google released `gemini-nano-banana-3` on 8 December 2026, and [the
+> schedule](https://aistudio.google.com/docs/deprecations) now names it against every retired Imagen id.
+> It took over the `GEMINI_NANO_BANANA` entry, which `GEMINI_FLASH_IMAGE` above became. It is the only
+> Gemini image model documented to return an alpha channel, so it alone takes the `TRANSPARENT` key. The
+> [image generation guide](https://aistudio.google.com/docs/image-generation) warns that naming a
+> checkerboard can paint one, so §0 and §9 ask this target for an empty field without the word
+> (`[IF:PAINTS_NAMED_CHECKERBOARD]`). The wrapper both models now take asks for one image, states an
+> order of work and, on a transparent sheet, uses Google's own phrases for it. No sheet was generated to
+> measure any of this.
+
 ### `DALLE_3` / GPT-image
 Prepend a short directive. This family **rewrites prompts before generation**, so terse absolute
 phrasing survives better than elaborate structure — which is part of why section 0 sits at the top.
@@ -2160,7 +2183,7 @@ reassuring tick, and why a figure is only ever added with a source beside it.
 | `SEEDREAM` | **600 English words**, as guidance | ByteDance state it on the `prompt` parameter itself, and describe scattered information and overlooked details past it — degradation, not truncation, so the studio words it as a trade-off. |
 | `GPT_IMAGE` | **32,000 characters** | "The maximum length is 32000 characters for the GPT image models" — the Images API's `prompt` parameter. |
 | `GEMINI_PRO_IMAGE` | **65,536 tokens** | Model input token limit. |
-| `GEMINI_FLASH_IMAGE` | **131,072 tokens** | Model input token limit. |
+| `GEMINI_FLASH_IMAGE` | **131,072 tokens** | Model input token limit. *(Now `GEMINI_NANO_BANANA` — see the correction under `GOOGLE_IMAGEN`.)* |
 | `CHATGPT_5_6_SOL` | **922,000 tokens** | Maximum input tokens: the 1,050,000 context window, less the 128,000 output tokens reserved against it. What this field measures is the prompt alone. |
 | `MIDJOURNEY` | none published, `UNPUBLISHED` | No article in Midjourney's public help centre states a prompt length. Its own guidance runs the other way regardless: "short and simple prompts typically generate the best images", and "avoid making long lists or detailed instructions". |
 | `GENERIC` | none published, `NO_VENDOR` | It names no particular model, so there is no vendor to publish a length. |
