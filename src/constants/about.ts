@@ -27,6 +27,9 @@ export const AUTHOR_URL = 'https://bootblock.co.uk';
 /** The public source repository — the same one the deploy workflow publishes from. */
 export const REPOSITORY_URL = 'https://github.com/BootBlock/spriteGubbins';
 
+/** Where a reader reports a fault in the app. */
+export const ISSUES_URL = 'https://github.com/BootBlock/spriteGubbins/issues';
+
 /** The licence this application is released under, and where to read it in full. */
 export const LICENCE_NAME = 'MIT';
 export const LICENCE_URL = 'https://github.com/BootBlock/spriteGubbins/blob/main/LICENSE';

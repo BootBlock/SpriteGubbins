@@ -204,13 +204,22 @@ export const SUBJECT_TYPE_ADDS_NO_COMPONENTS =
   'What you choose here reaches the prompt as what the subject is, and no entry of the sheet’s own component list is a function of it — so another choice adds no slot and removes none.';
 
 /**
- * What survives a reload, on the three controls that reload the app.
+ * What survives a reload, on the four controls that reload the app.
  *
- * The error boundary's Reload and the update notice's two both clear what is only on screen, so each
+ * The error boundary's two Reloads and the update notice's two all clear what is only on screen, so each
  * says what the reader keeps in the same words.
  */
 export const SAVED_WORK_SURVIVES_A_RELOAD =
   'Your prompt history, presets, projects and studio state are in this browser’s storage, and the app reads them back as it starts.';
+
+/**
+ * What a reload clears, on the four controls that reload the app.
+ *
+ * The other half of {@link SAVED_WORK_SURVIVES_A_RELOAD}, and each card states both: a reader who is
+ * told only what survives finds out about the open sheet by losing it.
+ */
+export const RELOAD_CLEARS_THE_SCREEN =
+  'What is only on screen in this tab is cleared: a sheet in the Quantise tab, with its palette lock and sprite names, and every undo history.';
 
 /**
  * Why choosing a project on a saved row moves nothing, on the two rows that re-file a save.

@@ -1,29 +1,35 @@
 import { Component } from 'react';
 import type { ErrorInfo, ReactNode } from 'react';
-import { CHROME_TOOLTIPS } from '../../constants/tooltips/index.ts';
-import { ControlTooltip } from './ControlTooltip.tsx';
-import { Button } from './Button.tsx';
+import { ChunkLoadError } from '../../utils/ChunkLoadError.ts';
+import { DrawFailureNotice } from './DrawFailureNotice.tsx';
+import { LoadFailureNotice } from './LoadFailureNotice.tsx';
 
 interface ErrorBoundaryProps {
   /** What the reader was waiting for, so the notice can say which part of the app failed. */
   readonly what: string;
+  /** Whether that part draws from the studio's settings, and so whether resetting them can help. */
+  readonly readsStudio: boolean;
   readonly children: ReactNode;
 }
 
 interface ErrorBoundaryState {
-  readonly failed: boolean;
+  /** What was thrown, boxed because a thrown value can itself be `null`. */
+  readonly failure: { readonly error: unknown } | null;
 }
 
 /**
  * The floor under a view or an overlay that cannot start.
  *
- * The app is split into a chunk per view and per overlay, which buys a first paint that parses a
- * fraction of the code — and brings one failure the single bundle could not have: a fetch that
- * happens *while the reader is working*, and can fail on its own. `React.lazy` caches the rejection
- * on its payload, so a chunk that failed once is rethrown on every later render of that component:
- * pressing the tab again does nothing, and with no boundary above it React unmounts the whole root
- * and leaves a white page. Fetching the app again is the only thing that clears it, so that is what
- * this offers.
+ * With no boundary above it, an error in one view makes React unmount the whole root and leaves a
+ * white page. Two failures reach this one, and each needs its own answer:
+ *
+ * - **The code did not load.** The app is split into a chunk per view and per overlay, so a fetch
+ *   happens *while the reader is working* and can fail on its own. `React.lazy` caches the rejection
+ *   on its payload, so the chunk is rethrown on every later render of that component and pressing the
+ *   tab again does nothing. Fetching the app again is the only thing that clears it. `lazyChunk` marks
+ *   these with a {@link ChunkLoadError}.
+ * - **The code loaded, and threw while drawing.** Everything else is this. Calling it a failed fetch
+ *   would be false, and a reload alone can repeat it, because the app restores the state it drew from.
  *
  * A class, because `componentDidCatch` has no hook equivalent — this is the one place in the app
  * where React still requires one, and the alternative is not catching the error at all.
@@ -32,45 +38,35 @@ interface ErrorBoundaryState {
  * empty panel, is the same white page with a border round it.
  */
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
-  override state: ErrorBoundaryState = { failed: false };
+  override state: ErrorBoundaryState = { failure: null };
 
-  static getDerivedStateFromError(): ErrorBoundaryState {
-    return { failed: true };
+  static getDerivedStateFromError(error: unknown): ErrorBoundaryState {
+    return { failure: { error } };
   }
 
-  override componentDidCatch(error: Error, info: ErrorInfo) {
-    // The console is the only place this can go: the app has no server to report to, and a toast
-    // is rendered by the tree that has just come down.
-    console.error(`spriteGubbins could not load ${this.props.what}.`, error, info.componentStack);
+  override componentDidCatch(error: unknown, info: ErrorInfo) {
+    // The console as well as the notice: the app has no server to report to, and only this carries
+    // the stack.
+    const failed = error instanceof ChunkLoadError ? 'load' : 'draw';
+    console.error(`spriteGubbins could not ${failed} ${this.props.what}.`, error, info.componentStack);
   }
 
   override render() {
-    if (!this.state.failed) return this.props.children;
+    const { what, readsStudio, children } = this.props;
+    const { failure } = this.state;
+
+    if (failure === null) return children;
+    if (failure.error instanceof ChunkLoadError) return <LoadFailureNotice what={what} />;
 
     return (
-      <div className="glass-panel animate-fade-in rounded-2xl border border-rose/40 p-6">
-        <h2 className="text-base font-bold text-rose">Could not load {this.props.what}</h2>
-        <p className="mt-2 text-xs leading-relaxed text-ink-muted">
-          Its code is fetched separately from the rest of the app, and that fetch did not arrive. The failure
-          is remembered for the rest of this session, so fetching the app again is what clears it. Nothing you
-          have saved is affected.
-        </p>
-        <ControlTooltip
-          hint="Reload the app"
-          text={CHROME_TOOLTIPS.reloadApp}
-          className="relative mt-4 inline-flex"
-        >
-          <Button
-            variant="primary"
-            size="lg"
-            onClick={() => {
-              window.location.reload();
-            }}
-          >
-            Reload the app
-          </Button>
-        </ControlTooltip>
-      </div>
+      <DrawFailureNotice
+        what={what}
+        error={failure.error}
+        readsStudio={readsStudio}
+        onRetry={() => {
+          this.setState({ failure: null });
+        }}
+      />
     );
   }
 }

@@ -1,38 +1,96 @@
-import { describe, expect, it, vi } from 'vitest';
+import { Suspense } from 'react';
+import type { FunctionComponent } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { DEFAULT_PRESET } from '../../constants/presets/index.ts';
+import { resetStudio } from '../../stores/resetStudio.ts';
+import { useSubjectStore } from '../../stores/useSubjectStore.ts';
 import { ErrorBoundary } from './ErrorBoundary.tsx';
+import { lazyChunk } from './lazyChunk.ts';
 
-function Explodes(): never {
-  throw new Error('the chunk did not arrive');
+/** A view that throws for one studio and draws for the one a first visit opens on. */
+function DrawsOnlyTheDefaultStudio() {
+  const category = useSubjectStore((state) => state.category);
+  if (category !== DEFAULT_PRESET.category) throw new TypeError('no plan for this sheet');
+  return <p>the view</p>;
 }
 
 /**
- * Splitting the app into a chunk per view brought a failure the single bundle could not have: a
- * fetch that happens while the reader is working and can fail on its own. `React.lazy` caches the
- * rejection, so the tab is dead for the rest of the session — and with no boundary React unmounts
- * the whole root and leaves a white page. This is the assertion that the floor is there.
+ * Two failures reach this boundary and each needs its own answer. A chunk that did not load stays
+ * failed until the app is fetched again; a view that loaded and then threw can throw again after a
+ * reload, because the app restores the studio it drew from.
  */
 describe('ErrorBoundary', () => {
-  it('keeps the app up and offers the one thing that clears a cached rejection', () => {
+  beforeEach(() => {
     // React logs the caught error itself, and the boundary logs its own line. Both are expected
     // here, and neither is what is under test.
-    const console_error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    resetStudio();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('says the code did not load when its chunk is refused, and offers only a reload', async () => {
+    const Refused = lazyChunk(() =>
+      Promise.reject<{ default: FunctionComponent }>(new TypeError('the import was refused')),
+    );
 
     render(
-      <ErrorBoundary what="the Studio view">
-        <Explodes />
+      <ErrorBoundary what="the Studio view" readsStudio>
+        <Suspense fallback={null}>
+          <Refused />
+        </Suspense>
       </ErrorBoundary>,
     );
 
-    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Could not load the Studio view');
+    expect(await screen.findByRole('heading', { level: 2 })).toHaveTextContent(
+      'Could not load the Studio view',
+    );
     expect(screen.getByRole('button', { name: 'Reload the app' })).toBeInTheDocument();
+    // The studio did not cause this, so clearing it would cost the reader their work for nothing.
+    expect(screen.queryByRole('button', { name: 'Reset the studio' })).toBeNull();
+  });
 
-    console_error.mockRestore();
+  it('does not blame the load when the view threw while drawing', () => {
+    useSubjectStore.getState().setCategory('CREATURE');
+
+    render(
+      <ErrorBoundary what="the Studio view" readsStudio>
+        <DrawsOnlyTheDefaultStudio />
+      </ErrorBoundary>,
+    );
+
+    const notice = screen.getByRole('alert');
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Could not draw the Studio view');
+    expect(notice).not.toHaveTextContent('did not load');
+    expect(notice).toHaveTextContent('TypeError: no plan for this sheet');
+  });
+
+  it('draws the view again once the studio is reset, and Undo still has the studio it replaced', async () => {
+    useSubjectStore.getState().setCategory('CREATURE');
+    render(
+      <ErrorBoundary what="the Studio view" readsStudio>
+        <DrawsOnlyTheDefaultStudio />
+      </ErrorBoundary>,
+    );
+    // Nothing is reset until the reader asks for it.
+    expect(useSubjectStore.getState().category).toBe('CREATURE');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Reset the studio' }));
+
+    expect(await screen.findByText('the view')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).toBeNull();
+
+    useSubjectStore.getState().undoStudio();
+    expect(useSubjectStore.getState().category).toBe('CREATURE');
   });
 
   it('renders its children untouched while nothing has failed', () => {
     render(
-      <ErrorBoundary what="the Studio view">
+      <ErrorBoundary what="the Studio view" readsStudio>
         <p>the view</p>
       </ErrorBoundary>,
     );
