@@ -500,7 +500,7 @@
    *
    * 62.4s is one full turn, and because both spectrum surfaces size the wheel in percentages of
    * their own box, that rate is the same on each of them whatever its width — the hairline running
-   * the width of the page and the wordmark's fourteen characters alike.
+   * the width of the page and the wordmark's few characters alike.
    */
   --animate-spectrum-pan: spectrum-pan 62.4s linear infinite;
 

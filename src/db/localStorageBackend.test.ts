@@ -593,12 +593,11 @@ describe('LocalStorageBackend — hostile storage', () => {
     expect(await backend.listPresets()).toEqual([]);
   });
 
-  it('rejects a collection stored in the older nested shape rather than half-reading it', async () => {
-    // What the single-file application wrote under this same key, and what this backend wrote
-    // before it aligned with the SQLite row shape. `parsePresetRow` requires the two payload
-    // columns, so such a collection is discarded — the pre-1.0 policy, not an oversight. Half of
-    // it is the outcome worth refusing: a preset whose configuration silently became the
-    // category's defaults still loads, and says nothing about what it lost.
+  it('rejects a collection whose payloads are nested objects rather than half-reading it', async () => {
+    // The shape an exported preset has, which is not the shape a row is stored in. `parsePresetRow`
+    // requires the two payload columns, so such a collection is discarded. Half of it is the outcome
+    // worth refusing: a preset whose configuration silently became the category's defaults still
+    // loads, and says nothing about what it lost.
     storage.setItem(
       STORAGE_KEYS.customPresets,
       JSON.stringify([

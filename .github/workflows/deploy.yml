@@ -23,7 +23,7 @@ name: Deploy to GitHub Pages
 # exactly the commit being deployed, and everything after it needs the gate. That is the only thing
 # stopping a broken or credential-carrying commit reaching every user's device in one click.
 #
-# The gate itself is `tests.yml`, as it is in the sibling Gubbins repository: a reusable workflow
+# The gate itself is `tests.yml`, as it is in the sibling itemGubbins repository: a reusable workflow
 # this one invokes, which otherwise runs only when somebody starts it by hand. Publishing is manual
 # and is this file's alone.
 on:
