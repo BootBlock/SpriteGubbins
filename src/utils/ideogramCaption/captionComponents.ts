@@ -2,7 +2,7 @@ import type { InventoryItem } from '../../types/inventoryItem.ts';
 import { capitalised } from '../capitalised.ts';
 import { captionProse } from './captionProse.ts';
 import { componentGloss, withoutTally } from './componentGloss.ts';
-import { facingPhrase } from './facingPhrase.ts';
+import { facingPhrase } from '../facingPhrase.ts';
 
 /** One component in words: what it is, which no budget may take away, and what more is known of it. */
 export interface CaptionComponent {

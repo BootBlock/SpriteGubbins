@@ -1,6 +1,6 @@
 import { isPlanView, PROJECTION_TEXT, statesCameraElevation } from '../../constants/promptText/index.ts';
 import type { SheetFacts } from '../promptFacts.ts';
-import { facingPhrase } from './facingPhrase.ts';
+import { facingPhrase } from '../facingPhrase.ts';
 
 /** The camera the sheet is drawn through, and how a component with no facing of its own is turned. */
 export function captionCamera({

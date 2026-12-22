@@ -7,7 +7,8 @@ import {
 import type { OutputConfig } from '../../types/output.ts';
 import type { SubjectCategory } from '../../types/subject.ts';
 import type { SheetFacts } from '../promptFacts.ts';
-import { captionProse, sentences } from './captionProse.ts';
+import { captionProse } from './captionProse.ts';
+import { sentences } from '../sentences.ts';
 
 /**
  * The sheet behind the components, worded as what is there.

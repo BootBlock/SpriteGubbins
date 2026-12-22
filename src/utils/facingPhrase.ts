@@ -1,5 +1,5 @@
-import { signedObjectYaw } from '../../constants/promptText/index.ts';
-import type { Direction } from '../../types/rendering.ts';
+import { signedObjectYaw } from '../constants/promptText/index.ts';
+import type { Direction } from '../types/rendering.ts';
 
 /**
  * How a component lies at each eighth of a turn, by the camera that sees it, from facing the camera

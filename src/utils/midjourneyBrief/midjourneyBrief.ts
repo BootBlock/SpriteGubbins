@@ -16,7 +16,7 @@ import { briefCamera } from './briefCamera.ts';
 import { briefComponents } from './briefComponents.ts';
 import { BRIEF_DETAILS } from './briefDetail.ts';
 import type { BriefDetail } from './briefDetail.ts';
-import { briefSentences } from './briefProse.ts';
+import { sentences } from '../sentences.ts';
 import { briefRules } from './briefRules.ts';
 import { briefSizing } from './briefSizing.ts';
 import { briefStyle } from './briefStyle.ts';
@@ -68,9 +68,9 @@ function briefAt(
     opening(category, output, facts),
     briefSubject(category, subject, facts),
     `The ${componentTally(facts.componentCount)}, from left to right and then from top to bottom:\n${briefComponents(inventoryItems(facts), components).join('\n')}`,
-    briefSentences(briefCamera(facts, lean)),
-    briefSentences([...briefStyle(category, output, facts, lean), ...briefSizing(output, facts)]),
-    briefSentences(briefRules(category, output, facts, lean)),
+    sentences(briefCamera(facts, lean)),
+    sentences([...briefStyle(category, output, facts, lean), ...briefSizing(output, facts)]),
+    sentences(briefRules(category, output, facts, lean)),
     lock === '' ? '' : `It matches an earlier sheet of the same subject: ${lock}`,
   ].filter((paragraph) => paragraph !== '');
 
@@ -98,7 +98,7 @@ function briefAt(
   });
   return [
     ...body,
-    ...(stated.length === 0 ? [] : [briefSentences([`Absent from the whole sheet: ${stated.join('; ')}`])]),
+    ...(stated.length === 0 ? [] : [sentences([`Absent from the whole sheet: ${stated.join('; ')}`])]),
     flags,
   ].join('\n\n');
 }
@@ -113,7 +113,7 @@ function opening(
     componentCount === 1
       ? 'centred in the image'
       : 'each drawn once and standing apart from the others in even rows';
-  return briefSentences([
+  return sentences([
     `A sprite sheet of game assets, category ${category.toLowerCase()}, drawn ${RENDER_STYLE_SURFACE[renderStyle].statement}: exactly ${componentTally(componentCount)}, ${seated}`,
     `The background is ${BACKGROUND_KEY_TEXT[backgroundKey]}, one even colour from edge to edge that shows in every gap and on no component`,
   ]);

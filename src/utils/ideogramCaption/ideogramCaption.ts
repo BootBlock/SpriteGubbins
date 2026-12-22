@@ -11,7 +11,7 @@ import { captionElements } from './captionElements.ts';
 import type { CaptionElementSources } from './captionElements.ts';
 import type { CaptionGrid } from './captionGrid.ts';
 import { captionLayout } from './captionLayout.ts';
-import { sentences } from './captionProse.ts';
+import { sentences } from '../sentences.ts';
 import { captionStyle } from './captionStyle.ts';
 import { captionSubject } from './captionSubject.ts';
 

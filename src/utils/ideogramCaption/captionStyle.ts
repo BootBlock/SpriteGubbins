@@ -14,7 +14,8 @@ import { capitalised } from '../capitalised.ts';
 import type { SheetFacts } from '../promptFacts.ts';
 import { captionCamera } from './captionCamera.ts';
 import { captionPalette } from './captionPalette.ts';
-import { captionProse, sentences } from './captionProse.ts';
+import { captionProse } from './captionProse.ts';
+import { sentences } from '../sentences.ts';
 import { captionSheetRules } from './captionSheetRules.ts';
 import { captionSizing } from './captionSizing.ts';
 

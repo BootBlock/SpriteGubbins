@@ -10,28 +10,46 @@ import { briefView } from './briefView.ts';
  * generator answers with a mirrored sprite, fails against words a person checked.
  */
 const VIEWS: Readonly<Record<Direction, readonly [fromTheSide: string, fromAbove: string]>> = {
-  front: ['facing the camera', 'front pointing to the bottom of the image'],
+  front: ['facing the camera squarely, front in full view', 'front pointing to the bottom of the image'],
   'front-three-quarter': [
-    'turned 45°, its own right side nearer',
-    'front pointing to the bottom right of the image',
+    'front turned three-quarters towards screen-right, its own right side leading',
+    'front pointing to the bottom-right of the image',
   ],
   'right side': [
-    'full profile, its own right side to the camera',
+    'full profile facing screen-right, its own right side to the camera',
     'front pointing to the right of the image',
   ],
   'back-three-quarter': [
-    'turned 135°, its own right side nearer',
-    'front pointing to the top right of the image',
+    'rear turned three-quarters to the camera, its own right side leading, front turned away',
+    'front pointing to the top-right of the image',
   ],
-  back: ['facing directly away', 'front pointing to the top of the image'],
-  south: ['facing the camera', 'front pointing to the bottom of the image'],
-  'south-west': ['turned 45°, its own left side nearer', 'front pointing to the bottom left of the image'],
-  west: ['full profile, its own left side to the camera', 'front pointing to the left of the image'],
-  'north-west': ['turned 135°, its own left side nearer', 'front pointing to the top left of the image'],
-  north: ['facing directly away', 'front pointing to the top of the image'],
-  'north-east': ['turned 135°, its own right side nearer', 'front pointing to the top right of the image'],
-  east: ['full profile, its own right side to the camera', 'front pointing to the right of the image'],
-  'south-east': ['turned 45°, its own right side nearer', 'front pointing to the bottom right of the image'],
+  back: ['facing directly away, rear in full view', 'front pointing to the top of the image'],
+  south: ['facing the camera squarely, front in full view', 'front pointing to the bottom of the image'],
+  'south-west': [
+    'front turned three-quarters towards screen-left, its own left side leading',
+    'front pointing to the bottom-left of the image',
+  ],
+  west: [
+    'full profile facing screen-left, its own left side to the camera',
+    'front pointing to the left of the image',
+  ],
+  'north-west': [
+    'rear turned three-quarters to the camera, its own left side leading, front turned away',
+    'front pointing to the top-left of the image',
+  ],
+  north: ['facing directly away, rear in full view', 'front pointing to the top of the image'],
+  'north-east': [
+    'rear turned three-quarters to the camera, its own right side leading, front turned away',
+    'front pointing to the top-right of the image',
+  ],
+  east: [
+    'full profile facing screen-right, its own right side to the camera',
+    'front pointing to the right of the image',
+  ],
+  'south-east': [
+    'front turned three-quarters towards screen-right, its own right side leading',
+    'front pointing to the bottom-right of the image',
+  ],
 };
 
 const DIRECTIONS = Object.keys(VIEWS) as Direction[];
