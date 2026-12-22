@@ -2328,7 +2328,7 @@ A pinned third-party version is a claim with an expiry date; it wants re-checkin
 
 > **Target added on 22 December 2026 — `IDEOGRAM` (Ideogram 4.6), and its prompt is not this template.**
 > Its prompt field takes [10,000 characters](https://developer.ideogram.ai/v2/api-reference/images/generate),
-> which the specification passes several times over, and it accepts a
+> which the specification passes, and it accepts a
 > [structured JSON prompt](https://docs.ideogram.ai/prompting/json-prompting). `generatePrompt` returns that
 > caption, built by `src/utils/ideogramCaption/` from the same resolved facts, and no section of this
 > template reaches the target. The caption leaves out the depth order, where each rig piece attaches, the

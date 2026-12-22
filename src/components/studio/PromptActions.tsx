@@ -6,6 +6,7 @@ import { useOutputStore } from '../../stores/useOutputStore.ts';
 import { useSubjectStore } from '../../stores/useSubjectStore.ts';
 import { useUIStore } from '../../stores/useUIStore.ts';
 import { promptFileName } from '../../utils/promptFileName.ts';
+import { promptFileType } from '../../utils/promptFileType.ts';
 import { sheetRunCount } from '../../utils/sheetBatch.ts';
 import { ControlTooltip } from '../common/ControlTooltip.tsx';
 import { CopyOpenNextButton } from './CopyOpenNextButton.tsx';
@@ -42,6 +43,8 @@ export function PromptActions({ promptText }: PromptActionsProps) {
   // Derived, not compiled: this is asked on every keystroke and only needs the number, where
   // `sheetRuns` would compile a prompt per sheet to arrive at the same figure.
   const runCount = sheetRunCount(category, subject, output);
+  const fileType = promptFileType(output.targetModel);
+  const downloadLabel = `Download .${fileType.extension}`;
 
   return (
     <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -60,14 +63,14 @@ export function PromptActions({ promptText }: PromptActionsProps) {
         </PromptActionButton>
       </ControlTooltip>
 
-      <ControlTooltip hint="Download .md" text={STUDIO_ACTION_TOOLTIPS.downloadMarkdown}>
+      <ControlTooltip hint={downloadLabel} text={STUDIO_ACTION_TOOLTIPS.downloadPrompt}>
         <PromptActionButton
           icon="💾"
           onClick={() => {
-            download(promptFileName(subject.species), promptText, 'text/markdown');
+            download(promptFileName(subject.species, fileType.extension), promptText, fileType.mime);
           }}
         >
-          Download .md
+          {downloadLabel}
         </PromptActionButton>
       </ControlTooltip>
 

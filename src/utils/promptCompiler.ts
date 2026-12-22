@@ -19,6 +19,7 @@ import { statesTileShare } from '../constants/promptText/statesTileShare.ts';
 import { sheetFacts } from './promptFacts.ts';
 import { promptValues } from './promptValues.ts';
 import { promptBudgetFigureFor } from './targetCapabilities.ts';
+import { takesCaption } from './takesCaption.ts';
 import { holdTypedText, releaseTypedText } from './typedText.ts';
 import {
   applyConditionals,
@@ -61,9 +62,13 @@ export function generatePrompt(
 
   // Ideogram takes a caption rather than the specification, so none of the template below applies. The
   // JSON is already written when the brackets are released, and a bracket needs no escape in a string.
-  if (output.targetModel === 'IDEOGRAM') {
-    const limit = promptBudgetFigureFor(output.targetModel)?.limit ?? Number.POSITIVE_INFINITY;
-    return releaseTypedText(ideogramCaption(category, subject, output, facts, limit));
+  if (takesCaption(output.targetModel)) {
+    const ceiling = promptBudgetFigureFor(output.targetModel);
+    // The caption is cut by characters, so a target that takes one states its ceiling in them.
+    if (ceiling?.unit !== 'characters') {
+      throw new Error('A target that takes a caption declares no ceiling in characters.');
+    }
+    return releaseTypedText(ideogramCaption(category, subject, output, facts, ceiling.limit));
   }
 
   // Which of the template's blocks survive, which is what the numbering and every citation are

@@ -19,7 +19,7 @@ import { captionSubject } from './captionSubject.ts';
  * The sheet as an Ideogram structured caption, ready to paste whole.
  *
  * Ideogram 4.0 was trained on captions of this shape, and 4.6 takes at most 10,000 characters of
- * prompt, which the full specification passes several times over. The caption is built from the same
+ * prompt, which the full specification passes. The caption is built from the same
  * resolved facts as that specification, so the two state one sheet.
  *
  * **Every component is always present.** Where the caption is longer than `limit`, the detail each
@@ -85,9 +85,9 @@ function overview(
 /**
  * The caption as JSON, one element to a line.
  *
- * Each value is serialised by `JSON.stringify`, so whatever the reader typed is escaped, and the line
- * breaks stand only between elements. They cost one character for each and let a reader find a
- * component in the preview.
+ * Each key and each value is serialised by `JSON.stringify`, so whatever the reader typed is escaped
+ * and no quotation mark is written by hand. The line breaks stand only between elements. They cost one
+ * character for each and let a reader find a component in the preview.
  */
 function serialised(
   {
@@ -98,5 +98,10 @@ function serialised(
 ): string {
   const opening = JSON.stringify(rest).slice(0, -1);
   const listed = elements.map((element) => JSON.stringify(element)).join(',\n');
-  return `${opening},\n"compositional_deconstruction":{"background":${JSON.stringify(background)},"elements":[\n${listed}\n]}}`;
+  const [deconstruction, backgroundKey, elementsKey] = [
+    'compositional_deconstruction',
+    'background',
+    'elements',
+  ].map((key) => JSON.stringify(key));
+  return `${opening},\n${deconstruction}:{${backgroundKey}:${JSON.stringify(background)},${elementsKey}:[\n${listed}\n]}}`;
 }

@@ -451,7 +451,7 @@ export const TARGET_MODELS: readonly TargetModel[] = [
   {
     // Ideogram's current image model, and the one target whose prompt is not the specification. A prompt
     // here may be "Natural language or a structured Ideogram 4.0 JSON prompt", and the specification is
-    // several times the length the prompt field takes, so `generatePrompt` writes the structured form
+    // longer than the prompt field takes, so `generatePrompt` writes the structured form
     // instead. `utils/ideogramCaption/` builds it, and the description lists what it leaves out.
     // https://developer.ideogram.ai/v2/api-reference/images/generate/ideogram-4-6
     //
@@ -461,7 +461,7 @@ export const TARGET_MODELS: readonly TargetModel[] = [
     id: 'IDEOGRAM',
     name: 'Ideogram 4.6',
     description:
-      'Ideogram’s current image model. The prompt for it is JSON, with one entry and one position for each component. Paste the JSON whole, and turn Magic Prompt off so that Ideogram does not rewrite it. The JSON is much shorter than the full specification. It does not state which component is in front, where each rig piece attaches, or what the other sheets in a series contain, so check those yourself. If the text is too long, the detail of each component is cut, but no component is left out. Ideogram returns only an image, so there is no self-audit or component map.',
+      'Ideogram’s current image model. The prompt for it is JSON, with one entry and one position for each component. Paste the JSON whole. Turn Magic Prompt off, so that Ideogram does not rewrite it. The JSON is much shorter than the full specification. It does not state which component is in front or where each rig piece attaches. It does not state what the other sheets in a series contain. Check those yourself. If the text is too long, the detail of each component is cut, but no component is left out. Ideogram returns only an image, so there is no self-audit or component map.',
     // The Image app is the page a person generates on: "Click Image in the sidebar to open the Image app."
     // https://docs.ideogram.ai/create/transparent-backgrounds
     generatorSite: { kind: 'PUBLIC', url: 'https://ideogram.ai/' },
@@ -472,11 +472,12 @@ export const TARGET_MODELS: readonly TargetModel[] = [
       emitsText: false,
       // "`transparent` returns images with an alpha channel, `opaque` returns a solid one, and `auto`
       // decides for you." The app has the same choice: "Open Advanced settings." and then "Set Background
-      // to Transparent." https://developer.ideogram.ai/v2/api-reference/images/generate/ideogram-4-6 and
+      // to Transparent." Without a subscription such a result downloads as "JPEG only, which doesn't keep
+      // transparency". https://developer.ideogram.ai/v2/api-reference/images/generate/ideogram-4-6 and
       // https://docs.ideogram.ai/create/transparent-backgrounds
       alpha: {
         kind: 'REQUEST_PARAMETER',
-        note: 'Ideogram chooses the background itself unless you set it. In the Image app, open Advanced settings and set Background to Transparent. In a request, set background to “transparent”. The Image app lets you download the result as a PNG only with a subscription.',
+        note: 'Ideogram chooses the background itself unless you set it. In the Image app, open Advanced settings. There, set Background to Transparent. In a request, set background to “transparent”. The Image app lets you download the result as a PNG only with a subscription.',
         keyedNote: null,
         paintsNamedCheckerboard: false,
       },
