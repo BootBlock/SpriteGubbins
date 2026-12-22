@@ -87,6 +87,12 @@ describe('a transparent sheet for Nano Banana 3', () => {
     );
   });
 
+  it('asks for no partial alpha on a square painted edge to edge', () => {
+    const prompt = transparent('ICON', { renderStyle: 'PAINTED_2D' });
+    expect(prompt).toContain('painted edge to edge');
+    expect(prompt).not.toContain(SEE_THROUGH);
+  });
+
   it.each(['CLAY_RENDER', 'SILHOUETTE_ONLY'] as const)('leaves the one fill of %s alone', (renderStyle) => {
     expect(transparent('VEHICLE', { renderStyle })).not.toContain(SEE_THROUGH);
   });
