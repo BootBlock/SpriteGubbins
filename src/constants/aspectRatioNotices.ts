@@ -5,11 +5,11 @@
 export const ASPECT_RATIO_NOTICES = {
   /** The size, written as the request option takes it, to set for the chosen canvas. */
   size: (parameter: string, width: number, height: number): string =>
-    `This target draws the canvas your request’s ${parameter} option sets, whatever the prompt says. Set ${parameter} to “${String(width)}x${String(height)}”, the largest canvas of this shape it supports before its sizes turn experimental.`,
+    `This target draws the canvas your request’s ${parameter} option sets, whatever the prompt says. Set ${parameter} to “${String(width)}x${String(height)}”, the largest canvas of this shape it supports.`,
 
-  /** Where no size short of the experimental ones is the chosen canvas's shape. */
+  /** Where no size the target supports is the chosen canvas's shape. */
   none: (parameter: string): string =>
-    `This target draws the canvas your request’s ${parameter} option sets, whatever the prompt says, and no ${parameter} it supports before its sizes turn experimental is this shape, so choose another canvas.`,
+    `This target draws the canvas your request’s ${parameter} option sets, whatever the prompt says, and no ${parameter} it supports is this shape, so choose another canvas.`,
 
   /** The named ratio and size tier to set, on a target that takes those rather than a width and height. */
   ratio: (ratioParameter: string, ratio: string, sizeParameter: string, size: string): string =>

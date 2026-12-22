@@ -15,14 +15,10 @@ export const QWEN_NEGATIVE_BLOCK = 'negative_prompt: ';
  * The second sentence is newer than this docblock, and it narrows the parameter to exactly the
  * series this target is.
  *
- * **Both sentences are on the 3.0-series reference, and citing it is the correction this file needed.**
- * It stood here quoted and uncited, and the page it reads as though it came from — the `qwen-image-api`
- * reference — is not the one that covers this target. That page's own model overview says of
- * `qwen-image-3.0-pro` and `qwen-image-3.0`: "For 3.0 series API calls, see Qwen Image Generation and
- * Editing 3.0", and its wording for the parameter is different ("A negative prompt describing what
- * you do not want in the image", with a 500-character cap). The 3.0 reference carries the quotation
- * above verbatim and states no length for it at all, so the cap belongs to the older series and is
- * not a figure this block can be measured against.
+ * **Both sentences are on the 3.0-series reference, which is the page that covers this target.** The
+ * `qwen-image-api` reference is for the 2.0 and older series and does not list 3.0. It gives the
+ * parameter "a maximum length of 500 characters", and the 3.0 reference states no length for it at all,
+ * so that cap is not a figure this block can be measured against.
  * https://help.aliyun.com/en/model-studio/qwen-image-generation-and-editing-api-reference and
  * https://help.aliyun.com/en/model-studio/qwen-image-api
  *

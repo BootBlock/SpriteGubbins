@@ -283,11 +283,6 @@ export interface RequestSizeLimits {
   readonly maxPixels: number;
   /** The most the long edge may be over the short edge. */
   readonly maxRatio: number;
-  /**
-   * The largest size the vendor supports without qualification. A size with a longer edge or more
-   * pixels than this is experimental, and the app recommends none.
-   */
-  readonly stable: PixelExtent;
 }
 
 /**

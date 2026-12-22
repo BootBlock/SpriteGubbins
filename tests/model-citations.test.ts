@@ -22,10 +22,9 @@ import { scannableSources, sourceText } from '../scripts/sourceFiles.ts';
  * instead, as `github.com/<owner>/<repo>/blob/<ref>/<path>`, which is no harder to write and is the
  * thing the claim is about.
  *
- * **This is not a rule against third-party sources.** The Seedream entry cites fal deliberately and
- * at length, because fal host the model and ByteDance publish nothing equivalent — and that comment
- * says in words that it is not a vendor statement, which is all this repository asks of a
- * second-hand source. A host joining this list has to fail a different test from that one: it has to
+ * **This is not a rule against third-party sources.** The Seedream wrapper quotes fal deliberately,
+ * because fal host the model, and that comment says in words that it is a host's observation and not a
+ * vendor statement, which is all this repository asks of a second-hand source. A host joining this list has to fail a different test from that one: it has to
  * be a generated substitute for a primary source that is itself public.
  *
  * **The sweep stops at `src/`, and the one file outside it that still carries such a link is why.**

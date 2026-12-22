@@ -3049,7 +3049,7 @@ describe('generatePrompt — the machine and its palette', () => {
     // The mirror image of the reservation above, and the gap it closes is the same shape: section 0
     // said the field is "fully transparent alpha" and nothing said what that rules out, so a sheet
     // came back keyable only if the generator happened to mean the file's alpha rather than a picture
-    // of it. OpenAI's GPT Image 2.5 prompting guide names that failure outright — "A drawn
+    // of it. OpenAI's image prompting guide names that failure outright — "A drawn
     // checkerboard is not transparency" — and asks an author to check "does the file contain an alpha
     // channel rather than a painted background?".
     // https://developers.openai.com/api/docs/guides/image-prompting

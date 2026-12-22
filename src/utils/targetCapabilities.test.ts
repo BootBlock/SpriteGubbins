@@ -25,7 +25,7 @@ const DELIBERATING = ['GENERIC', 'CHATGPT', 'GEMINI_NANO_BANANA', 'GEMINI_PRO_IM
 /**
  * Deliberates, and still cannot return a component map.
  *
- * Seedream 5.0 reasons over the brief and plans its layout before rendering, so it earns the
+ * ByteDance say that Seedream 5.0 Pro plans its layout, which is what 5.5 is taken to keep, so it earns the
  * self-audit — but it hands back JPEG or PNG and nothing else, so there is no channel for the JSON.
  * It is the split the last test in this file was written in anticipation of, and it is why the two
  * capabilities cannot be collapsed into one flag: every other target answers both the same way.
