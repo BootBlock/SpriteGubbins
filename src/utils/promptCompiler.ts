@@ -1,6 +1,7 @@
 import { PROMPT_TEMPLATE } from '../constants/promptTemplate.ts';
 import {
   CATEGORY_ASSEMBLY,
+  componentClaim,
   FRAME_IS_A_COMPONENT,
   LETTERING_IS_A_COMPONENT,
   LIMBS_ARE_COMPONENTS,
@@ -89,6 +90,7 @@ export function generatePrompt(
     limbsAreComponents: LIMBS_ARE_COMPONENTS[category],
     assembly: CATEGORY_ASSEMBLY[category],
     setting: SETTING_COMPONENTS[category],
+    everyComponent: componentClaim(facts.plan, facts.listedAdditions),
     // The same answers `promptConditions` gave the template's own gates, so a wrapper can never
     // name a block the prompt it wraps does not carry.
     nativeGrid: facts.sizing.nativeScale !== null,

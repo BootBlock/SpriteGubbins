@@ -1871,6 +1871,11 @@ The sheet shows only disconnected individual parts on a flat [BACKGROUND_KEY] fi
 hard edges, no shadows, no text, and no assembled figure.
 ```
 
+> **Corrected after shipping — the sentence names the sheet's own components** (issue #408). “Only
+> disconnected individual parts” was wrong of a rigid object's whole views, an effect's frames and a
+> portrait's expressions. It now says “components”, and a second sentence states the class §4's guard
+> opens with (`componentClaim`), which the open weights otherwise never reach.
+
 ### `GOOGLE_IMAGEN`
 Prepend one plain-language framing sentence. Imagen handles descriptive natural language well and
 long rule lists poorly, so consider emitting a **condensed** variant for this target.

@@ -281,6 +281,14 @@ export const CATEGORY_EXCLUSION_TEXT: Readonly<Record<SubjectCategory, (plan: Sh
 const guardExemption = (label: string | null): string =>
   label === null ? '' : `, apart from the pieces named under ${label}`;
 
+/**
+ * What every entry of this sheet is, with the exemption above. Section 4's guard opens with it and Flux's
+ * wrapper leads with it, so the two name one class and one exemption (issue #408). EFFECT's guard sets an
+ * aside between the two halves, so it writes them out from the same sources.
+ */
+export const componentClaim = (plan: SheetPlan, additions: string | null): string =>
+  `${plan.componentClass}${guardExemption(additions)}`;
+
 /** The same exemption, worded for a check the reader performs rather than a claim they read. */
 const auditExemption = (label: string | null): string =>
   label === null ? '' : `, or one of the pieces named under ${label}`;
@@ -307,17 +315,17 @@ type CategorySentence = (plan: SheetPlan, additions: string | null) => string;
  */
 export const CATEGORY_GUARD_TEXT: Readonly<Record<SubjectCategory, CategorySentence>> = {
   CHARACTER: (plan, additions) =>
-    `Every entry below is ${plan.componentClass}${guardExemption(additions)}. An entry describing a floor tile, wall, terrain piece, building module or other environment component does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
+    `Every entry below is ${componentClaim(plan, additions)}. An entry describing a floor tile, wall, terrain piece, building module or other environment component does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
   CREATURE: (plan, additions) =>
-    `Every entry below is ${plan.componentClass}${guardExemption(additions)}. An entry describing a floor tile, wall, terrain piece, building module or other environment component does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
+    `Every entry below is ${componentClaim(plan, additions)}. An entry describing a floor tile, wall, terrain piece, building module or other environment component does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
   OBJECT: (plan, additions) =>
-    `Every entry below is ${plan.componentClass}${guardExemption(additions)}. An entry describing anatomy, a floor tile, a wall or a terrain piece does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
+    `Every entry below is ${componentClaim(plan, additions)}. An entry describing anatomy, a floor tile, a wall or a terrain piece does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
   ITEM: (plan, additions) =>
-    `Every entry below is ${plan.componentClass}${guardExemption(additions)}. An entry describing anatomy, a floor tile, a wall or a terrain piece does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
+    `Every entry below is ${componentClaim(plan, additions)}. An entry describing anatomy, a floor tile, a wall or a terrain piece does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
   BUILDING: (plan, additions) =>
-    `Every entry below is ${plan.componentClass}${guardExemption(additions)}. An entry describing a head, limb, hand or other anatomy does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
+    `Every entry below is ${componentClaim(plan, additions)}. An entry describing a head, limb, hand or other anatomy does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
   VEHICLE: (plan, additions) =>
-    `Every entry below is ${plan.componentClass}${guardExemption(additions)}. An entry describing anatomy, a floor tile, a wall or a terrain piece does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
+    `Every entry below is ${componentClaim(plan, additions)}. An entry describing anatomy, a floor tile, a wall or a terrain piece does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
   // The em-dash aside is this category's own, and it is why the exemption joins with a comma here
   // rather than closing a bracketing pair: a frame is a moment in time, and the failure this guard
   // answers is a reader taking "frame" for a housing or a bezel. The exemption itself is every
@@ -331,14 +339,14 @@ export const CATEGORY_GUARD_TEXT: Readonly<Record<SubjectCategory, CategorySente
   // the inventory is about to list a panel frame is what stops a generator resolving the apparent
   // conflict by delivering a panel with no edge.
   INTERFACE: (plan, additions) =>
-    `Every entry below is ${plan.componentClass}${guardExemption(additions)}. An entry describing anatomy, a floor tile, a wall or a terrain piece does not belong to this sheet and is an error in this specification, not an instruction to follow. The frames, borders and panel edges it does list are components — the subject of the sheet, not the annotation section [SEC:CONTRACT] forbids.`,
+    `Every entry below is ${componentClaim(plan, additions)}. An entry describing anatomy, a floor tile, a wall or a terrain piece does not belong to this sheet and is an error in this specification, not an instruction to follow. The frames, borders and panel edges it does list are components — the subject of the sheet, not the annotation section [SEC:CONTRACT] forbids.`,
   TERRAIN: (plan, additions) =>
-    `Every entry below is ${plan.componentClass}${guardExemption(additions)}. An entry describing anatomy, a wall, a roof, a building module or a vehicle part does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
+    `Every entry below is ${componentClaim(plan, additions)}. An entry describing anatomy, a wall, a roof, a building module or a vehicle part does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
   // The crop clause after the exemption is this category's own, because a set of expressions drawn to
   // different crops cannot be swapped in a dialogue box. The floor-tile clause is the shared half every
   // guard carries.
   PORTRAIT: (plan, additions) =>
-    `Every entry below is ${plan.componentClass}${guardExemption(additions)}, drawn to the same crop as the rest. An entry describing a floor tile, a wall, a terrain piece, a building module or a second person does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
+    `Every entry below is ${componentClaim(plan, additions)}, drawn to the same crop as the rest. An entry describing a floor tile, a wall, a terrain piece, a building module or a second person does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
   // The second sentence is this category’s own and is load-bearing rather than reassurance: an icon
   // set’s inventory names overlays and marks that sit on top of an icon, and section 0 forbids
   // annotation drawn over the image. Those are two different things, and saying so where the
@@ -352,16 +360,16 @@ export const CATEGORY_GUARD_TEXT: Readonly<Record<SubjectCategory, CategorySente
   // calling every entry that describes anatomy an error would send it to section 0's tripwire as a
   // malformed specification to report rather than draw.
   ICON: (plan, additions) =>
-    `Every entry below is ${plan.componentClass}${guardExemption(additions)}. An entry describing a floor tile, a wall or a terrain piece, or anatomy other than the hand, face or figure that is the subject of an icon’s own entry, does not belong to this sheet and is an error in this specification, not an instruction to follow.${plan.drawnElsewhere === 'clothing' ? '' : ' The overlays and marks it does list are components — the subject of the sheet, not the annotation section [SEC:CONTRACT] forbids.'}`,
+    `Every entry below is ${componentClaim(plan, additions)}. An entry describing a floor tile, a wall or a terrain piece, or anatomy other than the hand, face or figure that is the subject of an icon’s own entry, does not belong to this sheet and is an error in this specification, not an instruction to follow.${plan.drawnElsewhere === 'clothing' ? '' : ' The overlays and marks it does list are components — the subject of the sheet, not the annotation section [SEC:CONTRACT] forbids.'}`,
   BACKGROUND: (plan, additions) =>
-    `Every entry below is ${plan.componentClass}${guardExemption(additions)}. An entry describing anatomy, a wall the player walks against, a platform, a vehicle part or an interface element does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
+    `Every entry below is ${componentClaim(plan, additions)}. An entry describing anatomy, a wall the player walks against, a platform, a vehicle part or an interface element does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
   // The second sentence is this category's own and is the load-bearing one in the whole record: it is
   // the only place in a compiled prompt where the reader is told, at the point of listing ninety-four
   // letters, that the lettering below is the subject rather than the thing section 0 forbids.
   // INTERFACE's and ICON's guards make the same move for frames and overlays; this one makes it for
   // the ban those two only ever strengthened.
   FONT: (plan, additions) =>
-    `Every entry below is ${plan.componentClass}${guardExemption(additions)}. An entry describing anatomy, a floor tile, a wall or a terrain piece does not belong to this sheet and is an error in this specification, not an instruction to follow. The letters, digits and marks it does list are components — the subject of the sheet, and the one thing section [SEC:CONTRACT] permits it to carry — not the annotation that section forbids.`,
+    `Every entry below is ${componentClaim(plan, additions)}. An entry describing anatomy, a floor tile, a wall or a terrain piece does not belong to this sheet and is an error in this specification, not an instruction to follow. The letters, digits and marks it does list are components — the subject of the sheet, and the one thing section [SEC:CONTRACT] permits it to carry — not the annotation that section forbids.`,
 };
 
 /**

@@ -31,7 +31,8 @@ import type { SheetPlan } from '../types/components.ts';
 import type { RigContract } from '../types/rigContract.ts';
 import type { SubjectCategory, SubjectDefinition } from '../types/subject.ts';
 import { parseAdditionalAnatomy } from './additionalAnatomy.ts';
-import { anatomyLineFor } from './anatomyLineFor.ts';
+import { statedAdditions } from './statedAdditions.ts';
+import type { StatedAdditions } from './statedAdditions.ts';
 import type { AnatomyComponent } from '../types/anatomy.ts';
 import { anatomyFacingsFor, componentCountFor } from './componentSet.ts';
 import { sheetRigContract } from './sheetRigContract.ts';
@@ -62,7 +63,7 @@ import { returnsText, supportsPromptFeedback } from './targetCapabilities.ts';
  * asked it of the raw field. See `promptConditions.ts`, which gates the template's blocks on these,
  * and `promptValues.ts`, which fills its tokens from them.
  */
-export interface SheetFacts {
+export interface SheetFacts extends StatedAdditions {
   readonly mode: DirectionalMode;
   readonly rigMode: RigMode;
   readonly plan: SheetPlan;
@@ -116,8 +117,6 @@ export interface SheetFacts {
   /** How big this sheet's things are, and the grid they are drawn on. */
   readonly sizing: SheetSizing;
   readonly anatomyFacings: ReturnType<typeof anatomyFacingsFor>;
-  /** The anatomy rendered from the parse, or empty on a sheet that does not carry it. */
-  readonly additionalAnatomyLine: string;
   /**
    * Whether section 1 excepts the `clothing` line from its paint rule on this sheet.
    *
@@ -356,7 +355,7 @@ export function sheetFacts(
     rig,
     sizing,
     anatomyFacings,
-    additionalAnatomyLine: anatomyLineFor(plan, anatomy, anatomyFacings),
+    ...statedAdditions(category, plan, anatomy, anatomyFacings),
     // Section 1's exception for the `clothing` line, in whichever of its three shapes this sheet takes.
     ...clothingException(category, subject, plan, series),
     // Asked of the subject rather than of the plan, because a one-sided feature is an attribute the

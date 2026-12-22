@@ -99,6 +99,11 @@ export function wrapForModel(
      */
     readonly setting: SettingComponents;
     /**
+     * What every component of this sheet is, in the words section 4's guard opens with, from
+     * `componentClaim`. Read by Flux, whose leading sentences are all the open weights reach.
+     */
+    readonly everyComponent: string;
+    /**
      * Whether section 2 emitted its native-grid block, from `nativeGridScale`.
      *
      * Only Sol reads it, and only because Sol is the one target that composes a *second* prompt from
@@ -243,6 +248,7 @@ export function wrapForModel(
         options.letteringIsAComponent,
         options.assembly,
         options.ownBackdrop,
+        options.everyComponent,
       );
 
     case 'QWEN_IMAGE':

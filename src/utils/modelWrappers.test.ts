@@ -212,7 +212,9 @@ describe('wrapForModel', () => {
     // Black Forest Labs' word-order guidance decides it for the hosted tier.
     for (const targetModel of ['FLUX', 'FLUX_API'] as const) {
       const prompt = generatePrompt('CHARACTER', SUBJECT, withOutput({ targetModel }));
-      expect(prompt.startsWith('The sheet shows only disconnected individual parts'), targetModel).toBe(true);
+      expect(prompt.startsWith('The sheet shows only disconnected individual components'), targetModel).toBe(
+        true,
+      );
     }
   });
 
@@ -735,10 +737,10 @@ describe('what a wrapper says about the surface', () => {
     for (const renderStyle of RENDER_STYLES) {
       const prompt = generatePrompt('CHARACTER', SUBJECT, withOutput({ targetModel: 'FLUX', renderStyle }));
       expect(prompt, renderStyle).toContain(
-        `Every part is drawn ${RENDER_STYLE_SURFACE[renderStyle].statement}.`,
+        `Each one is drawn ${RENDER_STYLE_SURFACE[renderStyle].statement}.`,
       );
       // Ahead of the specification, which is the whole reason the statement is here.
-      expect(prompt.indexOf('Every part is drawn'), renderStyle).toBeLessThan(prompt.indexOf(SPECIFICATION));
+      expect(prompt.indexOf('Each one is drawn'), renderStyle).toBeLessThan(prompt.indexOf(SPECIFICATION));
     }
   });
 
@@ -909,7 +911,9 @@ describe('what a wrapper says about the assembled whole', () => {
       withOutput({ targetModel: 'FLUX', sheetIndex: sweptSheetOf(category) }),
     );
     const lettering = LETTERING_IS_A_COMPONENT[category];
-    expect(flux.startsWith('The sheet shows only disconnected individual parts on a'), category).toBe(true);
+    expect(flux.startsWith('The sheet shows only disconnected individual components on a'), category).toBe(
+      true,
+    );
     expect(flux, category).toContain(
       lettering ? `no cast shadow and ${statement}.` : `no cast shadow, no text, and ${statement}.`,
     );
@@ -1034,6 +1038,54 @@ describe('what a wrapper says about text', () => {
       withOutput({ targetModel: 'FLUX', sheetIndex: sweptSheetOf(category) }),
     );
     expect(flux.includes('no cast shadow, no text,'), `FLUX / ${category}`).toBe(!lettering);
+  });
+});
+
+/**
+ * Flux's leading sentences against section 4's guard (issue #408). They called every sheet “only
+ * disconnected individual parts”, on the one tier that never reaches the guard saying otherwise.
+ */
+describe('what Flux says the components are', () => {
+  /** The class each default sheet's guard opens with, written out so an emptied claim fails here. */
+  const CLASSES: Readonly<Partial<Record<SubjectCategory, string>>> = {
+    CHARACTER: 'character anatomy',
+    VEHICLE: 'this one vehicle, drawn whole',
+    OBJECT: 'this one object, drawn whole',
+    EFFECT: 'one frame of this one effect’s sequence',
+    PORTRAIT: 'one expression of this one person’s portrait',
+    TERRAIN: 'a ground tile',
+    FONT: 'one character of this one font',
+  };
+  const lead = (prompt: string): string => prompt.slice(0, prompt.indexOf(SPECIFICATION));
+
+  it.each(SUBJECT_CATEGORIES)('names %s’s own class, as the guard does, and never “parts”', (category) => {
+    for (const targetModel of ['FLUX', 'FLUX_API'] as const) {
+      const prompt = generatePrompt(category, defaultSubjectFor(category), withOutput({ targetModel }));
+      const claim = /Every component is (.+?)\. Each one is drawn /.exec(lead(prompt))?.[1];
+
+      expect(claim, targetModel).toBeDefined();
+      expect(claim, targetModel).toContain(CLASSES[category] ?? '');
+      expect(prompt, targetModel).toContain(`Every entry below is ${claim ?? ''}`);
+      expect(lead(prompt), targetModel).not.toContain('individual parts');
+    }
+  });
+
+  it('makes the exemption the guard makes for the pieces the subject named', () => {
+    const subject = { ...defaultSubjectFor('CREATURE'), additional_anatomy: 'Sensor Vane ×2' };
+    const prompt = generatePrompt('CREATURE', subject, withOutput({ targetModel: 'FLUX' }));
+
+    expect(lead(prompt)).toMatch(/Every component is creature anatomy, apart from the pieces named under /);
+  });
+
+  it('stays inside the ceiling the open weights stop at, with the style in it', () => {
+    for (const category of SUBJECT_CATEGORIES) {
+      const prompt = generatePrompt(
+        category,
+        { ...defaultSubjectFor(category), additional_anatomy: 'Sensor Vane ×2' },
+        withOutput({ targetModel: 'FLUX' }),
+      );
+      expect(estimateTokens(lead(prompt)), category).toBeLessThan(128);
+    }
   });
 });
 
