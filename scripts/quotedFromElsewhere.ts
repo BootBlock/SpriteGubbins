@@ -87,6 +87,7 @@ export const QUOTED_FROM_ELSEWHERE: Readonly<Record<string, string>> = {
   'never sees anything but what survived the hand-off': OURS,
   'never anything in that list': OURS,
   'the object yaws': OURS,
+  'a component’s stated direction': OURS,
   'Satisfy this section before any aesthetic consideration': OURS,
   'soft blended forms': OURS,
 

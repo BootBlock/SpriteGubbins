@@ -145,7 +145,7 @@ export const TARGET_MODELS: readonly TargetModel[] = [
     id: 'CHATGPT',
     name: 'ChatGPT',
     description:
-      'ChatGPT’s Chat tab runs a version of GPT-6.2 Sol on Plus, Pro, Business and Enterprise, and GPT-6 Luna on Free and Go. Neither returns an image: each calls an image tool, and ChatGPT Images 2.6 renders whatever that call carries, which is where adherence is lost. Its wrapper names each part the call must carry unshortened. That wrapper was measured on GPT-5.6 Sol, so check the first sheet against the inventory. OpenAI say every ChatGPT plan can create images, and that images with thinking is on Plus, Pro and Business. The model reasons over the brief, so it gets the self-audit and can return a companion component map.',
+      'ChatGPT’s Chat tab runs a version of GPT-6.2 Sol on Plus, Pro, Business and Enterprise, and GPT-6 Luna on Free and Go. Neither returns an image. Each calls an image tool, and ChatGPT Images 2.6 renders whatever that call carries, which is where adherence is lost. The wrapper names each part the call must carry unshortened. That wrapper was measured on GPT-5.6 Sol, so check the first sheet against the inventory. OpenAI say every ChatGPT plan can create images, and that images with thinking is on Plus, Pro and Business. The model reasons over the brief, so it gets the self-audit and can return a companion component map.',
     // ChatGPT's own image surface, which is where a person rather than an API client reaches this
     // model. https://openai.com/index/introducing-images-2-6/
     generatorSite: { kind: 'PUBLIC', url: 'https://chatgpt.com/images' },
@@ -313,7 +313,7 @@ export const TARGET_MODELS: readonly TargetModel[] = [
     id: 'SEEDREAM',
     name: 'Seedream 5.5 (ByteDance)',
     description:
-      'ByteDance’s current image model, and the first Seedream that can draw a transparent sheet from a prompt. ByteDance say the version before it reasons about the layout by itself, so this target receives the full specification including the self-audit. It returns images only, so it cannot return a component map. Its prompt is led by a planning directive, because long briefs here are documented to lose details: ByteDance advise 600 English words, and the notice under the prompt says how far past that yours is. On Dreamina, choose Seedream 5.5 in the model picker first.',
+      'ByteDance’s current image model, and the first Seedream that can draw a transparent sheet from a prompt. ByteDance say Seedream 5.0 Pro plans its own layout, so this target gets the full specification and the self-audit. It returns images only, so it cannot return a component map. ByteDance advise 600 English words, because a longer brief can lose details. The prompt therefore opens with a planning directive, and the notice under it says how far past that length yours is. On Dreamina, choose Seedream 5.5 in the model picker first.',
     // Dreamina is ByteDance's own consumer surface for these models, and its feature page states which
     // versions it runs: "The Seedream lineup includes 5.5 for transparent assets and repeated edits",
     // and "Check the model picker in AI Image to see the versions available to you." The path below is
@@ -335,7 +335,7 @@ export const TARGET_MODELS: readonly TargetModel[] = [
       // https://docs.byteplus.com/en/docs/modelark/seedream-5-5
       alpha: {
         kind: 'REQUEST_PARAMETER',
-        note: 'Seedream 5.5 reads the prompt to choose a transparent or an opaque background unless you choose for it. Set background to “transparent” and output_format to “png” in your request, or turn on the transparent background option of the tool you use. Then check the file, because ByteDance say the result can differ from the request.',
+        note: 'Seedream 5.5 reads the prompt to choose a transparent or an opaque background unless you choose for it. In a request, set background to “transparent” and output_format to “png”. In another tool, turn on its transparent background option. Then check the file, because ByteDance say the result can differ from the request.',
         keyedNote: null,
         paintsNamedCheckerboard: false,
       },
@@ -723,7 +723,7 @@ export const TARGET_MODELS: readonly TargetModel[] = [
     id: 'GPT_IMAGE',
     name: 'GPT Image 2.6 (OpenAI Images API)',
     description:
-      'OpenAI’s image models as the Images API serves them: Sunburst for detail and layout, Flare for speed. Choose Sunburst for a sheet, and leave its complexity option at the default, high, which OpenAI say can help with complex layouts. Both return an image and nothing else, so this target gets the specification without the self-audit or the component map. OpenAI also say the model may struggle to place elements precisely in a layout-sensitive composition, which is what a component grid is. Pasting into ChatGPT is a different path with an entry of its own, and that entry is ChatGPT above.',
+      'OpenAI’s image models as the Images API serves them: Sunburst for detail and layout, Flare for speed. Choose Sunburst for a sheet. Leave its complexity option at the default, high, because OpenAI say it can help with complex layouts. Both return an image and nothing else, so this target gets the specification without the self-audit or the component map. OpenAI also say the model may struggle to place elements precisely in a layout-sensitive composition. A component grid is one. To paste into ChatGPT, choose the ChatGPT target instead, because that is a different path.',
     // **Checked, and there is none.** Every endpoint the model page marks supported takes a request
     // rather than a person, and OpenAI publish no playground in front of them — the API reference is
     // documentation rather than a place to paste a prompt. ChatGPT Images is not this endpoint and

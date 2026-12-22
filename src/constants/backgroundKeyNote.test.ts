@@ -77,7 +77,7 @@ describe('the TRANSPARENT key against the target', () => {
 
   it('tells a Seedream reader to ask for alpha in the request, only while the key is TRANSPARENT', () => {
     const note = backgroundKeyNote(SUBJECT, 'SEEDREAM', 'TRANSPARENT');
-    expect(note).toContain('background to “transparent” and output_format to “png”');
+    expect(note).toContain('set background to “transparent” and output_format to “png”');
     expect(note).toContain('check the file');
     expect(backgroundKeyNote(SUBJECT, 'SEEDREAM', 'MAGENTA_FF00FF')).toBe('');
   });

@@ -11,6 +11,7 @@ import type { SectionNumbers } from '../templateEngine.ts';
  * plainly — "if you cram in more than the frame can hold, you can expect a few instructions to
  * drop". That second line is a host's observation rather than a vendor statement, and is marked as
  * such because this directory cites vendors everywhere else.
+ * https://fal.ai/learn/tools/how-to-use-seedream-5-0-pro-v2
  *
  * So this is the one target told **what to sacrifice**. Nothing else needs that: a truncating
  * encoder cuts by position rather than by choice, and a model that reads the whole prompt has
