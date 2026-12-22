@@ -50,7 +50,13 @@ export { PALETTE_TEXT } from './palette.ts';
 export { BACKDROP_TEXT, backdropDescription } from './backdrop.ts';
 export { OUTLINE_BESIDE_BLACK_KEY_TEXT, OUTLINE_TEXT, outlineDescription } from './outline.ts';
 export { LIGHTING_HAS_KEY, LIGHTING_TEXT, lightingDescription } from './lighting.ts';
-export { describeHardware, describePalette, perComponentLimit } from './hardware.ts';
+export {
+  describeHardware,
+  describePalette,
+  partitionEntries,
+  perComponentLimit,
+  sheetLimit,
+} from './hardware.ts';
 export { describeStyleReference } from './styleReference.ts';
 export { DEFAULT_CAMERA_ELEVATIONS, DIRECTION_LISTS, describeDirections, PROJECTION_TEXT } from './camera.ts';
 export { depthOrder, depthOrderDescription, DEPTH_ORDER_TEXT, PLAN_DEPTH_ORDER_TEXT } from './depthOrder.ts';
