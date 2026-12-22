@@ -934,9 +934,9 @@ export const DITHER_CHOICES = [
  * Where the dither opens — off, as every pass that changes the artwork on this tab opens.
  *
  * A dither is a *style*, and the figures above say so: it costs per-pixel accuracy on every palette
- * measured but the Game Boy's, where it saves under 1%, and buys a better local average only where
- * the palette is short of the sheet — at budgets of 16 and 8 and on the three machines, never at 32
- * or 64.
+ * measured but the Game Boy's, where it saves under 1%, and buys a better local average over both
+ * block sizes only where the palette is short of the sheet — at budgets of 16 and 8 and on the three
+ * machines. At 32 the most it gains is 1% over 4 × 4 blocks, and at 64 it gains nothing.
  * Nothing here can tell which sheet arrived, and the reader is the one who knows whether they want a
  * visible pattern in their artwork at all — the same argument the outline expansion and the
  * background keying open off on.
@@ -1014,7 +1014,7 @@ export const BLUE_NOISE_MINORITY = 0.1;
  *
  * ```
  *                       2                      3                      4                      6                      8                 unrestricted
- * budget 64     1.66 / 0.58 / 0.33     2.11 / 0.63 / 0.35     2.63 / 0.69 / 0.37     3.23 / 0.85 / 0.45     3.77 / 0.98 / 0.53     7.50 / 1.96 / 1.03
+ * budget 64     1.66 / 0.58 / 0.33     2.12 / 0.63 / 0.35     2.63 / 0.69 / 0.37     3.23 / 0.85 / 0.45     3.76 / 0.98 / 0.53     7.50 / 1.96 / 1.03
  * budget 16     3.33 / 1.25 / 0.78     4.32 / 1.41 / 0.82     5.09 / 1.54 / 0.87     6.41 / 1.88 / 1.03     7.36 / 2.14 / 1.12     9.18 / 2.59 / 1.35
  * budget 8      4.95 / 1.91 / 1.19     6.68 / 2.25 / 1.28     7.67 / 2.45 / 1.36     8.98 / 2.71 / 1.47    10.85 / 2.96 / 1.65    10.85 / 2.96 / 1.65
  * Game Boy    92.00 / 85.15 / 87.90  93.92 / 84.92 / 87.50  94.33 / 84.98 / 87.52            —                      —            94.33 / 84.98 / 87.52

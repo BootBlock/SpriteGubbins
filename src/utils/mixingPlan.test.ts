@@ -83,7 +83,7 @@ describe('mixingPlan', () => {
     }
   });
 
-  it('orders two colours of one lightness by coverage, then by place in the palette', () => {
+  it('orders two colours of one lightness by coverage, whichever the palette states first', () => {
     const faint: Rgba = { ...WHITE, a: 100 };
     const target: Rgba = { ...WHITE, a: 180 };
     for (const palette of [
