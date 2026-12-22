@@ -49,8 +49,8 @@ function clausesOf(exclusions: string): readonly string[] {
     .map((clause) =>
       clause
         .trim()
-        .replace(/^(?:no|without|never|avoid)\s+/i, '')
-        .replace(/\.$/, ''),
+        .replace(/\.$/, '')
+        .replace(/^(?:no|without|never|avoid)\b\s*/i, ''),
     )
     .filter((clause) => clause !== '');
 }
@@ -58,6 +58,9 @@ function clausesOf(exclusions: string): readonly string[] {
 /** Each word of `text` in a form its singular and its plural share. */
 function stemsOf(text: string): readonly string[] {
   return (text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).map((word) =>
-    word.replace(/ies$/, 'y').replace(/(?<=\p{L}{3})s$/u, ''),
+    word
+      .replace(/ies$/, 'y')
+      .replace(/(?<=ch|sh|ss|x|z)es$/, '')
+      .replace(/(?<=\p{L}{3})s$/u, ''),
   );
 }

@@ -2,9 +2,9 @@ import type { InventoryItem } from '../../types/inventoryItem.ts';
 import type { ComponentDetail } from './briefDetail.ts';
 import { briefProse } from './briefProse.ts';
 
-/** The next longer form of each line, for two components a shorter one would leave with one name. */
-const LONGER: Readonly<Record<ComponentDetail, ComponentDetail>> = {
-  WHOLE: 'WHOLE',
+/** The next longer form of each line, or `null` where it has none. */
+const LONGER: Readonly<Record<ComponentDetail, ComponentDetail | null>> = {
+  WHOLE: null,
   DEPICTION: 'WHOLE',
   OPENING: 'DEPICTION',
   NAME: 'OPENING',
@@ -13,18 +13,43 @@ const LONGER: Readonly<Record<ComponentDetail, ComponentDetail>> = {
 /**
  * The inventory, one line to an entry and in reading order, every line in the same form.
  *
- * A line whose shorter form reads the same as another's keeps the next longer one, so shortening a
- * sheet never turns two components into one drawn twice.
+ * **A line states its group where the sheet has more than one**, because a line can lean on it: “the
+ * same eight variants as the left arm” names a group, and two limbs can each list the same pieces.
+ *
+ * **Lines that read the same each take their next longer form, until they differ or are whole**, so
+ * shortening a sheet never turns two components into one drawn twice. Two lines that are equal when
+ * whole are the inventory's own repeat, and stay.
  */
 export function briefComponents(items: readonly InventoryItem[], detail: ComponentDetail): readonly string[] {
-  const lines = items.map((item) => componentLine(item, detail));
-  return items.map((item, at) => {
-    const line = lines[at] ?? '';
-    return lines.indexOf(line) === lines.lastIndexOf(line) ? line : componentLine(item, LONGER[detail]);
-  });
+  const grouped = new Set(items.flatMap(({ group }) => (group === null ? [] : [group]))).size > 1;
+  return distinctLines(
+    items,
+    items.map(() => detail),
+    grouped,
+  );
 }
 
-function componentLine(item: InventoryItem, detail: ComponentDetail): string {
+function distinctLines(
+  items: readonly InventoryItem[],
+  details: readonly ComponentDetail[],
+  grouped: boolean,
+): readonly string[] {
+  const lines = items.map((item, at) => componentLine(item, details[at] ?? 'WHOLE', grouped));
+  const longer = details.map((detail, at) => {
+    const line = lines[at] ?? '';
+    return lines.indexOf(line) === lines.lastIndexOf(line) ? detail : (LONGER[detail] ?? detail);
+  });
+  return longer.every((detail, at) => detail === details[at]) ? lines : distinctLines(items, longer, grouped);
+}
+
+function componentLine(item: InventoryItem, detail: ComponentDetail, grouped: boolean): string {
+  const line = ungroupedLine(item, detail);
+  if (!grouped || item.group === null) return line;
+  const group = briefProse(item.group);
+  return line.toLowerCase().startsWith(group.toLowerCase()) ? line : `${group} — ${line}`;
+}
+
+function ungroupedLine(item: InventoryItem, detail: ComponentDetail): string {
   const inViews = item.facings !== 'run' && item.slotFacings.some((facing) => facing !== null);
   if (inViews) return `${inViewsName(item)}, ${perView(item)} in each view`;
   // The reader's own words, whole at every length. Only the multiplier is the app's.

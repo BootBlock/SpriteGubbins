@@ -35,7 +35,7 @@ export function briefPalette(
 }
 
 function limitText(limit: number | null, where: string): string {
-  return limit === null ? '' : `at most ${String(limit)} colours ${where}`;
+  return limit === null ? '' : `at most ${String(limit)} ${limit === 1 ? 'colour' : 'colours'} ${where}`;
 }
 
 /** `count` of the entries, evenly spaced from the first. */
