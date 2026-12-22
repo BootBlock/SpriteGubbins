@@ -42,6 +42,7 @@ import { assemblyBaseCases } from '../test/assemblyBaseCases.ts';
 import { renderContractOf, sectionOf } from '../test/promptSections.ts';
 import { resolvedSheetAddress } from '../test/resolvedSheetAddress.ts';
 import { sheetIndicesOf } from '../test/sheetIndicesOf.ts';
+import { SPECIFICATION_TARGET_IDS } from '../test/specificationTargets.ts';
 import { SUBJECT_CATEGORIES, SUBJECT_FIELD_KEYS } from '../types/subject.ts';
 import type { SubjectCategory, SubjectDefinition, SubjectFieldKey } from '../types/subject.ts';
 import { generatePrompt } from './promptCompiler.ts';
@@ -664,7 +665,7 @@ describe('generatePrompt — numbered lists', () => {
   }
 
   // One case per target: every target in one test passed the one-second limit a slow runner stands in for.
-  it.each(TARGET_MODEL_IDS)(
+  it.each(SPECIFICATION_TARGET_IDS)(
     'numbers every list consecutively from one, whichever items the sheet drops, for %s',
     (targetModel) => {
       // The defect: section 9's rig check and pixel-art check are conditional and independent, so a
@@ -748,7 +749,7 @@ describe('generatePrompt — section 0’s category tripwire, per target', () =>
   it('leaves the rest of section 0 in place when it goes', () => {
     // Only the paragraph that asks for a reply is conditional. The contract itself describes the
     // image, and the precedence order settles conflicts the generator can act on either way.
-    const output = withOutput({ targetModel: 'MIDJOURNEY' });
+    const output = withOutput({ targetModel: 'GPT_IMAGE' });
     const prompt = generatePrompt('CHARACTER', SUBJECT, output);
 
     expect(prompt).toContain('## 0. NON-NEGOTIABLE OUTPUT CONTRACT');
@@ -771,7 +772,7 @@ describe('generatePrompt — section 0’s category tripwire, per target', () =>
     // 4's guard ("an error in this specification, not an instruction to follow") unreconciled with a
     // ranking that puts the inventory above subject identity. The carve-out now lives in the gated
     // block, so the two cannot be separated again.
-    for (const targetModel of TARGET_MODEL_IDS) {
+    for (const targetModel of SPECIFICATION_TARGET_IDS) {
       const prompt = generatePrompt('CHARACTER', SUBJECT, withOutput({ targetModel }));
 
       expect(prompt, targetModel).toContain('**Where two instructions pull against each other**');
@@ -848,7 +849,7 @@ describe('generatePrompt — section 0’s render contract, as the image model r
     // The image model receives only what Sol forwards, so a citation there points at nothing.
     const seen = new Set<string>();
     for (const category of SUBJECT_CATEGORIES) {
-      for (const targetModel of TARGET_MODEL_IDS) {
+      for (const targetModel of SPECIFICATION_TARGET_IDS) {
         for (const variant of VARIANTS) {
           const prompt = generatePrompt(
             category,
@@ -912,14 +913,15 @@ describe('generatePrompt — the exclusion precedence, stated at both ends', () 
   const NO_COMPROMISE = 'never satisfy both by drawing a reduced, integrated or decorative version of it';
   const NOT_THE_INVENTORY = 'draw the entry, because the count and inventory rank first';
 
-  it('ranks section 8 above the attributes that name the same element, for every target', () => {
+  it('ranks section 8 above the attributes that name the same element, for every target it is sent to', () => {
     // Reported from a delivered sheet: section 1 named an integrated worn item that a later
     // exclusion in section 8 prohibited, and with the exclusions outside the precedence order there
     // was nothing to settle the two — leaving the compromise, where the excluded element is drawn in
     // a reduced or integrated form and both instructions are counted as honoured. Unlike the
     // category tripwire above, this needs no channel to report through, so every target gets it: a
-    // diffusion model meets the same contradiction and simply cannot tell anyone it did.
-    for (const targetModel of TARGET_MODEL_IDS) {
+    // diffusion model meets the same contradiction and simply cannot tell anyone it did. Midjourney is
+    // sent no section 8: its brief states an exclusion once, in a sentence or in the flags.
+    for (const targetModel of SPECIFICATION_TARGET_IDS) {
       const prompt = generatePrompt('CHARACTER', SUBJECT, withOutput({ targetModel }));
       // Sliced rather than searched whole, because section 8 now carries the compromise ban too: an
       // assertion against the entire prompt would go on passing with section 0's copy deleted.
@@ -977,14 +979,14 @@ describe('generatePrompt — the exclusion precedence, stated at both ends', () 
    */
   const SHOWS_NOT_EXISTS = 'decides what a component *shows*, not which components exist';
 
-  it('states the same ranking again in the exclusions section itself, for every target', () => {
+  it('states the same ranking again in the exclusions section itself, for every target it is sent to', () => {
     // The reported failure was not a missing rule, it was a distant one. Section 0 settles the
     // precedence order at the top of the document; the list that triggers it is at the other end,
     // and a delivered sheet came back wearing the excluded item with the model reporting the pair as
     // a conflict it had had to resolve — rather than one the specification had already decided. So
     // the answer is restated beside the question. Every target, for the reason section 0's own copy
     // is: a diffusion model meets the same contradiction and cannot say that it did.
-    for (const targetModel of TARGET_MODEL_IDS) {
+    for (const targetModel of SPECIFICATION_TARGET_IDS) {
       const exclusions = unwrapped(
         sectionOf(generatePrompt('CHARACTER', SUBJECT, withOutput({ targetModel })), 'EXCLUSIONS'),
       );
@@ -3612,7 +3614,7 @@ describe('the section numbering the prompt cites itself by', () => {
     }
   });
 
-  it.each(TARGET_MODEL_IDS)(
+  it.each(SPECIFICATION_TARGET_IDS)(
     'runs 0, 1, 2, … with no hole for %s, with both companions asked for',
     (target) => {
       // The other axis that adds and removes sections: the component map and the adherence report
@@ -3727,7 +3729,7 @@ describe('generatePrompt — a term the prompt uses is a term the prompt defines
     // on throughout, because a section that only appears when one is set is prose no other loop
     // here reaches, and a term named inside one would be invisible to this check.
     const EMITTING = { emitComponentMap: true, emitPromptFeedback: true } as const;
-    for (const targetModel of TARGET_MODEL_IDS) {
+    for (const targetModel of SPECIFICATION_TARGET_IDS) {
       for (const renderStyle of RENDER_STYLES) {
         check(
           generatePrompt('CHARACTER', SUBJECT, withOutput({ ...EMITTING, targetModel, renderStyle })),
@@ -3735,7 +3737,9 @@ describe('generatePrompt — a term the prompt uses is a term the prompt defines
         );
       }
     }
-    for (const preset of PRESETS) {
+    // Midjourney's brief carries no headed block. It says what a native pixel is in the sentence that
+    // names one, which `midjourneyBriefLibrary.test.ts` holds it to.
+    for (const preset of PRESETS.filter(({ output }) => output.targetModel !== 'MIDJOURNEY')) {
       check(generatePrompt(preset.category, preset.subject, withOutput(preset.output)), preset.id);
     }
 

@@ -9,12 +9,18 @@ import { SUBJECT_CATEGORIES, SUBJECT_FIELD_KEYS } from '../types/subject.ts';
 import type { SubjectCategory, SubjectDefinition } from '../types/subject.ts';
 import { generatePrompt } from './promptCompiler.ts';
 
-/** A word no prompt holds, standing where each piece of markup is typed. */
-const PLAIN = 'Qwortle';
-
 /** Every marker the template engine reads, and the two a string replacement would. */
 const MARKUP =
   '[SEC:NOPE] [SEC:SUBJECT] [SECTION:SUBJECT] [DEFINE:NOPE] [DEFINE:CATEGORY] [IF:X] [/IF] [N]. [OPTIONAL:X | y] $& $1';
+
+/**
+ * Words no prompt holds, standing where each piece of markup is typed.
+ *
+ * As long as the markup and with a space wherever it has one. Midjourney's brief is written to a
+ * length, and it sorts an exclusion by how many words it has (`readerExclusions`), so a shorter text
+ * or a single word would compile to a different brief for a reason that is not the markup.
+ */
+const PLAIN = MARKUP.replace(/\S/g, 'q').replace(/^q/, 'Q');
 
 type Typed = (text: string) => { subject: Partial<SubjectDefinition>; output: Partial<OutputConfig> };
 

@@ -18,9 +18,9 @@ describe('readPromptBudget', () => {
   it('returns null where nobody published a figure to measure against', () => {
     // Null means *unstated*, not unlimited — the preview shows nothing rather than a reassuring
     // tick. Two targets earn it, for two different reasons the entries now state separately:
-    // Midjourney's vendor documents no prompt length at all, and Generic names no vendor to have
-    // documented one.
-    expect(readPromptBudget('anything', 'MIDJOURNEY')).toBeNull();
+    // Black Forest Labs document no prompt length for FLUX 3.1 Image, and Generic names no vendor to
+    // have documented one.
+    expect(readPromptBudget('anything', 'FLUX_API')).toBeNull();
     expect(readPromptBudget('anything', 'GENERIC')).toBeNull();
   });
 
@@ -36,6 +36,12 @@ describe('readPromptBudget', () => {
     expect(readPromptBudget('x', 'CHATGPT')?.budget.limit).toBe(922_000);
     expect(readPromptBudget('x', 'GPT_IMAGE')?.budget.limit).toBe(32_000);
     expect(readPromptBudget('x', 'QWEN_IMAGE')?.budget.limit).toBe(4_500);
+    // Midjourney's is in characters, and it is the length `generatePrompt` writes the brief to.
+    expect(readPromptBudget('x', 'MIDJOURNEY')?.budget).toMatchObject({
+      kind: 'CEILING',
+      limit: 4_096,
+      unit: 'characters',
+    });
   });
 
   it('separates the two Flux tiers, which is the whole reason there are two', () => {

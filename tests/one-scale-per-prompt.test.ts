@@ -6,6 +6,7 @@ import { UNSUNG_SAVIOUR_HUMANOID_RIG } from '../src/constants/presets/unsungSavi
 import { modesFor } from '../src/constants/sheetPlans/index.ts';
 import { assemblyBaseSubjectsOf, standardSubjectOf } from '../src/test/assemblyBaseSubjects.ts';
 import { RESOLUTION_PROFILES } from '../src/types/output.ts';
+import type { TargetModelId } from '../src/types/output.ts';
 import { SUBJECT_CATEGORIES } from '../src/types/subject.ts';
 import { withCompanionOutputs } from '../src/utils/imageConfig.ts';
 import { generatePrompt } from '../src/utils/promptCompiler.ts';
@@ -36,6 +37,29 @@ function statesOwnScale(prompt: string): boolean {
   const line = PROFILE_LINE.exec(prompt)?.[1] ?? '';
   expect(line).not.toBe('');
   return !line.startsWith('Custom — ');
+}
+
+/**
+ * The same two statements in Midjourney's brief, which is not the specification and has no section 2.
+ * Its sizing sentences state a share of the cell's height or the 16-bit figure, and `CUSTOM` states
+ * that one scale runs across the sheet.
+ */
+const BRIEF_OWN_SCALE = /\d+–\d+% of its cell’s height|, at 16-bit scale\./;
+const BRIEF_DEFERS = 'One scale runs across the sheet.';
+
+/** Whether a brief states `size`, as a component's or as the assembled subject's. */
+function briefStatesSize(brief: string, size: string): boolean {
+  return brief.includes(`Each component is ${size}.`) || brief.includes(`make a subject of ${size},`);
+}
+
+/** Whether a prompt of either kind states a scale of its own beside a target size. */
+function statesTwoScales(prompt: string, targetModel: TargetModelId, size: string): boolean {
+  if (targetModel !== 'MIDJOURNEY') return statesOwnScale(prompt) && TARGET_LINE.test(prompt);
+  // A brief states one or the other, so a brief that states neither has lost its scale.
+  expect(
+    BRIEF_OWN_SCALE.test(prompt) || prompt.includes(BRIEF_DEFERS) || /exactly \d+% of its cell/.test(prompt),
+  ).toBe(true);
+  return BRIEF_OWN_SCALE.test(prompt) && size !== '' && briefStatesSize(prompt, size);
 }
 
 describe('one scale per prompt', () => {
@@ -71,17 +95,51 @@ describe('one scale per prompt', () => {
     expect(missing).toStrictEqual([]);
   });
 
+  it('states a target size in Midjourney’s brief only under CUSTOM, on the same sheets', () => {
+    const SIZE = '16 × 16 px';
+    const stated: string[] = [];
+    const missing: string[] = [];
+
+    for (const category of SUBJECT_CATEGORIES) {
+      for (const subject of assemblyBaseSubjectsOf(category)) {
+        for (const directionalMode of modesFor(category, subject)) {
+          const directions = CATEGORY_DIRECTION_SETS[category][0];
+          for (const resolutionProfile of RESOLUTION_PROFILES) {
+            const where = `${category} / ${subject.anatomy} / ${directionalMode} / ${resolutionProfile}`;
+            const brief = generatePrompt(category, subject, {
+              ...DEFAULT_OUTPUT_CONFIG,
+              targetModel: 'MIDJOURNEY',
+              renderStyle: 'PIXEL_ART',
+              directionalMode,
+              directions,
+              resolutionProfile,
+              spriteTargetSize: SIZE,
+            });
+            const hasTarget = briefStatesSize(brief, SIZE);
+
+            if (resolutionProfile !== 'CUSTOM' && hasTarget) stated.push(where);
+            if (resolutionProfile === 'CUSTOM' && !hasTarget) missing.push(where);
+            if (statesTwoScales(brief, 'MIDJOURNEY', SIZE)) stated.push(`${where}: two scales`);
+          }
+        }
+      }
+    }
+
+    expect(stated).toStrictEqual([]);
+    expect(missing).toStrictEqual([]);
+  });
+
   it('holds for every shipped preset, in the studio a reader loads it into', () => {
-    const clashes = PRESETS.filter((preset) => {
+    const clashing = PRESETS.filter((preset) => {
       const prompt = generatePrompt(
         preset.category,
         preset.subject,
         withCompanionOutputs(preset.output, DEFAULT_OUTPUT_CONFIG),
       );
-      return statesOwnScale(prompt) && TARGET_LINE.test(prompt);
+      return statesTwoScales(prompt, preset.output.targetModel, preset.output.spriteTargetSize.trim());
     }).map((preset) => preset.name);
 
-    expect(clashes).toStrictEqual([]);
+    expect(clashing).toStrictEqual([]);
   });
 
   it('lets a rig contract, not the stored profile, state the scale of the sheet it describes', () => {

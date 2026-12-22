@@ -49,10 +49,19 @@ describe('PromptBudgetNotice', () => {
     expect(screen.getByText(/Nothing here trims it to fit/)).toBeInTheDocument();
   });
 
+  it('tells a Midjourney reader when a brief is past the 4,096 characters V9 reads', () => {
+    // The brief is written to fit, and it never cuts the reader's own words, so fields that are long
+    // enough still take it past the ceiling. The notice is where the reader learns that.
+    renderFor('MIDJOURNEY', LONG_BRIEF);
+
+    expect(screen.getByText('Over this target’s ceiling')).toBeInTheDocument();
+    expect(screen.getByText(/20000 characters against a documented 4096/)).toBeInTheDocument();
+  });
+
   it('says nothing for a target whose vendor published no figure', () => {
-    // Silence means nobody stated one, never that Midjourney reads everything — which is why there
+    // Silence means nobody stated one, never that the FLUX API reads everything — which is why there
     // is no reassuring case in the copy for a reader to mistake for one.
-    const { container } = renderFor('MIDJOURNEY', LONG_BRIEF);
+    const { container } = renderFor('FLUX_API', LONG_BRIEF);
 
     expect(container.querySelector('section')).toBeNull();
   });
@@ -68,8 +77,8 @@ describe('PromptBudgetNotice', () => {
   it('announces through a live region that was already in the document', () => {
     // A region added at the same moment as its text is not reliably announced, so the wrapper is
     // rendered even while there is nothing to say. This catches someone "tidying" it into an early
-    // return.
-    const { container } = renderFor('MIDJOURNEY', LONG_BRIEF);
+    // return. Generic names no vendor, so it has nothing to say about a prompt of any length.
+    const { container } = renderFor('GENERIC', LONG_BRIEF);
 
     const region = container.querySelector('[aria-live="polite"]');
     expect(region).not.toBeNull();

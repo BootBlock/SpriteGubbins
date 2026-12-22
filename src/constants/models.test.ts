@@ -40,9 +40,10 @@ const DECLARED_FIT: Record<TargetModelId, PromptFit | null> = {
   // The entry this file was written for. 4,500 tokens holds the sparse end of the library and not
   // the default five-view sheet, and the description names that trade-off.
   QWEN_IMAGE: 'SOME',
-  // Midjourney publish no figure anywhere in their documentation. See `models.ts` for how far that
-  // search went, which is the half a bare absence cannot state.
-  MIDJOURNEY: null,
+  // 4,096 characters, and Midjourney is written a brief in place of the specification. Every brief the
+  // library compiles is inside the ceiling, and the longest five-view sheets are past the allowance,
+  // which is what `SOME` records. `midjourneyBriefLibrary.test.ts` holds each one to the ceiling itself.
+  MIDJOURNEY: 'SOME',
   // CLIP's 77-token window, against a shortest prompt of roughly 3,300 estimated tokens here.
   STABLE_DIFFUSION: 'NONE',
   // 4,096 tokens in the weights' own tokeniser: the sparsest sheets fit and the large ones do not.

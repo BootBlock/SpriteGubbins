@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { everySheetOf } from '../../test/categoryProse.ts';
 import { LIBRARY_CONFIGURATIONS } from '../../test/libraryConfigurations.ts';
 import { measurePromptFit } from '../../test/promptFit.ts';
-import { TARGET_MODEL_IDS } from '../../types/output.ts';
+import { SPECIFICATION_TARGET_IDS } from '../../test/specificationTargets.ts';
 import { SUBJECT_CATEGORIES } from '../../types/subject.ts';
 import type { SubjectCategory } from '../../types/subject.ts';
 import { readPromptBudget } from '../../utils/promptBudget.ts';
@@ -43,7 +43,9 @@ import { CATEGORY_GUARD_TEXT } from './exclusions.ts';
  * **The targets are found by measurement, not listed**, as `presetCoverage.test.ts` finds the ones it
  * exempts: a ceiling nothing the app composes fits is out, and a new target whose ceiling holds some
  * of the library is in without anyone adding it. That also prices each ceiling in its own unit, so
- * a character budget is never compared with a token one.
+ * a character budget is never compared with a token one. They are found among the targets that are
+ * handed the specification: the guard is one of its sentences, and Midjourney's brief has no guard for
+ * an exemption to be spliced into.
  *
  * **The clause is found by the category's own sentence rather than by a copy of its words**, composed
  * for each sheet the category can be asked for. This suite prices length, and a rewording that moved
@@ -91,7 +93,7 @@ function additionsFor(category: SubjectCategory, own: string): readonly string[]
  * target and the cases below would otherwise compile it a second time to learn the allowance.
  */
 const MEASURED_FITS = new Map(
-  TARGET_MODEL_IDS.flatMap((target) => {
+  SPECIFICATION_TARGET_IDS.flatMap((target) => {
     const fit = measurePromptFit(target);
     return fit !== null && fit.fit !== 'NONE' ? [[target, fit] as const] : [];
   }),

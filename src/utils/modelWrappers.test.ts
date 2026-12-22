@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { defaultSubjectFor } from '../constants/categories/index.ts';
-import { MIDJOURNEY_VERSION, TARGET_MODELS } from '../constants/models.ts';
+import { TARGET_MODELS } from '../constants/models.ts';
 import { DEFAULT_OUTPUT_CONFIG } from '../constants/output/index.ts';
 import { DEFAULT_PRESET, PRESETS } from '../constants/presets/index.ts';
 import {
@@ -14,11 +14,10 @@ import {
   RIG_GEOMETRY_HEADING,
   SCOPE_AND_PRECEDENCE_HEADING,
 } from '../constants/promptTemplate.ts';
-import { LIGHTING_MODELS, TARGET_MODEL_IDS } from '../types/output.ts';
+import { TARGET_MODEL_IDS } from '../types/output.ts';
 import type { IconLook } from '../types/iconRoster.ts';
 import type { OutputConfig, TargetModelId } from '../types/output.ts';
 import { RENDER_STYLES } from '../types/rendering.ts';
-import type { RenderStyle } from '../types/rendering.ts';
 import { SUBJECT_CATEGORIES } from '../types/subject.ts';
 import type { SubjectCategory } from '../types/subject.ts';
 import { wrapForSeedream, wrapForSol } from './modelWrapperText/index.ts';
@@ -28,14 +27,14 @@ import { promptFieldText } from './promptFieldText.ts';
 import { readPromptBudget } from './promptBudget.ts';
 import { estimateTokens } from './promptMetrics.ts';
 import { sectionOf } from '../test/promptSections.ts';
-import { cataloguePicks } from '../constants/iconCatalogue/cataloguePicks.ts';
+import { SPECIFICATION_TARGET_IDS } from '../test/specificationTargets.ts';
 import { sheetSeriesFor } from '../constants/sheetPlans/index.ts';
-import type { SubjectDefinition } from '../types/subject.ts';
 
 /**
- * The wrappers differ in *kind*, not in wording — a reasoning contract, command flags, a negative
- * block, a directive prefix — so each test here pins the thing that would make the wrapper wrong for
- * its target rather than merely differently worded.
+ * The wrappers differ in *kind*, not in wording — a reasoning contract, a negative block, a
+ * restatement up front — so each test here pins the thing that would make the wrapper wrong for its
+ * target rather than merely differently worded. Midjourney has no wrapper: it is written a brief, and
+ * `midjourneyBrief/briefFlags.test.ts` holds the flags that end one.
  *
  * Driven through `generatePrompt` rather than `wrapForModel` directly, because what matters is the
  * text the user actually copies.
@@ -103,27 +102,8 @@ function sweptSheetOf(category: SubjectCategory): number {
   return sheetSeriesFor(category, defaultSubjectFor(category), directionalMode, directions).length - 1;
 }
 
-/**
- * The `--no` flag's entries, split the way Midjourney documents them — on the comma, so a two-word
- * entry stays one entry. Asserting the flag line as a string instead is what lets `cast shadow`
- * satisfy a check written to forbid `shadow`.
- */
-function negatedByMidjourney(
-  renderStyle: RenderStyle,
-  category: SubjectCategory = 'CHARACTER',
-  sheetIndex = sweptSheetOf(category),
-): readonly string[] {
-  const prompt = generatePrompt(
-    category,
-    defaultSubjectFor(category),
-    withOutput({ targetModel: 'MIDJOURNEY', renderStyle, sheetIndex }),
-  );
-  const flag = /--no ([^\n]+)/.exec(prompt);
-  return flag?.[1]?.split(', ') ?? [];
-}
-
 describe('wrapForModel', () => {
-  it.each(TARGET_MODEL_IDS)('%s still carries the template', (targetModel) => {
+  it.each(SPECIFICATION_TARGET_IDS)('%s still carries the template', (targetModel) => {
     const prompt = generatePrompt('CHARACTER', SUBJECT, withOutput({ targetModel }));
     expect(prompt).toContain('## 0. NON-NEGOTIABLE OUTPUT CONTRACT');
   });
@@ -140,48 +120,6 @@ describe('wrapForModel', () => {
 
     expect(prompt.startsWith(SPECIFICATION)).toBe(true);
     expect(prompt.endsWith('Generate the sheet now.')).toBe(true);
-  });
-
-  it('gives Midjourney flags, without the two that did nothing', () => {
-    const prompt = generatePrompt('CHARACTER', SUBJECT, withOutput({ targetModel: 'MIDJOURNEY' }));
-    expect(prompt).toContain('--ar 16:9');
-    expect(prompt).toContain('--s 50');
-    // `--sw` is style-reference weight and does nothing without an accompanying `--sref`.
-    expect(prompt).not.toContain('--sw');
-    // Raw mode beside the version that takes it. This wrapper emitted an older `--style raw` while
-    // pinning a V8 version, so the two were out of step until it was checked; Midjourney's Parameter
-    // List and Raw page both give `--raw`, and their Version chart marks Raw supported under V8.1
-    // and V8.2. Asserted adjacent to `MIDJOURNEY_VERSION` because that is the pairing — either half
-    // moving alone is the defect.
-    //
-    // The comment here used to add that the older form was "`--style raw` on V7", which no
-    // Midjourney page states: swept over all 105 help-centre articles, the only one spelling it is
-    // Legacy Features, whose compatibility table gives it against V5 and V6. `modelWrapperText/
-    // midjourney.ts` records that at length.
-    expect(prompt).toContain(`${MIDJOURNEY_VERSION} --raw`);
-    expect(prompt).not.toContain('--style');
-  });
-
-  it('stops excluding a frame on the one category whose components are frames', () => {
-    // Section 0 forbids a frame or border "around the image or around a component", which is
-    // annotation. An entry in `--no` names a thing to avoid and never a placement — a limit no
-    // entry width gets round, unlike the one `cast shadow` answers — so on an INTERFACE
-    // sheet the flag would suppress the panel edges section 4 asks for — the same judgement that
-    // already keeps `background` out of the list. Both directions are asserted, because a wrapper
-    // that dropped the terms for everyone would pass a one-sided check.
-    const character = generatePrompt('CHARACTER', SUBJECT, withOutput({ targetModel: 'MIDJOURNEY' }));
-    expect(character).toMatch(/--no[^\n]*\bframe, border\b/);
-
-    const kit = PRESETS.find((preset) => preset.category === 'INTERFACE');
-    if (!kit) throw new Error('an INTERFACE preset should ship.');
-    const interfaceSheet = generatePrompt(
-      'INTERFACE',
-      kit.subject,
-      withOutput({ ...kit.output, targetModel: 'MIDJOURNEY' }),
-    );
-    expect(interfaceSheet).toMatch(/--no[^\n]*text, labels/);
-    expect(interfaceSheet).not.toMatch(/--no[^\n]*\bframe\b/);
-    expect(interfaceSheet).not.toMatch(/--no[^\n]*\bborder\b/);
   });
 
   it('gives Flux prose rather than a negative block it would discard', () => {
@@ -696,14 +634,14 @@ describe('what a wrapper says about the surface', () => {
     ...new Set(RENDER_STYLES.flatMap((style) => RENDER_STYLE_SURFACE[style].negatives)),
   ];
 
-  /** The three that take a negative channel, and therefore state every term the style permits. */
-  const NEGATES = ['MIDJOURNEY', 'STABLE_DIFFUSION', 'QWEN_IMAGE'] as const;
+  /** The two that take a negative channel, and therefore state every term the style permits. */
+  const NEGATES = ['STABLE_DIFFUSION', 'QWEN_IMAGE'] as const;
 
   it.each(RENDER_STYLES)('negates nothing %s requires, on any target', (renderStyle) => {
     const permitted = RENDER_STYLE_SURFACE[renderStyle].negatives;
     const forbidden = EVERY_SURFACE_TERM.filter((term) => !permitted.includes(term));
 
-    for (const targetModel of TARGET_MODEL_IDS) {
+    for (const targetModel of SPECIFICATION_TARGET_IDS) {
       const wrapper = wrapperOnly(
         generatePrompt('CHARACTER', SUBJECT, withOutput({ targetModel, renderStyle })),
       );
@@ -726,8 +664,7 @@ describe('what a wrapper says about the surface', () => {
   });
 
   it('still carries the pixel rules where they belong, in both negative blocks', () => {
-    // The other direction, which a one-sided check would pass by dropping the terms for everyone —
-    // the failure the `frame, border` test above is written against too.
+    // The other direction, which a one-sided check would pass by dropping the terms for everyone.
     for (const targetModel of ['STABLE_DIFFUSION', 'QWEN_IMAGE'] as const) {
       const pixel = generatePrompt(
         'CHARACTER',
@@ -756,111 +693,6 @@ describe('what a wrapper says about the surface', () => {
       );
       // Ahead of the specification, which is the whole reason the statement is here.
       expect(prompt.indexOf('Each one is drawn'), renderStyle).toBeLessThan(prompt.indexOf(SPECIFICATION));
-    }
-  });
-
-  it('keeps Midjourney’s two unqualified terms off the style that requires them', () => {
-    // `--no shadow` and `--no gradient` are the same defect in the fourth wrapper: bare, they take
-    // the form shadow and the material shading `RENDERED_3D` asks for. `shadow` qualifies to the
-    // placement section 0 forbids, and comes out altogether where a key light puts a shadow on the
-    // form, because the entry may be read word by word (issue #411); `gradient` cannot, because the qualifier it needs is the one word
-    // this list may never carry — so it becomes the style's own claim or nothing.
-    expect(negatedByMidjourney('RENDERED_3D')).toEqual([
-      'assembled character',
-      'posed figure',
-      'text',
-      'labels',
-      'frame',
-      'border',
-    ]);
-    expect(negatedByMidjourney('PIXEL_ART')).toEqual([
-      'assembled character',
-      'posed figure',
-      'text',
-      'labels',
-      'cast shadow',
-      'blurred edges',
-      'anti-aliased edges',
-      'smooth gradients',
-      'frame',
-      'border',
-    ]);
-  });
-
-  it('has Midjourney negate a shadow only where no key light casts one on the form', () => {
-    // Any style that is offered an unlit or evenly lit sheet, once under each lighting model.
-    for (const renderStyle of ['PIXEL_ART', 'PAINTED_2D', 'VECTOR_FLAT', 'HAND_DRAWN_INK'] as const) {
-      for (const lightingModel of LIGHTING_MODELS) {
-        const prompt = generatePrompt(
-          'CHARACTER',
-          SUBJECT,
-          withOutput({ targetModel: 'MIDJOURNEY', renderStyle, lightingModel }),
-        );
-        expect(/--no [^\n]*shadow/.test(prompt), `${renderStyle} / ${lightingModel}`).toBe(
-          lightingModel !== 'ISOMETRIC_TOP_LEFT',
-        );
-        // The ban itself is stated in the prompt body under every light.
-        expect(prompt, `${renderStyle} / ${lightingModel}`).toContain('All shadows: cast, contact, drop');
-      }
-    }
-  });
-
-  it('keeps the background out of Midjourney’s negatives, whole or word by word', () => {
-    // **Named for the one thing it asserts**, which is narrower than the rule it enforces. A previous
-    // name here said the list was read "as one whole entry, as `--no` is documented to", which is the
-    // reading the vendor's current pages no longer support; the name that replaced it claimed every
-    // entry is safe read word by word, which the comment below denies in as many words and which
-    // nothing here checks. What is actually asserted is that `shadow`, `gradient` and any entry
-    // carrying `background` stay out — the unrecoverable case — plus that `cast shadow` survives as
-    // one entry on every style that is not lit by a key light of its own.
-    //
-    // What this pins is the standing rule of the list rather than a reading of the flag. Midjourney's
-    // Version chart marks Multi-Prompting unavailable under V8.1 and V8.2, which is the column
-    // holding the pinned `--v 8.2`, so the read-whole inference — a `--no` entry is one multi-prompt
-    // segment at -0.5, divided by `::` rather than by the space — runs through a mechanism the
-    // vendor documents this version as not having. The only word-level reading current for V8.2 is
-    // the moderation system's, and it reads every word independently. So each multi-word entry has
-    // to be one the app is content to have decomposed, and `wrapForMidjourney` argues each of the
-    // four. `cast shadow` is asserted here as a whole entry because the bare term it replaces is a
-    // substring of it, which a check on the whole flag line would miss.
-    //
-    // Swept over every render style and every category, because the list is assembled from three
-    // per-configuration sources — the style's surface terms and the frame gate either side of it —
-    // and each of the rules below is a claim about the whole configuration space rather than about
-    // the default one.
-    const KEY_LIT: readonly RenderStyle[] = ['CEL_SHADED', 'RENDERED_3D', 'LOW_POLY_3D', 'CLAY_RENDER'];
-    for (const category of SUBJECT_CATEGORIES) {
-      for (const renderStyle of RENDER_STYLES) {
-        const entries = negatedByMidjourney(renderStyle, category);
-        const where = `${category} / ${renderStyle}`;
-
-        expect(entries.includes('cast shadow'), where).toBe(!KEY_LIT.includes(renderStyle));
-        expect(entries, where).not.toContain('shadow');
-        expect(entries, where).not.toContain('gradient');
-        // The standing rule of this list, which no configuration may reach around: the sheet is
-        // built on a keyable background, and losing it is the one failure here that cannot be
-        // recovered from. Matched as a substring of each entry rather than as a whole word, because
-        // `backgrounds` and `gradient-background` carry the term as surely as the bare noun does.
-        //
-        // What keeps it out is the cost of the word-level reading, not a claim that the other
-        // entries are safe decomposed — none of the four multi-word entries is. `blurred edges`
-        // decomposes to a bare `edges` on the styles that assert a hard one, and that returns a
-        // sheet softer than it was asked for, which can simply be generated again. This one returns
-        // a sheet that cannot be keyed, which is the whole point of the sheet. Degraded is
-        // survivable; useless is not.
-        for (const entry of entries) {
-          expect(entry, `${where} / ${entry}`).not.toMatch(/background/i);
-        }
-      }
-    }
-    // ICON's first sheet, a full-bleed icon sheet, is held to the same rule: it negates no shadow cast
-    // inside a square, but never a bare `shadow`, a `gradient` or the background.
-    for (const renderStyle of RENDER_STYLES) {
-      const entries = negatedByMidjourney(renderStyle, 'ICON', 0);
-      const where = `ICON icon sheet / ${renderStyle}`;
-      expect(entries, where).not.toContain('shadow');
-      expect(entries, where).not.toContain('gradient');
-      for (const entry of entries) expect(entry, `${where} / ${entry}`).not.toMatch(/background/i);
     }
   });
 
@@ -1033,7 +865,7 @@ describe('what a wrapper says about text', () => {
 
     for (const { targetModel, terms } of DROPS) {
       // Split on the comma the way both blocks join them, so `cast shadow` cannot satisfy a check
-      // written for `shadow` — the reason `negatedByMidjourney` above does the same.
+      // written for `shadow`.
       const block = wrapperOnly(generatePrompt(category, subject, withOutput({ targetModel })))
         .split(/[,\n]/)
         .map((entry) =>
@@ -1046,12 +878,6 @@ describe('what a wrapper says about text', () => {
 
       for (const term of terms) expect(block.includes(term), `${where} / ${term}`).toBe(!lettering);
       for (const term of KEEPS) expect(block, `${where} / ${term}`).toContain(term);
-    }
-
-    // Midjourney's flag is the same claim through `--no`, parsed by the helper this file already has.
-    const flagged = negatedByMidjourney('PIXEL_ART', category);
-    for (const term of ['text', 'labels']) {
-      expect(flagged.includes(term), `MIDJOURNEY / ${category} / ${term}`).toBe(!lettering);
     }
   });
 });
@@ -1161,9 +987,9 @@ describe('what a wrapper says about a shadow on a full-bleed square', () => {
   const characterSheet = (targetModel: TargetModelId): string =>
     generatePrompt('CHARACTER', defaultSubjectFor('CHARACTER'), withOutput({ targetModel }));
 
-  /** A negative block's or `--no` flag's entries, split on the comma so `cast shadow` stays one entry. */
+  /** A negative block's entries, split on the comma so `cast shadow` stays one entry. */
   function negativesOf(prompt: string): readonly string[] {
-    const line = /^(?:Negative prompt: |negative_prompt: |--ar .*? --no )(.+)$/m.exec(prompt)?.[1];
+    const line = /^(?:Negative prompt: |negative_prompt: )(.+)$/m.exec(prompt)?.[1];
     if (line === undefined) throw new Error('the wrapper should carry a negative channel.');
     return line.replace(/\.$/, '').split(', ');
   }
@@ -1171,12 +997,10 @@ describe('what a wrapper says about a shadow on a full-bleed square', () => {
   const CAST_INSIDE = {
     QWEN_IMAGE: ['cast shadow', 'contact shadow'],
     STABLE_DIFFUSION: ['floor shadow'],
-    MIDJOURNEY: ['cast shadow'],
   } as const;
   const CAST_OUTSIDE = {
     QWEN_IMAGE: ['drop shadow'],
     STABLE_DIFFUSION: ['drop shadow'],
-    MIDJOURNEY: [],
   } as const;
 
   it.each(Object.keys(CAST_INSIDE) as (keyof typeof CAST_INSIDE)[])(
@@ -1197,48 +1021,6 @@ describe('what a wrapper says about a shadow on a full-bleed square', () => {
       }
     },
   );
-});
-
-/**
- * Midjourney's `--no` on an icon series (audit finding T2): the frame decision is the sheet's, and the
- * category's assembled whole is negated as it is in the two negative blocks.
- */
-describe('Midjourney on an icon series', () => {
-  function negatedOn(subject: SubjectDefinition, sheetName: RegExp): readonly string[] {
-    const series = sheetSeriesFor('ICON', subject, 'SINGLE_DIRECTION_POSE_LIBRARY', 'SINGLE_FRONT');
-    const sheetIndex = series.findIndex((plan) => sheetName.test(plan.name));
-    if (sheetIndex === -1) throw new Error(`the series should hold a sheet named ${String(sheetName)}.`);
-    const prompt = generatePrompt('ICON', subject, withOutput({ targetModel: 'MIDJOURNEY', sheetIndex }));
-    return /--no ([^\n]+)/.exec(prompt)?.[1]?.split(', ') ?? [];
-  }
-  const STARTER = defaultSubjectFor('ICON');
-  // Two potions, whose looks name no frame — the starter roster's character icon sits in a gilded one.
-  const ICONS = {
-    ...STARTER,
-    icons: { ...STARTER.icons!, picks: cataloguePicks(['heal-minor', 'heal-major']) },
-  };
-
-  it('negates a frame and a border on an icon sheet, and keeps both on the overlay sheet', () => {
-    expect(negatedOn(ICONS, /^Icons /)).toEqual(expect.arrayContaining(['frame', 'border']));
-    expect(negatedOn(STARTER, /^Icons /)).not.toContain('frame');
-    expect(negatedOn(ICONS, /^Overlay/)).not.toContain('frame');
-    expect(negatedOn(ICONS, /^Overlay/)).not.toContain('border');
-  });
-
-  it('keeps a frame and a border on an icon sheet whose own entry draws one', () => {
-    const subject = { ...STARTER, icons: { ...STARTER.icons!, picks: cataloguePicks(['pin-quest-area']) } };
-    // The entry's own look names the border, in the inventory, rather than the exclusions' “frame, border”.
-    const prompt = generatePrompt('ICON', subject, withOutput({ targetModel: 'GENERIC', sheetIndex: 0 }));
-    expect(sectionOf(prompt, 'COMPONENT INVENTORY')).toMatch(/dotted border/);
-    expect(negatedOn(subject, /^Icon /)).not.toContain('border');
-    expect(negatedOn(subject, /^Icon /)).not.toContain('frame');
-  });
-
-  it('opens with the category’s assembled whole on every sheet', () => {
-    for (const sheet of [/^Icons /, /^Overlay/]) {
-      expect(negatedOn(ICONS, sheet).slice(0, 2)).toEqual(['menu screen', 'game screenshot']);
-    }
-  });
 });
 
 /** What Seedream may drop and what it may not, on an icon set (audit finding T4). */

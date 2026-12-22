@@ -204,18 +204,30 @@ describe('the overlay sheet’s cells in the compiled prompt', () => {
   it.each(ICON_SET_PRESETS.map((preset) => [preset.id, preset] as const))(
     'states the cell and the exact share on every sheet of %s, for two targets',
     (_id, preset) => {
-      for (const targetModel of ['CHATGPT', 'MIDJOURNEY'] as const) {
+      // The specification and Midjourney's brief state the same three facts, each in its own words.
+      for (const [targetModel, cell, share, placed] of [
+        [
+          'CHATGPT',
+          'Each drawing sits in a cell 1/4 of the sheet’s width each way',
+          /that square occupies exactly \d+% of its cell’s width and height, centred in the cell/,
+          'Inside its cell, every piece',
+        ],
+        [
+          'MIDJOURNEY',
+          'Each sits in a cell 1/4 of the sheet’s width each way',
+          /drawn to one equal square, exactly \d+% of its cell’s width and height, centred in the cell/,
+          'Each piece stands in its cell where it would sit over an icon',
+        ],
+      ] as const) {
         const output = { ...DEFAULT_OUTPUT_CONFIG, ...preset.output, targetModel };
         const series = sheetSeriesFor('ICON', preset.subject, output.directionalMode, output.directions);
         for (const sheetIndex of series.keys()) {
           const prompt = generatePrompt('ICON', preset.subject, { ...output, sheetIndex });
-          expect(prompt).toContain('Each drawing sits in a cell 1/4 of the sheet’s width each way');
-          expect(prompt).toMatch(
-            /that square occupies exactly \d+% of its cell’s width and height, centred in the cell/,
-          );
+          expect(prompt, targetModel).toContain(cell);
+          expect(prompt, targetModel).toMatch(share);
         }
         const last = generatePrompt('ICON', preset.subject, { ...output, sheetIndex: series.length - 1 });
-        expect(last).toContain('Inside its cell, every piece');
+        expect(last, targetModel).toContain(placed);
       }
     },
   );

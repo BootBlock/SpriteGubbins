@@ -26,7 +26,6 @@ export const QUOTED_FROM_ELSEWHERE: Readonly<Record<string, string>> = {
   'GPT-5-class models follow prompt contracts closely': GONE,
 
   // This repository's earlier comments, descriptions, prompt lines and wrappers.
-  'is `--raw` on the V8 line and `--style raw` on V7': EARLIER,
   'released 21 July 2026': EARLIER,
   'carried no weights and no API pricing, so this is the only place a reader can use it at all': EARLIER,
   '*not* on the API reference, which states no length for either `text` or `negative_prompt`': EARLIER,
@@ -41,8 +40,6 @@ export const QUOTED_FROM_ELSEWHERE: Readonly<Record<string, string>> = {
   'object yaw 0°': EARLIER,
   'turned off it because the piece reads better that way': EARLIER,
   'no ink at all': EARLIER,
-  'renamed the flag with the V8 line': EARLIER,
-  'not restated anywhere current': EARLIER,
   'the mechanism is established in both directions': EARLIER,
   'as they are written here': EARLIER,
   'never those three': EARLIER,
@@ -59,9 +56,6 @@ export const QUOTED_FROM_ELSEWHERE: Readonly<Record<string, string>> = {
   'where section [SEC:SUBJECT] names such a feature without saying which side carries it': OURS,
   'this sheet does not choose one': OURS,
   'leave the element out **of the image** entirely': OURS,
-  'around the image or around a component': OURS,
-  'around a component': OURS,
-  'material shading and soft form shadow': OURS,
   'each logical native pixel must appear as one solid square block of identical delivered pixels': OURS,
   'no feature, contour, marking, material detail, or colour boundary may be finer than one native pixel':
     OURS,
@@ -85,7 +79,6 @@ export const QUOTED_FROM_ELSEWHERE: Readonly<Record<string, string>> = {
 
   // Figures third parties repeat.
   '4.5× longer': ELSEWHERE,
-  '6,000 characters': ELSEWHERE,
 
   // Phrases the comments coin.
   'already overruled': COINED,

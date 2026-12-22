@@ -3,9 +3,9 @@ import { defaultSubjectFor } from '../constants/categories/index.ts';
 import { DEFAULT_OUTPUT_CONFIG } from '../constants/output/index.ts';
 import { sheetSeriesFor } from '../constants/sheetPlans/index.ts';
 import { sectionOf } from '../test/promptSections.ts';
+import { SPECIFICATION_TARGET_IDS } from '../test/specificationTargets.ts';
 import { ICON_LOOKS } from '../types/iconRoster.ts';
 import type { IconColourMode, IconLook } from '../types/iconRoster.ts';
-import { TARGET_MODEL_IDS } from '../types/output.ts';
 import type { OutputConfig } from '../types/output.ts';
 import type { SubjectDefinition } from '../types/subject.ts';
 import { generatePrompt } from './promptCompiler.ts';
@@ -90,7 +90,7 @@ describe('a tint-masked icon set in the compiled prompt', () => {
     );
   });
 
-  it.each(TARGET_MODEL_IDS)('keeps the mask through the %s wrapper', (targetModel) => {
+  it.each(SPECIFICATION_TARGET_IDS)('keeps the mask through the %s wrapper', (targetModel) => {
     const prompt = flat(
       generatePrompt('ICON', iconSet('ISOLATED_MARK', 'TINT_MASK'), {
         ...OUTPUT,
@@ -99,5 +99,16 @@ describe('a tint-masked icon set in the compiled prompt', () => {
       }),
     );
     expect(prompt).toContain(SUBJECT_MASK);
+  });
+
+  it.each(ICON_LOOKS)('states the mask in Midjourney’s brief on a %s icon sheet alone', (look) => {
+    // The brief is not the specification, so it states the mask in a sentence of its own.
+    const BRIEF_MASK = 'Every component is a tint mask in neutral greys alone';
+    const brief = (colourMode: IconColourMode, sheetIndex: number): string =>
+      generatePrompt('ICON', iconSet(look, colourMode), { ...OUTPUT, sheetIndex, targetModel: 'MIDJOURNEY' });
+
+    expect(brief('TINT_MASK', 0)).toContain(BRIEF_MASK);
+    expect(brief('FULL_COLOUR', 0)).not.toContain('tint mask');
+    expect(brief('TINT_MASK', overlaySheetOf(iconSet(look, 'TINT_MASK')))).not.toContain('tint mask');
   });
 });
