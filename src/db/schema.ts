@@ -9,10 +9,10 @@
  * `camelCase`. `db/rows.ts` owns that translation, so it happens in exactly one place.
  */
 
-export const DATABASE_FILENAME = '/sprite-gubbins.sqlite3';
+export const DATABASE_FILENAME = '/spriteGubbins.sqlite3';
 
 /** The OPFS SAH pool this app's database lives in. Namespaced so it can't collide. */
-export const OPFS_POOL_NAME = 'sprite-gubbins-pool';
+export const OPFS_POOL_NAME = 'spriteGubbins-pool';
 
 export const PROJECTS_TABLE = 'projects';
 export const PROMPT_HISTORY_TABLE = 'prompt_history';
@@ -132,23 +132,19 @@ export const DROP_SCHEMA_OBJECT_SQL = (type: 'table' | 'view', name: string) =>
 /**
  * Where the localStorage fallback keeps each of the tables above.
  *
- * `sprite_gubbins_custom_presets` is the key the single-file application used, and the rest are
- * named to match it. **The key is inherited; the collection under it is not.** The original stored
- * its archetypes as nested objects, and this fallback did too for as long as it read them with
- * `parseImportedPreset`. It now stores every collection in the SQLite table's own `snake_case` row
- * shape, so one parser reads a row from either backend — which is what makes the two accept the
- * same stored collection and list it in the same order. A collection written in the older nested
- * shape no longer parses and is discarded, which is the pre-1.0 policy rather than an oversight:
- * see CLAUDE.md, “No backwards compatibility before 1.0.0”.
+ * Each key is the app's name and then the table's, because every app on the origin shares one
+ * localStorage. Every collection is stored in the SQLite table's own `snake_case` row shape, so one
+ * parser reads a row from either backend — which is what makes the two accept the same stored
+ * collection and list it in the same order.
  */
 export const STORAGE_KEYS = {
-  projects: 'sprite_gubbins_projects',
-  customPresets: 'sprite_gubbins_custom_presets',
-  promptHistory: 'sprite_gubbins_prompt_history',
-  appSettings: 'sprite_gubbins_app_settings',
-  studioSession: 'sprite_gubbins_studio_session',
-  quantisePresets: 'sprite_gubbins_quantise_presets',
-  customIcons: 'sprite_gubbins_custom_icon_entries',
+  projects: 'spriteGubbins_projects',
+  customPresets: 'spriteGubbins_custom_presets',
+  promptHistory: 'spriteGubbins_prompt_history',
+  appSettings: 'spriteGubbins_app_settings',
+  studioSession: 'spriteGubbins_studio_session',
+  quantisePresets: 'spriteGubbins_quantise_presets',
+  customIcons: 'spriteGubbins_custom_icon_entries',
 } as const;
 
 /**

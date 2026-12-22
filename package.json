@@ -1,20 +1,20 @@
 {
-  "name": "sprite-gubbins",
+  "name": "spritegubbins",
   "private": true,
-  "version": "0.14.0",
-  "releaseDate": "2026-08-17",
+  "version": "0.15.0",
+  "releaseDate": "2026-12-22",
   "type": "module",
-  "description": "Sprite Gubbins — an offline-capable PWA that composes precise, model-targeted prompts for generating game sprite sheets and texture atlases.",
+  "description": "spriteGubbins — an offline-capable PWA that composes precise, model-targeted prompts for generating game sprite sheets and texture atlases.",
   "license": "MIT",
   "author": "Joe Cox <BootBlock@users.noreply.github.com>",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/BootBlock/SpriteGubbins.git"
+    "url": "git+https://github.com/BootBlock/spriteGubbins.git"
   },
   "bugs": {
-    "url": "https://github.com/BootBlock/SpriteGubbins/issues"
+    "url": "https://github.com/BootBlock/spriteGubbins/issues"
   },
-  "homepage": "https://bootblock.github.io/SpriteGubbins/",
+  "homepage": "https://bootblock.github.io/spriteGubbins/",
   "engines": {
     "node": ">=24",
     "npm": ">=11.6.3"
@@ -31,7 +31,6 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "icons": "node scripts/generate-icons.ts",
     "check:vendor-quotes": "node scripts/check-vendor-quotes.ts"
   },
   "dependencies": {
@@ -39,6 +38,11 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zustand": "^5.1.0"
+  },
+  "overrides": {
+    "workbox-build": {
+      "glob": "^14.0.9"
+    }
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

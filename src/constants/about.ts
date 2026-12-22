@@ -25,8 +25,8 @@ export const AUTHOR_NAME = 'Joe Cox';
 export const AUTHOR_URL = 'https://bootblock.co.uk';
 
 /** The public source repository — the same one the deploy workflow publishes from. */
-export const REPOSITORY_URL = 'https://github.com/BootBlock/SpriteGubbins';
+export const REPOSITORY_URL = 'https://github.com/BootBlock/spriteGubbins';
 
 /** The licence this application is released under, and where to read it in full. */
 export const LICENCE_NAME = 'MIT';
-export const LICENCE_URL = 'https://github.com/BootBlock/SpriteGubbins/blob/main/LICENSE';
+export const LICENCE_URL = 'https://github.com/BootBlock/spriteGubbins/blob/main/LICENSE';

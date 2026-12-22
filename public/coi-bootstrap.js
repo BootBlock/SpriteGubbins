@@ -25,7 +25,7 @@
 
   // Guarded per session: `controllerchange` also fires when a *later* build takes over, and an
   // unguarded reload there would loop on any host that still cannot isolate the page.
-  var KEY = 'sprite-gubbins-coi-reloaded';
+  var KEY = 'spriteGubbins-coi-reloaded';
   navigator.serviceWorker.addEventListener('controllerchange', function () {
     if (!sessionStorage.getItem(KEY)) {
       sessionStorage.setItem(KEY, '1');

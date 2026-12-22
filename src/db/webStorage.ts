@@ -62,7 +62,7 @@ export function resolveWebStorage(): WebStorageLike {
     const candidate = globalThis.localStorage;
     // A property access alone can throw, and a stubbed global may lack the methods entirely.
     if (typeof candidate?.getItem === 'function' && typeof candidate.setItem === 'function') {
-      candidate.getItem('__sprite_gubbins_probe__');
+      candidate.getItem('__spriteGubbins_probe__');
       return candidate;
     }
   } catch {

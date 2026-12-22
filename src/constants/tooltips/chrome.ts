@@ -30,7 +30,7 @@ export const CHROME_TOOLTIPS = {
     'None of it reaches the compiled prompt, so the same studio configuration gives the same text whatever is set here.',
 
   installApp:
-    'Installs Sprite Gubbins as an application on this device, using the browser’s own install flow. You get a window of its own, a launcher entry and offline use, since the app has no server; the studio is the same either way.\n\n' +
+    'Installs spriteGubbins as an application on this device, using the browser’s own install flow. You get a window of its own, a launcher entry and offline use, since the app has no server; the studio is the same either way.\n\n' +
     'Your prompt history and saved presets stay in this browser’s storage, where they already are.',
 
   reloadApp:
@@ -38,7 +38,7 @@ export const CHROME_TOOLTIPS = {
     `Nothing you have saved is affected. ${SAVED_WORK_SURVIVES_A_RELOAD}`,
 
   startUpdate:
-    `Starts the new version of Sprite Gubbins and reloads this tab onto it. ${SAVED_WORK_SURVIVES_A_RELOAD}\n\n` +
+    `Starts the new version of spriteGubbins and reloads this tab onto it. ${SAVED_WORK_SURVIVES_A_RELOAD}\n\n` +
     'What is only on screen is cleared: a sheet in the Quantise tab, with its palette lock and sprite names, and every undo history. Other tabs keep the version they are running until you reload them.',
 
   reloadOntoUpdate:
@@ -46,7 +46,7 @@ export const CHROME_TOOLTIPS = {
     'What is only on screen in this tab is cleared: a sheet in the Quantise tab, with its palette lock and sprite names, and every undo history. Until you reload, this tab goes on working on the version it started with.',
 
   dismissUpdate:
-    'Takes this notice down, and this tab keeps the version it is running. The new version starts when you reload from this notice in any tab, or once every tab of Sprite Gubbins is closed and you open it again.',
+    'Takes this notice down, and this tab keeps the version it is running. The new version starts when you reload from this notice in any tab, or once every tab of spriteGubbins is closed and you open it again.',
 
   dismissInstall:
     'Takes this offer down for now without installing anything. Nothing is stored about the refusal, so the browser is free to offer again on a later visit, and the app is unchanged in the meantime.',

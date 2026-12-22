@@ -1,5 +1,5 @@
 <#
-  Sprite Gubbins launcher (PowerShell).
+  spriteGubbins launcher (PowerShell).
 
     .\Run.ps1                      # start the dev server (fast, hot-reload)
     .\Run.ps1 preview              # production build, then serve the built app
@@ -16,7 +16,7 @@
   reliably, whether or not a server was already up. It does that with a single,
   unified flow:
 
-    1. Is a Sprite Gubbins server already answering on the dev port? If so it is ready —
+    1. Is a spriteGubbins server already answering on the dev port? If so it is ready —
        just open the browser there and exit (no duplicate server, no port shuffle).
     2. Otherwise start the server, WAIT until it genuinely answers HTTP 200, and
        only THEN open the browser — so it never opens against a not-yet-ready
@@ -24,9 +24,9 @@
        node/vite tree down cleanly (prefer Ctrl+C over the [X] button, which orphans
        it and leaves it squatting on the port).
 
-  Sibling projects share a port: the neighbouring Gubbins app is also a Vite project and
+  Sibling projects share a port: the neighbouring itemGubbins app is also a Vite project and
   also defaults to 5173. Step 1 therefore identifies the server by *this* app's base path
-  and page title, not merely by "something is listening" — so a running Gubbins server is
+  and page title, not merely by "something is listening" — so a running itemGubbins server is
   treated as a foreign occupant and we move to the next free port rather than opening the
   wrong app. Browser storage is per-origin-and-port, so the shuffled port starts with an
   empty database; pass -Port to pin one if you want to come back to the same data.
@@ -36,7 +36,7 @@
   (IPv6) and 127.0.0.1 (IPv4), but Vite only binds ONE of them (typically ::1); if the
   browser then tries the other first it gets a connection-refused "unable to connect" page
   and you have to reload. Pinning both ends to the same literal address removes that race.
-  Pass -BindHost localhost (or set $env:SPRITE_GUBBINS_DEV_HOST=localhost) to keep the
+  Pass -BindHost localhost (or set $env:SPRITEGUBBINS_DEV_HOST=localhost) to keep the
   localhost origin instead — Vite is then bound dual-stack so localhost always finds a live
   socket, at the cost of a one-time Windows Firewall prompt and the dev server being visible
   on the LAN.
@@ -58,8 +58,8 @@ param(
   # loopback address) so the browser connects to exactly the socket Vite bound, avoiding the
   # Windows localhost IPv4/IPv6 resolve-mismatch that shows a spurious "unable to connect" on
   # the first open. Use 'localhost' to keep the localhost origin (bound dual-stack for
-  # reliability; see the header comment). $env:SPRITE_GUBBINS_DEV_HOST overrides the default.
-  [string]$BindHost = $(if ($env:SPRITE_GUBBINS_DEV_HOST) { $env:SPRITE_GUBBINS_DEV_HOST } else { '127.0.0.1' }),
+  # reliability; see the header comment). $env:SPRITEGUBBINS_DEV_HOST overrides the default.
+  [string]$BindHost = $(if ($env:SPRITEGUBBINS_DEV_HOST) { $env:SPRITEGUBBINS_DEV_HOST } else { '127.0.0.1' }),
 
   # Port to serve on. 0 (the default) means auto: 5173 for dev / 4173 for preview, falling
   # back to the next free port if that one is already taken. A non-zero value *pins* the port:
@@ -92,7 +92,7 @@ Set-Location -Path $PSScriptRoot
 
 # Must match `base` in vite.config.ts — the app is served from a sub-path in dev, preview and
 # production alike, so the site root is the only URL that answers.
-$BasePath = '/SpriteGubbins/'
+$BasePath = '/spriteGubbins/'
 # How long to wait for a freshly started server to answer before giving up on the auto-open.
 # The server keeps running either way, and its URL is already on screen in the banner below.
 $ReadyTimeoutSec = 60
@@ -137,16 +137,16 @@ function Test-PortListening([int]$Port) {
   $null -ne (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue)
 }
 
-# Is a *Sprite Gubbins* server already answering on this port and serving the page? Confirmed
+# Is a *spriteGubbins* server already answering on this port and serving the page? Confirmed
 # via the cross-origin-isolation header the dev/preview servers send (vite.config.ts) plus the
 # app shell's own title, so we never reuse — or "open against" — an unrelated server that
-# merely holds the port. The title check is what keeps the sibling Gubbins app, which defaults
+# merely holds the port. The title check is what keeps the sibling itemGubbins app, which defaults
 # to this same port, from being mistaken for this one.
-function Test-SpriteGubbinsServer([int]$Port, [string]$UrlHost) {
+function Test-spriteGubbinsServer([int]$Port, [string]$UrlHost) {
   try {
     $resp = Invoke-WebRequest -Uri "http://${UrlHost}:$Port$BasePath" -UseBasicParsing -TimeoutSec 4
     $coop = [string]$resp.Headers['Cross-Origin-Opener-Policy']
-    return ($resp.StatusCode -eq 200 -and $coop -eq 'same-origin' -and $resp.Content -match 'Sprite Gubbins')
+    return ($resp.StatusCode -eq 200 -and $coop -eq 'same-origin' -and $resp.Content -match 'spriteGubbins')
   }
   catch {
     return $false
@@ -225,7 +225,7 @@ function Start-BrowserOpener([string]$Url, [string]$Browser) {
 }
 
 Write-Host '==========================================================' -ForegroundColor Cyan
-Write-Host '  Sprite Gubbins - sprite sheet & texture atlas prompts' -ForegroundColor Cyan
+Write-Host '  spriteGubbins - sprite sheet & texture atlas prompts' -ForegroundColor Cyan
 Write-Host '==========================================================' -ForegroundColor Cyan
 Write-Host ''
 
@@ -279,7 +279,7 @@ if ($Mode -eq 'preview') {
     $port = $previewPort
   }
   $url = "http://${UrlHost}:$port$BasePath"
-  Write-Host "Starting Sprite Gubbins (preview) at $url" -ForegroundColor Green
+  Write-Host "Starting spriteGubbins (preview) at $url" -ForegroundColor Green
   Write-Host $ReadyHint -ForegroundColor DarkGray
   Write-Host 'Press Ctrl+C in this window to stop the server (avoid the [X] button).' -ForegroundColor DarkGray
   Write-Host ''
@@ -298,7 +298,7 @@ $startPort = if ($pinned) { $Port } else { 5173 }
 $reuse = $false
 
 if (Test-PortListening -Port $startPort) {
-  if (Test-SpriteGubbinsServer -Port $startPort -UrlHost $UrlHost) {
+  if (Test-spriteGubbinsServer -Port $startPort -UrlHost $UrlHost) {
     $reuse = $true
     $port = $startPort
   }
@@ -318,9 +318,9 @@ else {
 
 $url = "http://${UrlHost}:$port$BasePath"
 
-# (1) A Sprite Gubbins server is already up and ready — just open the browser there.
+# (1) A spriteGubbins server is already up and ready — just open the browser there.
 if ($reuse) {
-  Write-Host "Sprite Gubbins is already running at $url" -ForegroundColor Green
+  Write-Host "spriteGubbins is already running at $url" -ForegroundColor Green
   if ($AutoOpen) {
     Write-Host 'Opening it in your browser...' -ForegroundColor DarkGray
   } else {
@@ -331,7 +331,7 @@ if ($reuse) {
 }
 
 # (2) Start the server, then open the browser only once it actually answers.
-Write-Host "Starting Sprite Gubbins at $url" -ForegroundColor Green
+Write-Host "Starting spriteGubbins at $url" -ForegroundColor Green
 Write-Host $ReadyHint -ForegroundColor DarkGray
 Write-Host 'Press Ctrl+C in this window to stop the server (avoid the [X] button).' -ForegroundColor DarkGray
 Write-Host ''

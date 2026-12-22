@@ -18,7 +18,7 @@ import { useFileSave } from './useFileSave.ts';
  * every one added since.
  *
  * **The JSON pack this used to call "the preset pack" is the whole library** — the projects, the
- * saves filed under them and the quantiser dial presets, in one `sprite-gubbins-library.json`
+ * saves filed under them and the quantiser dial presets, in one `spriteGubbins-library.json`
  * written by `ProjectTransferControls`. There was one pack per collection when that name was
  * written down here, and the collections have since been merged into a single file.
  */

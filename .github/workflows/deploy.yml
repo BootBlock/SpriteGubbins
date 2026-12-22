@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 
 # Manual-only: this never runs on push, on a pull request, or on a schedule. Publish by opening
 # the repository's "Actions" tab, selecting this workflow, and clicking "Run workflow". It builds
-# the chosen ref (default: main) and deploys it to https://bootblock.github.io/SpriteGubbins/.
+# the chosen ref (default: main) and deploys it to https://bootblock.github.io/spriteGubbins/.
 #
 # There is no version box, and the `release` job writes no commit. The version a release carries is
 # whatever `package.json` already declares, so bumping it is an ordinary change: edit the field in
@@ -246,7 +246,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # Tags HEAD, which the checkout above pinned to the commit that was gated, built and
           # deployed.
-          git tag -a "$TAG" -m "Sprite Gubbins $VERSION — deployed to GitHub Pages by run $GITHUB_RUN_ID."
+          git tag -a "$TAG" -m "spriteGubbins $VERSION — deployed to GitHub Pages by run $GITHUB_RUN_ID."
           git push origin "refs/tags/$TAG"
           echo "Recorded release $TAG at $(git rev-parse HEAD)."
 
@@ -277,10 +277,10 @@ jobs:
           # dirtying.
           node scripts/release-notes.ts "$TAG" \
             --repository "$GITHUB_REPOSITORY" \
-            --preamble "Deployed to ${PAGE_URL:-https://bootblock.github.io/SpriteGubbins/} from commit $(git rev-parse HEAD) by run $GITHUB_RUN_ID." \
+            --preamble "Deployed to ${PAGE_URL:-https://bootblock.github.io/spriteGubbins/} from commit $(git rev-parse HEAD) by run $GITHUB_RUN_ID." \
             > "$RUNNER_TEMP/body.md"
 
           # `--verify-tag` refuses to invent a tag: this publishes the one the step above pushed, or
           # it fails.
-          gh release create "$TAG" --verify-tag --title "Sprite Gubbins $VERSION" --notes-file "$RUNNER_TEMP/body.md"
+          gh release create "$TAG" --verify-tag --title "spriteGubbins $VERSION" --notes-file "$RUNNER_TEMP/body.md"
           echo "Published $TAG."

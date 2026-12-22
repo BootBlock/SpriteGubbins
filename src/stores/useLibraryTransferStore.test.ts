@@ -56,7 +56,7 @@ function packFile(pack: {
   readonly quantisePresets?: readonly unknown[];
   readonly customIcons?: readonly unknown[];
 }): File {
-  return new File([JSON.stringify(pack)], 'sprite-gubbins-library.json', { type: 'application/json' });
+  return new File([JSON.stringify(pack)], 'spriteGubbins-library.json', { type: 'application/json' });
 }
 
 /** One project, one archetype and one set of dials, which is the smallest whole library. */
@@ -245,7 +245,7 @@ describe('importLibraryJSON', () => {
 
     await useLibraryTransferStore.getState().importLibraryJSON(notJson);
 
-    expect(useUIStore.getState().toastMessage).toBe('That file is not a Sprite Gubbins library pack');
+    expect(useUIStore.getState().toastMessage).toBe('That file is not a spriteGubbins library pack');
     expect(useLibraryTransferStore.getState().isTransferring).toBe(false);
   });
 

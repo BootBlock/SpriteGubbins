@@ -1,10 +1,10 @@
-# Sprite Gubbins
+# spriteGubbins
 
 A local-first, offline-capable Progressive Web App for composing precise, model-targeted
 prompts for **game sprite sheets and texture atlases**.
 
 Pick a subject category, fill in the fields, choose your output constraints and target model,
-and Sprite Gubbins compiles a prompt shaped for that model's conventions — ChatGPT reasoning
+and spriteGubbins compiles a prompt shaped for that model's conventions — ChatGPT reasoning
 contracts, Midjourney flags, Stable Diffusion and Qwen-Image negative blocks, a Seedream
 planning note, or plain text for GPT Image and the Gemini image models, which need none.
 It also warns when a prompt has outgrown what the chosen target is documented to read. It works
@@ -49,10 +49,10 @@ older npm flags dependencies differently and rewrites `package-lock.json`. The v
 
 **Quick start (Windows):** double-click **`Run.bat`**, or run **`.\Run.ps1`** in PowerShell.
 Either installs dependencies on first use, starts the app, and opens a browser at
-`http://127.0.0.1:5173/SpriteGubbins/` — but only once the server genuinely answers, so it never
+`http://127.0.0.1:5173/spriteGubbins/` — but only once the server genuinely answers, so it never
 lands on a not-yet-ready page. Pass `preview` (`Run.bat preview` / `.\Run.ps1 preview`) to build
 the production bundle and serve *that* — real service worker, real offline behaviour — at
-`http://127.0.0.1:4173/SpriteGubbins/` instead.
+`http://127.0.0.1:4173/spriteGubbins/` instead.
 
 Stop the server with Ctrl+C in that window rather than the [X] button: [X] orphans the
 node/vite process tree and leaves it squatting on the port.
@@ -64,7 +64,7 @@ or `.\Run.ps1 -BindHost localhost`):
 | Option | Default | What it does |
 | --- | --- | --- |
 | `preview` | — | Build the production bundle and serve *that* (real service worker + offline) instead of the hot-reload dev server. |
-| `-BindHost <host>` | `127.0.0.1` | Host to bind and open. Use `localhost` to keep the `localhost` origin — Vite is then bound dual-stack for reliability, at the cost of a one-time Windows Firewall prompt and the dev server being visible on the LAN. `$env:SPRITE_GUBBINS_DEV_HOST` overrides the default. |
+| `-BindHost <host>` | `127.0.0.1` | Host to bind and open. Use `localhost` to keep the `localhost` origin — Vite is then bound dual-stack for reliability, at the cost of a one-time Windows Firewall prompt and the dev server being visible on the LAN. `$env:SPRITEGUBBINS_DEV_HOST` overrides the default. |
 | `-Port <n>` | `5173` dev / `4173` preview | Pin a specific port. It is used exactly as given — if something else holds it the launcher stops rather than quietly moving you elsewhere. Only the *default* port falls back to the next free one. |
 | `-Browser <exe\|path\|none>` | OS default | Open the app in a specific browser, or `none` to suppress the auto-open. Overrides the legacy `$env:BROWSER`. |
 | `-NoOpen` | off | Start the server without opening a browser — just print the URL (handy for headless boxes, scripting, or an already-open tab). |
@@ -74,9 +74,9 @@ or `.\Run.ps1 -BindHost localhost`):
 > first it gets a connection-refused "unable to connect" page and you have to reload. Binding
 > *and* opening the same concrete address removes that race.
 
-> **Sharing port 5173 with the sibling Gubbins app?** The launcher recognises a running server by
+> **Sharing port 5173 with the sibling itemGubbins app?** The launcher recognises a running server by
 > *this* app's base path and page title, not merely by "something is listening" — so it will
-> never open Gubbins believing it to be Sprite Gubbins, and takes the next free port instead.
+> never open itemGubbins believing it to be spriteGubbins, and takes the next free port instead.
 > Browser storage is per-origin, and a different host or port is a different origin: a shuffled
 > port starts with an empty database. Pass `-Port` to pin one and keep coming back to the same
 > local data.
@@ -85,10 +85,10 @@ Or use npm directly:
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173/SpriteGubbins/
+npm run dev        # http://localhost:5173/spriteGubbins/
 ```
 
-The site is served from `/SpriteGubbins/` — it deploys as a GitHub Pages project site, and dev
+The site is served from `/spriteGubbins/` — it deploys as a GitHub Pages project site, and dev
 mirrors that so paths behave identically in both.
 
 ### Scripts
@@ -102,7 +102,6 @@ mirrors that so paths behave identically in both.
 | `npm run type-check` | `tsc -b --noEmit` across the app, the tests, `scripts/`, the Vite config and the scripts in `public/` |
 | `npm run lint` | ESLint |
 | `npm run format` | Prettier |
-| `npm run icons` | Regenerate the app icon set from the source pixel glyph |
 | `npm run check:vendor-quotes` | Fetch every vendor page a comment under `src/` cites, and report each quotation the page no longer carries (needs the network and `curl`) |
 
 ## Where the database runs
@@ -139,7 +138,7 @@ Vite, React 19, TypeScript (strict, with `noUncheckedIndexedAccess` and
 ## Contributing
 
 **Pull requests are not accepted**, and a workflow closes each one that arrives from outside the
-collaborator list. Open an [issue](https://github.com/BootBlock/SpriteGubbins/issues/new/choose)
+collaborator list. Open an [issue](https://github.com/BootBlock/spriteGubbins/issues/new/choose)
 with a short line about the change you want instead — that is the route that works, and it is
 genuinely welcome. [CONTRIBUTING.md](.github/CONTRIBUTING.md) says why, and how to run the app for
 yourself. The working conventions every change is held to — the design-token rule, the structural

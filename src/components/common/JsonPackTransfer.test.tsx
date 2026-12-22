@@ -15,7 +15,7 @@ import type { PackImportConfirmProps } from './PackImportConfirm.tsx';
  * keyboard comes back to Import — waited for, because a confirmed replace brings the button back
  * disabled for the length of the write.
  */
-const FILENAME = 'sprite-gubbins-library.json';
+const FILENAME = 'spriteGubbins-library.json';
 
 let saved: Blob | null = null;
 let downloadName: string | null = null;

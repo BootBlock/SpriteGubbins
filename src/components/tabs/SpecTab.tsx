@@ -19,7 +19,7 @@ export function SpecTab() {
     <article className="animate-view-fade-in glass-panel mx-auto max-w-4xl space-y-8 rounded-2xl border border-foundry-700 p-6 shadow-2xl md:p-8">
       <header className="space-y-3 border-b border-foundry-700 pb-6">
         <Badge tone="accent">Technical architecture</Badge>
-        <h2 className="heading-gradient animate-gradient-pan text-2xl font-bold">How Sprite Gubbins works</h2>
+        <h2 className="heading-gradient animate-gradient-pan text-2xl font-bold">How spriteGubbins works</h2>
         <p className="text-sm text-ink-muted">
           An offline-capable progressive web application that composes model-targeted sprite-sheet prompts,
           and keeps your work in a database inside your own browser.

@@ -263,7 +263,7 @@ export function assertNoDeadUtilities(css: string): void {
 export function deadUtilityPlugin(): Plugin {
   let outDir = 'dist';
   return {
-    name: 'sprite-gubbins-dead-utilities',
+    name: 'spriteGubbins-dead-utilities',
     apply: 'build',
     configResolved(config) {
       outDir = config.build.outDir;

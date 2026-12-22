@@ -1,11 +1,11 @@
 ---
 name: verify
-description: Drive the Sprite Gubbins PWA in a real browser to confirm a change works end-to-end.
+description: Drive the spriteGubbins PWA in a real browser to confirm a change works end-to-end.
 ---
 
-# Verifying a change in Sprite Gubbins
+# Verifying a change in spriteGubbins
 
-Sprite Gubbins is a browser PWA backed by sqlite-wasm + OPFS. Verification means driving the
+spriteGubbins is a browser PWA backed by sqlite-wasm + OPFS. Verification means driving the
 real app in Edge via Playwright — the database only exists inside a cross-origin-isolated
 browser context, so there is no CLI or server surface to poke instead.
 
@@ -15,10 +15,10 @@ reached the SQLite backend it thinks it did, and whether a control is reachable 
 ## Handle
 
 ```bash
-npm run dev          # http://localhost:5173/SpriteGubbins/
+npm run dev          # http://localhost:5173/spriteGubbins/
 ```
 
-**Mind the base path.** The site is served from `/SpriteGubbins/` (GitHub Pages project site),
+**Mind the base path.** The site is served from `/spriteGubbins/` (GitHub Pages project site),
 in dev as well as in production. `http://localhost:5173/` alone is a 404.
 
 **Pick a port of your own.** 5173 is the configured default and `vite.config.ts` pins it with
@@ -43,7 +43,7 @@ $server = Start-Process node -ArgumentList 'node_modules/vite/bin/vite.js','--po
 **Then confirm the server on that port is *yours*.** Picking a port is not the same as getting
 it, and the failure mode is genuinely nasty: another agent's tree may already be serving there,
 in which case `--strictPort` makes *your* Vite exit immediately — while `curl` against the port
-still answers 200, still sends the isolation headers, and still serves a Sprite Gubbins that
+still answers 200, still sends the isolation headers, and still serves a spriteGubbins that
 looks exactly right. Every probe passes and every assertion is being made against the wrong
 application. This has already cost one full debugging cycle chasing a `data-tab` attribute that
 was only "missing" because the page under test came from someone else's branch.
@@ -63,7 +63,7 @@ a stale server, a tree you forgot you were serving, a port that moved under you.
 server for a module you have just edited, and look for your own change in what comes back:
 
 ```bash
-curl -s http://localhost:5199/SpriteGubbins/src/App.tsx | grep 'data-tab'
+curl -s http://localhost:5199/spriteGubbins/src/App.tsx | grep 'data-tab'
 ```
 
 Vite serves source over that path unbundled, so the response is the file on disk in the tree that
@@ -77,7 +77,7 @@ const browser = await chromium.launch({ channel: 'msedge', headless: true });
 const page = await browser.newPage({ viewport: { width: 1400, height: 950 } });
 page.setDefaultTimeout(8000);
 page.setDefaultNavigationTimeout(30000);
-await page.goto('http://localhost:5199/SpriteGubbins/', { waitUntil: 'domcontentloaded' });
+await page.goto('http://localhost:5199/spriteGubbins/', { waitUntil: 'domcontentloaded' });
 ```
 
 ## Check cross-origin isolation FIRST
@@ -97,7 +97,7 @@ if (!isolated) throw new Error('Not cross-origin isolated — SQLite will use th
 - **Dev / preview** — `vite.config.ts` sets the headers on the server, so the page is isolated
   from the very first response. A `false` here means the request didn't come from one of those
   servers (a plain static server, a proxy, or a different port than you think). Confirm
-  directly: `curl -sI http://localhost:5199/SpriteGubbins/ | grep -i cross-origin`.
+  directly: `curl -sI http://localhost:5199/spriteGubbins/ | grep -i cross-origin`.
 - **Production (GitHub Pages)** — no server headers exist. `src/sw.ts` injects them, and
   `public/coi-bootstrap.js` reloads once after the worker takes control, so **the first load is
   legitimately not isolated** and the second is. Testing this path needs a header-less static

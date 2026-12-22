@@ -36,7 +36,7 @@ describe('AppUpdateBanner', () => {
     const user = userEvent.setup({ delay: null });
     renderWith('waiting');
 
-    expect(screen.getByRole('status')).toHaveTextContent('A new version of Sprite Gubbins is ready.');
+    expect(screen.getByRole('status')).toHaveTextContent('A new version of spriteGubbins is ready.');
     expect(applyAppUpdate).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole('button', { name: 'Reload' }));
@@ -61,7 +61,7 @@ describe('AppUpdateBanner', () => {
   it('offers nothing more to press while the new build starts', () => {
     renderWith('starting');
 
-    expect(screen.getByRole('status')).toHaveTextContent('Starting the new version of Sprite Gubbins.');
+    expect(screen.getByRole('status')).toHaveTextContent('Starting the new version of spriteGubbins.');
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 

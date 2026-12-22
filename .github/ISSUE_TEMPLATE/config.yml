@@ -6,9 +6,9 @@ blank_issues_enabled: true
 
 contact_links:
   - name: Ask a question or share a sheet
-    url: https://github.com/BootBlock/SpriteGubbins/discussions
+    url: https://github.com/BootBlock/spriteGubbins/discussions
     about: For anything that is not a defect or a request. Prompts that worked, prompts that did not, and how you drove the app.
 
   - name: Report a security problem
-    url: https://github.com/BootBlock/SpriteGubbins/security/policy
+    url: https://github.com/BootBlock/spriteGubbins/security/policy
     about: Please do not open a public issue for a vulnerability. The security policy says how to report one privately.

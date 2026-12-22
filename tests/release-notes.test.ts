@@ -88,7 +88,7 @@ describe('releaseNotes', () => {
   const notes = (commits: readonly ReleaseCommit[], previous: string | null = 'v0.13.0'): string =>
     releaseNotes({
       commits,
-      repository: 'BootBlock/SpriteGubbins',
+      repository: 'BootBlock/spriteGubbins',
       tag: 'v0.14.0',
       previous: previous ?? undefined,
     });
@@ -129,18 +129,18 @@ describe('releaseNotes', () => {
   it('opens with the preamble and closes with the comparison', () => {
     const body = releaseNotes({
       commits: [commit('Add the icon library', ['src/App.tsx'])],
-      repository: 'BootBlock/SpriteGubbins',
+      repository: 'BootBlock/spriteGubbins',
       tag: 'v0.14.0',
       previous: 'v0.13.0',
-      preamble: 'Deployed to https://bootblock.github.io/SpriteGubbins/.',
+      preamble: 'Deployed to https://bootblock.github.io/spriteGubbins/.',
     });
-    expect(body.startsWith('Deployed to https://bootblock.github.io/SpriteGubbins/.\n\n## ')).toBe(true);
-    expect(body.endsWith('https://github.com/BootBlock/SpriteGubbins/compare/v0.13.0...v0.14.0')).toBe(true);
+    expect(body.startsWith('Deployed to https://bootblock.github.io/spriteGubbins/.\n\n## ')).toBe(true);
+    expect(body.endsWith('https://github.com/BootBlock/spriteGubbins/compare/v0.13.0...v0.14.0')).toBe(true);
   });
 
   it('links the first release to its history, and says when nothing changed', () => {
     expect(notes([], null)).toBe(
-      'No commits.\n\n**Full changelog**: https://github.com/BootBlock/SpriteGubbins/commits/v0.14.0',
+      'No commits.\n\n**Full changelog**: https://github.com/BootBlock/spriteGubbins/commits/v0.14.0',
     );
     expect(notes([])).toContain('No commits since v0.13.0.');
   });
@@ -254,7 +254,7 @@ describe('the release-notes runner', () => {
     const { status, stdout } = run(
       'v0.2.0',
       '--repository',
-      'BootBlock/SpriteGubbins',
+      'BootBlock/spriteGubbins',
       '--preamble',
       'Deployed.',
     );
@@ -269,7 +269,7 @@ describe('the release-notes runner', () => {
   });
 
   it('writes the first release from every commit up to its tag', () => {
-    const { status, stdout } = run('v0.1.0', '--repository', 'BootBlock/SpriteGubbins');
+    const { status, stdout } = run('v0.1.0', '--repository', 'BootBlock/spriteGubbins');
     expect(status).toBe(0);
     expect(stdout).toContain('- Before the first release');
     expect(stdout.endsWith('/commits/v0.1.0\n')).toBe(true);

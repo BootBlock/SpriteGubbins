@@ -2,7 +2,7 @@
 
 ## What this app is, and what that rules out
 
-Sprite Gubbins runs entirely in your browser. There is no server, no account, no telemetry and **no
+spriteGubbins runs entirely in your browser. There is no server, no account, no telemetry and **no
 model API key** — it composes prompt *text* for you to paste into a generator yourself, and makes no
 outbound calls to one. Your prompt history, your presets and your interface settings are stored on
 your own machine, in SQLite compiled to WebAssembly and persisted to the Origin Private File System,
@@ -22,13 +22,13 @@ left rather than implying there is nothing.
   that let it serve one origin's response as another's, is in scope.
 - **Stored data crossing an origin.** Anything that lets a page other than this one read the
   database, the presets, or the history.
-- **The published site**, https://bootblock.github.io/SpriteGubbins/, and the supply chain that
+- **The published site**, https://bootblock.github.io/spriteGubbins/, and the supply chain that
   builds it: a dependency, a GitHub Action, or the deploy workflow itself.
 
 ## What is not
 
 - A prompt this app composes producing artwork you did not want. That is a content defect, and it
-  belongs in an ordinary [bug report](https://github.com/BootBlock/SpriteGubbins/issues/new?template=bug_report.yml).
+  belongs in an ordinary [bug report](https://github.com/BootBlock/spriteGubbins/issues/new?template=bug_report.yml).
 - Anything about the image generators themselves. They are other people's services, and this app
   never speaks to them.
 - A finding that needs an attacker to already have your device, your browser profile, or your
@@ -39,7 +39,7 @@ left rather than implying there is nothing.
 **Please do not open a public issue.**
 
 Report it privately through GitHub, from
-[the repository's Security tab](https://github.com/BootBlock/SpriteGubbins/security/advisories/new).
+[the repository's Security tab](https://github.com/BootBlock/spriteGubbins/security/advisories/new).
 Private vulnerability reporting is enabled, so that form goes to the maintainer and to nobody else.
 
 Please include what you did, what happened, which browser and version you used, and the app version
@@ -58,5 +58,5 @@ If you would like credit in the release that fixes it, say so and name how you w
 
 ## Supported versions
 
-Only the version currently deployed at https://bootblock.github.io/SpriteGubbins/. The app is a
+Only the version currently deployed at https://bootblock.github.io/spriteGubbins/. The app is a
 progressive web app, so an installed copy updates itself from that same origin.

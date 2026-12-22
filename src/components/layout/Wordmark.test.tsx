@@ -14,7 +14,7 @@ describe('Wordmark', () => {
 
     // The constant, not a literal: the About section links the same repository, and a URL written
     // out twice is one that can end up pointing two places.
-    expect(screen.getByRole('link', { name: /Sprite Gubbins/ })).toHaveAttribute('href', REPOSITORY_URL);
+    expect(screen.getByRole('link', { name: /spriteGubbins/ })).toHaveAttribute('href', REPOSITORY_URL);
   });
 
   it('opens in a new context, and tells nobody where it came from', () => {
@@ -22,7 +22,7 @@ describe('Wordmark', () => {
 
     // The app is installable: in standalone display mode there is no back button, so a link
     // followed in place is a one-way trip out of the application.
-    const wordmark = screen.getByRole('link', { name: /Sprite Gubbins/ });
+    const wordmark = screen.getByRole('link', { name: /spriteGubbins/ });
     expect(wordmark).toHaveAttribute('target', '_blank');
     expect(wordmark).toHaveAttribute('rel', 'noopener noreferrer');
   });
@@ -32,7 +32,7 @@ describe('Wordmark', () => {
 
     // Two halves of one warning, and neither may go without the other: the `title` is what a
     // sighted user gets on hover, and the accessible name is what everyone else gets.
-    expect(screen.getByTitle(/GitHub/)).toBe(screen.getByRole('link', { name: /Sprite Gubbins/ }));
+    expect(screen.getByTitle(/GitHub/)).toBe(screen.getByRole('link', { name: /spriteGubbins/ }));
     expect(screen.getByRole('link', { name: /\(opens in a new tab\)$/ })).toBeInTheDocument();
   });
 });

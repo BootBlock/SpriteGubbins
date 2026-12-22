@@ -74,7 +74,7 @@ export const useLibraryTransferStore = create<LibraryTransferState>((set, get) =
     try {
       const imported = parseLibraryPack(await file.text(), Date.now());
       if (imported === null) {
-        showToast('That file is not a Sprite Gubbins library pack');
+        showToast('That file is not a spriteGubbins library pack');
         return;
       }
 

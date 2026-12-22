@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 /**
- * Sprite Gubbins service worker — vite-plugin-pwa (injectManifest strategy).
+ * spriteGubbins service worker — vite-plugin-pwa (injectManifest strategy).
  *
  * One worker, two responsibilities:
  *   1. Offline-first precaching of the app shell.
@@ -76,12 +76,12 @@ function fingerprint(entries: readonly PrecacheEntry[]): string {
  * account, PWAs among them. A cache without this prefix is another app's, and deleting it would
  * erase that app's offline shell.
  */
-const CACHE_PREFIX = 'sprite-gubbins-precache-';
+const CACHE_PREFIX = 'spriteGubbins-precache-';
 const CACHE = `${CACHE_PREFIX}${fingerprint(PRECACHE_ENTRIES)}`;
 const INDEX_URL = 'index.html';
 
 /** Where the ledger of superseded precaches is kept: see `src/utils/retiredPrecaches.ts`. */
-const LEDGER_CACHE = 'sprite-gubbins-retired-precaches';
+const LEDGER_CACHE = 'spriteGubbins-retired-precaches';
 const LEDGER_URL = new URL('retired-precaches.json', sw.location.href).href;
 
 sw.addEventListener('install', (event) => {
@@ -95,7 +95,7 @@ sw.addEventListener('install', (event) => {
 /** Fill this build's cache with every manifest entry, or write nothing: `addAll` is atomic. */
 async function precache(): Promise<void> {
   const cache = await caches.open(CACHE);
-  // Resolved against this worker's own URL so every entry tracks the `/SpriteGubbins/`
+  // Resolved against this worker's own URL so every entry tracks the `/spriteGubbins/`
   // base path.
   //
   // `revision: null` is Workbox's marker for a URL that **already carries a content hash** —

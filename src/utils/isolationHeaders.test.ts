@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { withIsolationHeaders } from './isolationHeaders.ts';
 
 const ORIGIN = 'https://bootblock.github.io';
-const APP = `${ORIGIN}/SpriteGubbins/`;
+const APP = `${ORIGIN}/spriteGubbins/`;
 
 /**
  * A response that reports the URL it came from, as one from the network or the Cache API does.

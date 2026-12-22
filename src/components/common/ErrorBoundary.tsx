@@ -41,7 +41,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   override componentDidCatch(error: Error, info: ErrorInfo) {
     // The console is the only place this can go: the app has no server to report to, and a toast
     // is rendered by the tree that has just come down.
-    console.error(`Sprite Gubbins could not load ${this.props.what}.`, error, info.componentStack);
+    console.error(`spriteGubbins could not load ${this.props.what}.`, error, info.componentStack);
   }
 
   override render() {

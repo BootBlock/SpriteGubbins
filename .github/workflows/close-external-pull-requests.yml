@@ -81,16 +81,16 @@ jobs:
           generous thing to do. This repository does not accept pull requests, though, so I am
           closing this one rather than leaving it open for a review that would not arrive.
 
-          It is not about the change you made. Sprite Gubbins is maintained by one person and much
+          It is not about the change you made. spriteGubbins is maintained by one person and much
           of it is written by AI agents working to the conventions in `CLAUDE.md`, and taking work
           in from outside is not something that arrangement can do well.
 
           **The thing that does help is an issue.** Open one with a short line about what you want
           changed, and it goes into the queue like everything else:
 
-          https://github.com/BootBlock/SpriteGubbins/issues/new/choose
+          https://github.com/BootBlock/spriteGubbins/issues/new/choose
 
-          The full policy is in [CONTRIBUTING.md](https://github.com/BootBlock/SpriteGubbins/blob/main/.github/CONTRIBUTING.md).
+          The full policy is in [CONTRIBUTING.md](https://github.com/BootBlock/spriteGubbins/blob/main/.github/CONTRIBUTING.md).
 
           ---
 

@@ -1577,7 +1577,7 @@ word markdown — holding a brief addressed to a software engineer who maintains
 composed this specification. Put nothing in that block but the brief, and nothing after it.
 
 **What that application is, and why it constrains what you write.** This specification was composed by
-Sprite Gubbins, a browser application that assembles sprite-sheet prompts across a large
+spriteGubbins, a browser application that assembles sprite-sheet prompts across a large
 configurable range of subjects, categories, render styles, projections, direction sets and rig
 modes. What you received is one rendering of a template shared by all of them. Your brief will be
 used to change that template, so it reaches every prompt the application composes — and not this sheet,

@@ -36,7 +36,7 @@ anywhere someone is representing the project in public.
 
 Report a problem privately to the maintainer, [@BootBlock](https://github.com/BootBlock), through
 GitHub. If a report is easier to make some other way, say so in a
-[discussion](https://github.com/BootBlock/SpriteGubbins/discussions) without naming anyone and a
+[discussion](https://github.com/BootBlock/spriteGubbins/discussions) without naming anyone and a
 route will be arranged.
 
 Every report is read and answered. Nothing about a report is shared beyond what is needed to act on

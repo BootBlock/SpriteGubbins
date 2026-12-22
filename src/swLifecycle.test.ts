@@ -14,7 +14,7 @@ import { SKIP_WAITING_MESSAGE } from './workers/serviceWorkerProtocol.ts';
 const MANIFEST: readonly ManifestEntry[] = [
   { url: 'index.html', revision: '0f1e2d3c4b5a69788796a5b4c3d2e1f0' },
 ];
-const SUPERSEDED = 'sprite-gubbins-precache-00000000';
+const SUPERSEDED = 'spriteGubbins-precache-00000000';
 const OLD_CHUNK = resolved('assets/view-OLD.js');
 
 /** A navigation to the app's root, as the browser hands it to the fetch handler. */

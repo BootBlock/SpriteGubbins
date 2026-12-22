@@ -106,7 +106,7 @@ export function ImageComparison({
   // The panel's own box, read only at the moment it is given up: the detached window opens at the
   // size the preview already had, which is what makes the move read as one panel in two places.
   const panel = useRef<HTMLElement>(null);
-  const detached = useDetachedWindow(`Sprite Gubbins — ${sourceName}`);
+  const detached = useDetachedWindow(`spriteGubbins — ${sourceName}`);
 
   // With no result, every layout but the pair would draw a placeholder over the sheet, since each of
   // them is a picture of the result, so the toolbar will not take a press on one (#395): a press that

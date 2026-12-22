@@ -43,14 +43,14 @@
 > - **More stores than Phase 3 lists, one per concern.** Phase 3's stores are all still there, and the growth recorded here brought its own: projects, quantisation with its Auto tuning and its saved dials, the Sprites panel, sheet downloads, the library pack, each project's icon library, which collapsible sections are open, the settings, and the studio session — the category, subject and output configuration kept between visits in a `studio_session` table, so closing the tab no longer loses a configuration nobody saved. `src/stores/` is the list; the saved dials are the `quantise_presets` table, which §2.4 does not describe either.
 > - **An icon set is a list the reader picks, drawn at most sixteen to a sheet.** ICON's sheet used to ask for twelve icons the generator chose, beside the overlay pieces. A subject of that category now carries an icon roster (`SubjectDefinition.icons`) ticked in the studio’s *Icons on this set* section and its icon catalogue dialog from a catalogue of game roles — each written once per family of world, so a minor healing consumable is a small red potion in a fantasy set and a stim-pack auto-injector in a cyberpunk one (`src/constants/iconCatalogue/`) — and the series is the roster cut as evenly as it allows into sheets of at most sixteen, then the overlay sheets drawn to match them — the overlay library and the reader's *Extra Overlay Pieces* cut as evenly into as many sheets of sixteen cells as they fill, each piece in its own cell at its place on the icon, inside a tile square section 2 states at one exact share of the cell on every sheet of the set (`TILE_SHARE`), every icon a named slot and so a named file in the sprite pack. A series is therefore a function of the subject as well as of the facings (`SeriesFor`), the roster travels inside `subject_json` on both storage backends, and ICON is drawn on a square canvas alone (`categoryAspectRatios.ts`). The roster also carries the set's look: a full-bleed square painted edge to edge with its own backdrop, for an interface that draws the frame, or the subject alone on the key colour. A full-bleed sheet declares its backdrop (`SheetPlan.backdrop`), and section 0 then hands the backdrop to the component and only the gutters between squares to the key. Every spell and ability belongs to one of eight damage schools (`DAMAGE_SCHOOL_DEFINITIONS`), and its inventory line closes on the school’s name in the subject’s world and its one colour by hex, held clear of every background key and of the other schools. Where the catalogue holds nothing a game needs, the reader writes an icon of their own — a role, a kind, a look in their own words — which joins the roster as a named slot at the end of its kind’s shelves and compiles exactly as a catalogue entry does, refused at intake where its text would break a section citation or its slot name another sprite already answers to (`checkCustomIcon`). Such an icon is one drawing, a toggle drawn in two states, or a family of two to eight variants of one design — a small, a standard and a large dose of one potion — written once with a name and an optional phrase per member, kept on one sheet, and named `<role>-<member>` per drawing ([done/icon-variant-families.md](done/icon-variant-families.md)). Each project keeps a library of those icons in a `custom_icon_entries` table that §2.4's DDL does not describe — on both backends, deleted with its project and carried by the library pack — so an icon written once is ticked again in the project's later sets; a set holds its own copy, so a saved preset or history entry keeps the prompt it had. The icon sets' presets state 128 × 128 px a component, and the Quantise tab's resizing fits are how a painted set drawn at 230 to 380 pixels a tile leaves at that size. Plan: [done/icon-catalogue.md](done/icon-catalogue.md).
 
-## **Project: Sprite Gubbins — Vite \+ React \+ TypeScript \+ PWA \+ SQLite**
+## **Project: spriteGubbins — Vite \+ React \+ TypeScript \+ PWA \+ SQLite**
 
 **Target AI Engine:** Claude Opus 5 / Claude Code / Cursor / Windsurf  
 **Repository Architecture:** Production-Grade Modular PWA (Vite \+ React \+ TS)
 
 ## **📋 EXECUTIVE OVERVIEW & GOALS**
 
-You are acting as a **principal software engineer** tasked with migrating **Sprite Gubbins** from a single-file HTML application (index.html) into a modular, production-ready Progressive Web Application (PWA) built with **Vite**, **React 18/19**, **TypeScript**, **Tailwind CSS**, **Zustand**, and browser-embedded **SQLite WASM** with Origin Private File System (OPFS) persistence.  
+You are acting as a **principal software engineer** tasked with migrating **spriteGubbins** from a single-file HTML application (index.html) into a modular, production-ready Progressive Web Application (PWA) built with **Vite**, **React 18/19**, **TypeScript**, **Tailwind CSS**, **Zustand**, and browser-embedded **SQLite WASM** with Origin Private File System (OPFS) persistence.  
 This document serves as your **Master Blueprint**. You must read and internalize this document, then execute the implementation sequentially across **Phase 1 through Phase 5**.
 
 ## **🛡️ CRITICAL ARCHITECTURAL GUARDRAILS & SYSTEM LAWS**
@@ -111,7 +111,7 @@ You are explicitly forbidden from introducing the following AI-generated code fl
 ## **🏗️ TARGET PROJECT DIRECTORY STRUCTURE**
 
 You will construct the repository following this exact structure:  
-sprite-gubbins/  
+spriteGubbins/  
 ├── public/  
 │   ├── favicon.ico  
 │   ├── icon-192.png  
@@ -252,7 +252,7 @@ Configure Vite with:
 > 1. @vitejs/plugin-react  
 > 2. VitePWA plugin:  
    * registerType: 'autoUpdate'  
-   * Manifest: name: "Sprite Gubbins", short\_name: "Gubbins", theme\_color: "\#060911", background\_color: "\#060911", display: "standalone", icons (192x192, 512x512).  
+   * Manifest: name: "spriteGubbins", short\_name: "Gubbins", theme\_color: "\#060911", background\_color: "\#060911", display: "standalone", icons (192x192, 512x512).  
 > 3. **COOP/COEP Headers (CRITICAL FOR SQLITE WASM OPFS):**  
 >    Configure server response headers in configureServer and configurePreviewServer:  
    * Cross-Origin-Opener-Policy: same-origin  

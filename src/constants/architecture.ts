@@ -14,7 +14,7 @@ export interface ArchitectureSection {
 export const ARCHITECTURE_SECTIONS: readonly ArchitectureSection[] = [
   {
     heading: '1. Serverless, and no model API',
-    body: 'Sprite Gubbins runs entirely in the browser. There is no backend, no account, and no outbound request to any image generator — it composes prompt *text* for you to paste into ChatGPT, Gemini, Midjourney, Stable Diffusion, Flux, Qwen-Image, Seedream or GPT Image yourself. Consequently it never handles an API key, and there is nowhere for your prompts to be sent.',
+    body: 'spriteGubbins runs entirely in the browser. There is no backend, no account, and no outbound request to any image generator — it composes prompt *text* for you to paste into ChatGPT, Gemini, Midjourney, Stable Diffusion, Flux, Qwen-Image, Seedream or GPT Image yourself. Consequently it never handles an API key, and there is nowhere for your prompts to be sent.',
   },
   {
     heading: '2. Modular front end',

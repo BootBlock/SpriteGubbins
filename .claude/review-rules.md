@@ -1,6 +1,6 @@
-# Sprite Gubbins review rules
+# spriteGubbins review rules
 
-The global `auto-review` skill reads this file at its step 2. It holds only what is Sprite Gubbins'
+The global `auto-review` skill reads this file at its step 2. It holds only what is spriteGubbins'
 own; the lanes, the steps, checks A to H and the shared false positives are in the skill. The
 project's standing gate is `/auto-review medium` (`CLAUDE.md`, *Verifying a change*).
 

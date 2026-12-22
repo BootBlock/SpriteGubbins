@@ -9,7 +9,7 @@ import { useQuantisePresetStore } from '../../stores/useQuantisePresetStore.ts';
 import { JsonPackTransfer } from '../common/JsonPackTransfer.tsx';
 
 /** The filename an exported pack arrives as. */
-const PACK_FILENAME = 'sprite-gubbins-library.json';
+const PACK_FILENAME = 'spriteGubbins-library.json';
 
 /**
  * The library's transfer surface: which store it moves, and what the file is called.

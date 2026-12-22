@@ -15,7 +15,7 @@ import { THEME_COLOR_PLACEHOLDER, themeColorHex } from './scripts/themeColour.ts
  * start URL and every emitted asset path have to agree with it — so it is declared once here
  * and everything else derives from it.
  */
-const BASE = '/SpriteGubbins/';
+const BASE = '/spriteGubbins/';
 
 /**
  * The manifest is read for its `version` alone, which the `define` block below inlines as
@@ -49,7 +49,7 @@ const THEME_COLOR = themeColorHex(new URL('./src/index.css', import.meta.url));
  */
 function themeColorPlugin(): Plugin {
   return {
-    name: 'sprite-gubbins-theme-color',
+    name: 'spriteGubbins-theme-color',
     transformIndexHtml: {
       order: 'pre',
       handler: (html) => html.replaceAll(THEME_COLOR_PLACEHOLDER, THEME_COLOR),
@@ -100,7 +100,7 @@ const crossOriginIsolationHeaders = {
 function spa404FallbackPlugin(): Plugin {
   let outDir = 'dist';
   return {
-    name: 'sprite-gubbins-spa-404',
+    name: 'spriteGubbins-spa-404',
     apply: 'build',
     configResolved(config) {
       outDir = config.build.outDir;
@@ -173,12 +173,11 @@ export default defineConfig({
       },
       manifest: {
         id: BASE,
-        name: 'Sprite Gubbins',
-        // The specification says `Gubbins`, which is wrong here: the sibling Gubbins project is
-        // a separate installable PWA using exactly that short name, so two indistinguishable
-        // icons would appear on any device with both. Truncated by a launcher this still reads
-        // as "Sprite Gub…", which is the part that disambiguates.
-        short_name: 'Sprite Gubbins',
+        name: 'spriteGubbins',
+        // The specification says `Gubbins`, which is wrong here: that is the name of the whole
+        // range, and a sibling is an installable PWA too. Truncated by a launcher this still
+        // reads as "spriteGub…", which is the part that tells the two apart.
+        short_name: 'spriteGubbins',
         description:
           'Compose precise, model-targeted prompts for generating game sprite sheets and texture atlases.',
         lang: 'en-GB',

@@ -7,13 +7,13 @@ import { Button } from '../common/Button.tsx';
 /** What the notice says, and what its primary action does, for each state that shows it. */
 const NOTICES = {
   waiting: {
-    message: 'A new version of Sprite Gubbins is ready. It starts when you reload this tab.',
+    message: 'A new version of spriteGubbins is ready. It starts when you reload this tab.',
     tooltip: CHROME_TOOLTIPS.startUpdate,
     act: applyAppUpdate,
   },
   elsewhere: {
     message:
-      'Another tab started a new version of Sprite Gubbins. This tab keeps working on the old one until you reload it.',
+      'Another tab started a new version of spriteGubbins. This tab keeps working on the old one until you reload it.',
     tooltip: CHROME_TOOLTIPS.reloadOntoUpdate,
     act: () => {
       window.location.reload();
@@ -39,7 +39,7 @@ export function AppUpdateBanner() {
     <div role="status">
       {update === 'starting' && (
         <p className={`${BAR} text-xs text-ink-muted`}>
-          Starting the new version of Sprite Gubbins. This tab reloads as soon as it is ready.
+          Starting the new version of spriteGubbins. This tab reloads as soon as it is ready.
         </p>
       )}
       {(update === 'waiting' || update === 'elsewhere') && (

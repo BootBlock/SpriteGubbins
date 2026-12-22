@@ -31,7 +31,7 @@ export function AboutSection() {
       </div>
 
       <p className="text-xs leading-relaxed text-ink-muted">
-        Sprite Gubbins is made by <ExternalLink href={AUTHOR_URL}>{AUTHOR_NAME}</ExternalLink>. It is free and
+        spriteGubbins is made by <ExternalLink href={AUTHOR_URL}>{AUTHOR_NAME}</ExternalLink>. It is free and
         open source under the <ExternalLink href={LICENCE_URL}>{LICENCE_NAME} licence</ExternalLink>, and the
         whole of it — this page included — is on <ExternalLink href={REPOSITORY_URL}>GitHub</ExternalLink>.
       </p>

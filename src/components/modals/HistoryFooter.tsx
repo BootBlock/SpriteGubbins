@@ -6,7 +6,7 @@ import { ControlTooltip } from '../common/ControlTooltip.tsx';
 import { Button } from '../common/Button.tsx';
 
 /** The filename an exported history arrives as, alongside the preset pack's. */
-const HISTORY_FILENAME = 'sprite-gubbins-history.json';
+const HISTORY_FILENAME = 'spriteGubbins-history.json';
 
 interface HistoryFooterProps {
   /** How many entries the search is currently showing. */

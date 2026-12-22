@@ -2,7 +2,7 @@
  * Credential-shaped secret scanner, used by the local `.githooks/pre-commit` hook and by the
  * `secret-scan` job in `.github/workflows/tests.yml`.
  *
- * Sprite Gubbins is a PUBLIC repository where a committed secret is treated as build-breaking
+ * spriteGubbins is a PUBLIC repository where a committed secret is treated as build-breaking
  * and is effectively permanent once pushed (see CLAUDE.md). The hook is the fast, local first
  * line of defence — but it runs only on a developer's machine, only against what a commit stages,
  * and can be skipped with `git commit --no-verify` or simply by never running `npm install` (which
@@ -46,7 +46,7 @@
  * what a run of bytes says — is `secretScan.ts`, which is pure and is where
  * `tests/secret-scan.test.ts` exercises it. `tests/secret-scan-commits.test.ts` runs this runner
  * itself, over a throwaway repository, to prove the history pass. TypeScript run by node directly, as
- * `scripts/generate-icons.ts` is: node strips the types, and the file being in a program is what
+ * `scripts/release-notes.ts` is: node strips the types, and the file being in a program is what
  * type-checks the runner against the module it calls.
  *
  * Exits non-zero and prints every suspect entry (not just the first) so one run gives the full

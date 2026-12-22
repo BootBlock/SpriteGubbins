@@ -188,17 +188,17 @@ describe('useDetachedWindow', () => {
 
   it('names the window after the sheet, and renames it when the sheet changes', () => {
     const { result, rerender } = renderHook(({ title }) => useDetachedWindow(title), {
-      initialProps: { title: 'Sprite Gubbins — first.png' },
+      initialProps: { title: 'spriteGubbins — first.png' },
     });
     act(() => {
       result.current.detach(anchorOf(900, 600));
     });
     const opened = result.current.target;
-    expect(opened?.document.title).toBe('Sprite Gubbins — first.png');
+    expect(opened?.document.title).toBe('spriteGubbins — first.png');
 
-    rerender({ title: 'Sprite Gubbins — second.png' });
+    rerender({ title: 'spriteGubbins — second.png' });
 
-    expect(opened?.document.title).toBe('Sprite Gubbins — second.png');
+    expect(opened?.document.title).toBe('spriteGubbins — second.png');
   });
 
   it('prefers picture-in-picture where the browser has it', async () => {

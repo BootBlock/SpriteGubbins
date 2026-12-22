@@ -1,6 +1,6 @@
-# Sprite Gubbins — working conventions
+# spriteGubbins — working conventions
 
-Sprite Gubbins is a browser PWA that writes sprite-sheet prompts and quantises the sheets a model
+spriteGubbins is a browser PWA that writes sprite-sheet prompts and quantises the sheets a model
 returns, with no server and no model calls.
 [The specification](docs/todo/sprite-gubbins-spec.md) decides *what* to build and wins a
 disagreement; this file decides *how*. Every rule is mandatory. When a guard test fails, read its

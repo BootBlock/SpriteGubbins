@@ -39,7 +39,7 @@ afterEach(() => {
 describe('service worker activate', () => {
   it('deletes its own superseded builds and leaves every other app’s caches', async () => {
     const { worker, cache } = await installed();
-    worker.stores.set('sprite-gubbins-precache-00000000', new Map());
+    worker.stores.set('spriteGubbins-precache-00000000', new Map());
     worker.stores.set('workbox-precache-v2-https://bootblock.github.io/OtherApp/', new Map());
     worker.stores.set('other-app-shell-v3', new Map());
 
@@ -51,7 +51,7 @@ describe('service worker activate', () => {
       [
         cache,
         'other-app-shell-v3',
-        'sprite-gubbins-retired-precaches',
+        'spriteGubbins-retired-precaches',
         'workbox-precache-v2-https://bootblock.github.io/OtherApp/',
       ].sort(),
     );

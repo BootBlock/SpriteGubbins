@@ -47,7 +47,7 @@ import { parseSettings } from './settingsParser.ts';
 
 /** What every write rejects with, and what the reader is shown when one is attempted. */
 export const HELD_ELSEWHERE_REFUSAL =
-  'Your library is open in another tab of Sprite Gubbins, which is the only tab that may write to it. Close that tab and reload this one.';
+  'Your library is open in another tab of spriteGubbins, which is the only tab that may write to it. Close that tab and reload this one.';
 
 export class HeldElsewhereBackend implements PersistenceBackend {
   readonly kind = 'held-elsewhere' as const;

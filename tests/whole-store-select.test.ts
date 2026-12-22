@@ -15,8 +15,8 @@ import { describe, expect, it } from 'vitest';
  * keeps the probes off disk, where they would be real violations and fail `npm run lint`.
  */
 async function storeRule(): Promise<Linter.RuleEntry> {
-  const config: Linter.Config = await new ESLint().calculateConfigForFile('src/components/common/Badge.tsx');
-  const rule = config.rules?.['no-restricted-syntax'];
+  const config = await new ESLint().calculateConfigForFile('src/components/common/Badge.tsx');
+  const rule = config?.rules?.['no-restricted-syntax'];
   if (rule === undefined) throw new Error('no-restricted-syntax is not configured for src/');
   return rule;
 }

@@ -1,4 +1,4 @@
-# Contributing to Sprite Gubbins
+# Contributing to spriteGubbins
 
 Thank you for looking. This page is the short version; the working conventions every change is held
 to are in [CLAUDE.md](../CLAUDE.md), and tests enforce many of them.
@@ -13,8 +13,8 @@ pull request nobody is going to review.
 **Open an issue instead.** A short line about the change you want is the most useful thing you can
 send:
 
-- [Bug report](https://github.com/BootBlock/SpriteGubbins/issues/new?template=bug_report.yml)
-- [Feature request](https://github.com/BootBlock/SpriteGubbins/issues/new?template=feature_request.yml)
+- [Bug report](https://github.com/BootBlock/spriteGubbins/issues/new?template=bug_report.yml)
+- [Feature request](https://github.com/BootBlock/spriteGubbins/issues/new?template=feature_request.yml)
 - A blank issue is fine for anything else.
 
 Please do not open a public issue for a security problem. [SECURITY.md](SECURITY.md) says what to
@@ -22,7 +22,7 @@ do instead.
 
 ## Why
 
-Sprite Gubbins is maintained by one person, [@BootBlock](https://github.com/BootBlock), and much of
+spriteGubbins is maintained by one person, [@BootBlock](https://github.com/BootBlock), and much of
 it is written by AI agents working to the conventions in `CLAUDE.md`. Three things follow from that:
 
 - **The conventions are unusually specific, and they are enforced by tests and lint.** Colours,
@@ -45,7 +45,7 @@ None of that stops you forking the repository and changing it for yourself — t
 
 ```bash
 npm install
-npm run dev            # http://localhost:5173/SpriteGubbins/
+npm run dev            # http://localhost:5173/spriteGubbins/
 ```
 
 Node 24 or newer, with npm 11.6.3 or newer. `npm install` refuses anything older, because an

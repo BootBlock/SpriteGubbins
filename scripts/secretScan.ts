@@ -1,7 +1,7 @@
 /**
  * The credential shapes this repository blocks, and the judgement applied to each one.
  *
- * Sprite Gubbins is a PUBLIC repository where a committed secret is treated as build-breaking and
+ * spriteGubbins is a PUBLIC repository where a committed secret is treated as build-breaking and
  * is effectively permanent once pushed (see CLAUDE.md). This module is the whole of the decision —
  * "is this line credential-shaped, and is what it carries a real value or an example?" — kept pure
  * and separate from `secret-scan.ts`, which is the runner that asks git for a diff and prints the

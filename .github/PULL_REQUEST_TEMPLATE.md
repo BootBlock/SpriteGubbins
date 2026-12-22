@@ -6,7 +6,7 @@ not a judgement on the change; it is the policy, and it holds whatever the chang
 
 The route that works is an issue with a short line about what you want changed:
 
-  https://github.com/BootBlock/SpriteGubbins/issues/new/choose
+  https://github.com/BootBlock/spriteGubbins/issues/new/choose
 
 .github/CONTRIBUTING.md says why. Thank you for the offer either way — please send it as an issue.
 

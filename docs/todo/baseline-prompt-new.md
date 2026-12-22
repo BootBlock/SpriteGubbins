@@ -4,17 +4,17 @@
 >
 > Both departures this banner used to record are closed, each in the direction that made the two agree. §6's tile list was two short of the "sixteen" its own prose claimed, so it now names the wall-face inner corners it was missing and the implementation follows at **16**. `CUSTOM` has been **removed** from §2's `DIRECTIONS` table rather than built, so the table matches the code. §10's follow-up list is closed too: four of its five items shipped, and §10.3 shipped by a route it did not name — its palette line *is* read from an accepted sheet, on-device, while the prose half was removed **as that item framed it**, because describing what a sheet depicts needs an outbound vision-model call this app does not make. The studio derives those lines from the subject definition instead, which needs no image at all. Each item records its outcome in place.
 >
-> §6's `SOCKETS` row is corrected in place too, and in the narrow direction the evidence actually supported: two of its five names were wrong, not the row. [Issue #303](https://github.com/BootBlock/SpriteGubbins/issues/303) read the whole list as invented, because this section's own intro says every value comes from `art-style-three-quarter-view.md` and that document names no socket anywhere. The list came from the engine instead, and §6 now says so and names the constant, which is what stops the next reader re-deriving the same wrong conclusion from the same missing citation.
+> §6's `SOCKETS` row is corrected in place too, and in the narrow direction the evidence actually supported: two of its five names were wrong, not the row. [Issue #303](https://github.com/BootBlock/spriteGubbins/issues/303) read the whole list as invented, because this section's own intro says every value comes from `art-style-three-quarter-view.md` and that document names no socket anywhere. The list came from the engine instead, and §6 now says so and names the constant, which is what stops the next reader re-deriving the same wrong conclusion from the same missing citation.
 >
 > §6 gains a `RIG_CONTRACT` row on Preset 1, and its intro stops claiming one source for every value below it. The character preset now carries that game's own rig, which is a third source beside the art document and the engine's gear slots — and a citation missing from that intro is exactly what sent the last reader to the wrong conclusion about `SOCKETS`. The row records what the contract supersedes, since a reader comparing §6 against a compiled prompt would otherwise find §2 and §5 stating sizes this table does not.
 >
 > §2's subject line is corrected for the reason those two tables were, and in the direction that stops it needing correcting again. It said "the sixteen `SUBJECT_FIELD_KEYS` across all five categories", which was true of the app this document was written against; `SUBJECT_CATEGORIES` has held **thirteen** since, and the sixteen keys are a figure the sentence never needed. It now states the relationship — every key, in every category — so a fourteenth category and a seventeenth key both leave it true. Restating the corrected figures here was the obvious alternative and is the same defect one banner down: this paragraph would then be a fourth place the category count is written by hand, and it would go stale on the same commit §2 did.
 >
-> The flag §1 and §4 call `EMIT_COMPONENT_MAP` was named `EMIT_MANIFEST` when this document was written, and §6 and §7 still argue for it under that name. It was renamed by [issue #118](https://github.com/BootBlock/SpriteGubbins/issues/118), which found that the document the prompt asked for and the manifest the Quantise tab downloads were two unrelated formats sharing one word. Only the two tables are corrected here, for the reason §2's `DIRECTIONS` table was — they describe the surface the compiler offers, so a reader consults them for a flag name. §6 and §7 are records of why the capability exists and are left as they were written.
+> The flag §1 and §4 call `EMIT_COMPONENT_MAP` was named `EMIT_MANIFEST` when this document was written, and §6 and §7 still argue for it under that name. It was renamed by [issue #118](https://github.com/BootBlock/spriteGubbins/issues/118), which found that the document the prompt asked for and the manifest the Quantise tab downloads were two unrelated formats sharing one word. Only the two tables are corrected here, for the reason §2's `DIRECTIONS` table was — they describe the surface the compiler offers, so a reader consults them for a flag name. §6 and §7 are records of why the capability exists and are left as they were written.
 >
 > §3 is revised in place — it is a mirror of what the compiler emits, so it tracks the code rather than recording a moment, and it is now **pinned by [tests/prompt-template-mirror.test.ts](../../tests/prompt-template-mirror.test.ts)**, which compares the fence against `PROMPT_TEMPLATE` character for character. It needed to be, because a banner asserting §3 is current is worth nothing while nothing checks it — and checking showed the two had **never** agreed. They diverged the moment the template was transcribed into code: blank lines placed differently around the `[IF:…]` markers, and, in §5, a `---` sitting outside a `[/IF]` where the code puts it inside, which is a rule an unrigged sheet emits twice in the document's version and once in the app's. Then the document fell further behind twice — the category system (§0's guard paragraph, the precedence sentence rewritten so the category comparison settles *before* precedence applies, and `[DEFINE:CATEGORY_GUARD]`, `[DEFINE:CATEGORY_EXCLUSIONS]` and `[DEFINE:CATEGORY_AUDIT]` in §4, §8 and §9), and the `[IF:DELIBERATES]` gating of the self-audit, which §3 described in an italic aside citing a `GOOGLE_IMAGEN` target §7 has since removed. All of it is closed against the constant, and the aside is gone: an editorial annotation cannot survive inside a block that is checked verbatim, and §7 already carries what it said. Its earlier revisions, which the mirror did carry: the camera-versus-object-orientation rewrite recorded in **§8's "Found after shipping"**, which is where the reasoning for it lives, and a rewording of §2's `THREE_QUARTER_TOPDOWN` row, whose "the front of forms are visible" was false for any component turned away from the camera.
 >
-> §1 and §2 are now **checked against the code** as well, by the `tests/baseline-prompt-*.test.ts` suites beside the mirror ([issue #222](https://github.com/BootBlock/SpriteGubbins/issues/222)), for the reason the two tables above were corrected: both sections describe the surface the compiler offers, and nothing held them to it. Reading them back found eight claims the code had overtaken, and each is corrected in place. §1 named six of the gates the truthy `[IF:KEY]` form serves, where every gate but two takes it; said both numbered lists in §3 use `[N].`, where the template has three; and offered a default written after an optional's pipe, which the engine has never had. §2 said `CATEGORY` becomes an optional line, where the template always states it; counted three components for `Demon Horn ×2, Tail ×1`, which holds only on a one-facing sheet now that the anatomy is drawn at every facing; had an art direction reference writing "the machine and palette themselves" beyond a profile's seven, where the palette is one of the seven and the colour budget is what a reference adds; called the block naming a reference's game one sentence, where it is two; and grounded the palette block's background exception on "no palette in the library contains magenta", which the ZX Spectrum's fixed list and every channel-depth space contradict. Two further edits make §2 checkable rather than correct it: the machine and palette totals are gone rather than guarded, for the reason §2's subject line lost its counts, and the `DIRECTIONS` table spells each set the way the prompt does instead of abbreviating it.
+> §1 and §2 are now **checked against the code** as well, by the `tests/baseline-prompt-*.test.ts` suites beside the mirror ([issue #222](https://github.com/BootBlock/spriteGubbins/issues/222)), for the reason the two tables above were corrected: both sections describe the surface the compiler offers, and nothing held them to it. Reading them back found eight claims the code had overtaken, and each is corrected in place. §1 named six of the gates the truthy `[IF:KEY]` form serves, where every gate but two takes it; said both numbered lists in §3 use `[N].`, where the template has three; and offered a default written after an optional's pipe, which the engine has never had. §2 said `CATEGORY` becomes an optional line, where the template always states it; counted three components for `Demon Horn ×2, Tail ×1`, which holds only on a one-facing sheet now that the anatomy is drawn at every facing; had an art direction reference writing "the machine and palette themselves" beyond a profile's seven, where the palette is one of the seven and the colour budget is what a reference adds; called the block naming a reference's game one sentence, where it is two; and grounded the palette block's background exception on "no palette in the library contains magenta", which the ZX Spectrum's fixed list and every channel-depth space contradict. Two further edits make §2 checkable rather than correct it: the machine and palette totals are gone rather than guarded, for the reason §2's subject line lost its counts, and the `DIRECTIONS` table spells each set the way the prompt does instead of abbreviating it.
 
 A replacement for the template compiled by `src/utils/promptCompiler.ts`. Same job, same
 customisation surface, with the defects in §8 fixed and three capabilities added: **multi-style
@@ -1540,7 +1540,7 @@ word markdown — holding a brief addressed to a software engineer who maintains
 composed this specification. Put nothing in that block but the brief, and nothing after it.
 
 **What that application is, and why it constrains what you write.** This specification was composed by
-Sprite Gubbins, a browser application that assembles sprite-sheet prompts across a large
+spriteGubbins, a browser application that assembles sprite-sheet prompts across a large
 configurable range of subjects, categories, render styles, projections, direction sets and rig
 modes. What you received is one rendering of a template shared by all of them. Your brief will be
 used to change that template, so it reaches every prompt the application composes — and not this sheet,
@@ -1728,7 +1728,7 @@ reader loaded themselves — a preset replaces the whole configuration, and `rig
 it.
 
 **`SOCKETS` is the one row here not taken from `art-style-three-quarter-view.md`**, and it read
-`head, chest, back, hand_left, hand_right` until [issue #303](https://github.com/BootBlock/SpriteGubbins/issues/303).
+`head, chest, back, hand_left, hand_right` until [issue #303](https://github.com/BootBlock/spriteGubbins/issues/303).
 That document defers visible equipment (D4, "Sockets designed now, gear left empty") and names no
 region for it, and its rig declares fifteen body slots and no gear slot — so the issue read the list
 as invented. It is not: the names are that game's own equipment slots, declared as `GEAR_SLOTS` in
@@ -1994,7 +1994,7 @@ text with the image — as, since the corrections above, are both Gemini image t
 > **Corrected after shipping — Sol does not draw, and the wrapper above was written as though it
 > did.** The section headed this target "keep the target, slim the wrapper" and then slimmed it by
 > reasoning about the *template*, because at the time nothing about the model had been checked. It
-> has been now, prompted by [issue #20](https://github.com/BootBlock/SpriteGubbins/issues/20)
+> has been now, prompted by [issue #20](https://github.com/BootBlock/spriteGubbins/issues/20)
 > reporting that adherence on this target "isn't too good and seems a bit random sometimes", and the
 > checking found a mechanism that no amount of template reasoning could have reached.
 >
@@ -2092,7 +2092,7 @@ text with the image — as, since the corrections above, are both Gemini image t
 > the strength of the GPT-5.6 guidance would apply a text model's rules to the image model's half.
 
 > **Corrected after shipping — §9 told Sol to look at pixels it cannot see, and nothing said "one
-> call"** ([issue #398](https://github.com/BootBlock/SpriteGubbins/issues/398)). The paragraph above
+> call"** ([issue #398](https://github.com/BootBlock/spriteGubbins/issues/398)). The paragraph above
 > keeps §9 on this target by quoting "Render the artifact before finalizing. Inspect layout…", and
 > §9 obliged: "Before delivering, verify", then "Redraw that component … rather than delivering the
 > sheet", with the adherence report adding "fix what you can before delivering". On this target
@@ -2114,7 +2114,7 @@ text with the image — as, since the corrections above, are both Gemini image t
 > point Sol can still act on it.
 >
 > **"Tool" now means the image tool alone in a Sol prompt.** The opening no longer says "a tool will
-> cut apart and reassemble", and the report calls Sprite Gubbins "the application" rather than "the
+> cut apart and reassemble", and the report calls spriteGubbins "the application" rather than "the
 > tool that composed this specification". The component map and the report describe "the delivered
 > image" rather than "what you actually drew".
 
@@ -2204,7 +2204,7 @@ A pinned third-party version is a claim with an expiry date; it wants re-checkin
 > stop reading at 512. It could not reach the model it was written for. It now leads, which is also
 > what BFL's own "word order matters — FLUX.2 pays more attention to what comes first" calls for.
 >
-> **Corrected again by [issue #155](https://github.com/BootBlock/SpriteGubbins/issues/155) — two of
+> **Corrected again by [issue #155](https://github.com/BootBlock/spriteGubbins/issues/155) — two of
 > the citations above do not carry what the sentences beside them claim.** The record stands as it
 > was written; what follows is what it should have cited. The text-encoder link is a deepwiki page,
 > which is a generated reading of Black Forest Labs' repository rather than the repository, and the
@@ -2218,7 +2218,7 @@ A pinned third-party version is a claim with an expiry date; it wants re-checkin
 > reading it as the hosted tier's is this app's own inference — a sound one, because the 512 rules
 > the weights out, but an inference rather than a quotation.
 
-> **Re-checked by [issue #232](https://github.com/BootBlock/SpriteGubbins/issues/232) — "advises no
+> **Re-checked by [issue #232](https://github.com/BootBlock/spriteGubbins/issues/232) — "advises no
 > open weight anywhere" is no longer true of Black Forest Labs' documentation.** The note above is
 > left as it was written, per the rule against rewriting a plan's history; this is where it is
 > reconciled. Fetched as Markdown source on 2026-09-06, they publish a second, family-scoped
@@ -2264,7 +2264,7 @@ A pinned third-party version is a claim with an expiry date; it wants re-checkin
 > position and cannot.
 
 > **Corrected after shipping — Qwen's negative block was emitted through a channel Alibaba do not
-> document, and the emitted text changed** ([issue #153](https://github.com/BootBlock/SpriteGubbins/issues/153)).
+> document, and the emitted text changed** ([issue #153](https://github.com/BootBlock/spriteGubbins/issues/153)).
 > The note above is right that Alibaba document `negative_prompt` as a parameter, and that is exactly
 > the problem: a **parameter** is what they document, and this wrapper was writing the block into the
 > prompt body under the prose heading `Negative prompt:` — an Automatic1111 front-end convention
@@ -2288,7 +2288,7 @@ A pinned third-party version is a claim with an expiry date; it wants re-checkin
 > wording belong to the 2.0-series page, whose own model overview sends 3.0 callers away, which is
 > also why its "Other models accept up to 800 tokens" never bore on the 4.5K ceiling.
 
-> **Corrected by [issue #157](https://github.com/BootBlock/SpriteGubbins/issues/157) — three claims
+> **Corrected by [issue #157](https://github.com/BootBlock/spriteGubbins/issues/157) — three claims
 > above are cited to pages that do not carry them, or to nothing.** The record stands as it was
 > written; what follows is what it should have said. The pattern is the one issue #155 found, one
 > generation on: a fact checked once, cited to the nearest page rather than the page that states it,
@@ -2911,7 +2911,7 @@ observing. It cited other sections eight times, which point at nothing in a hand
 only what Sol composed, and it carried R4's tripwire, gated on `RETURNS_TEXT` precisely because an
 image endpoint cannot say anything back — which the directive then ordered sent to one. Sol either
 spent its composition on rules the renderer cannot use or disobeyed "as written"
-([issue #403](https://github.com/BootBlock/SpriteGubbins/issues/403)).
+([issue #403](https://github.com/BootBlock/spriteGubbins/issues/403)).
 
 §0 now divides at a `### Scope and precedence` subheading. Above it are the numbered items, which
 describe the delivered image and cite no section by number: the lettering item says "the inventory",
