@@ -1,8 +1,10 @@
 import { MEASURED_SPRITE_GUIDANCE } from '../../constants/atlas.ts';
+import { useSpriteAssignment } from '../../hooks/useSpriteAssignment.ts';
 import { useQuantiseAnswerStore } from '../../stores/useQuantiseAnswerStore.ts';
 import { useQuantiseStore } from '../../stores/useQuantiseStore.ts';
 import type { SpriteSegmentation } from '../../types/quantiser.ts';
 import { spriteFitFor } from '../../utils/atlasFit.ts';
+import { spriteCountLabel } from '../../utils/spriteCountLabel.ts';
 import { widestSprite } from '../../utils/spriteSegments.ts';
 import { Badge } from '../common/Badge.tsx';
 
@@ -34,6 +36,9 @@ interface AtlasMeasuredSpritesProps {
 export function AtlasMeasuredSprites({ componentCount, usableBounds }: AtlasMeasuredSpritesProps) {
   const source = useQuantiseStore((state) => state.source);
   const succeeded = useQuantiseAnswerStore((state) => state.succeeded);
+  // The pieces the download writes, as the Sprites panel counts them, because an atlas is packed from
+  // those files: the pips of one tier mark are one component, and take one cell between them.
+  const { pieces } = useSpriteAssignment(succeeded?.result.sprites ?? null);
 
   // Both, because they answer different halves of "is there a measurement": the answer store is
   // emptied when a new sheet is loaded and when the tab is cleared, and the source is what names the
@@ -49,7 +54,7 @@ export function AtlasMeasuredSprites({ componentCount, usableBounds }: AtlasMeas
   // nobody has keyed yet. Reporting them at all is the point rather than an omission: a reader whose
   // plan disagrees with their sheet needs to be told which of the three they are looking at.
   const boxes = sprites.kind === 'SEGMENTED' ? sprites.boxes : null;
-  const largest = boxes === null ? null : widestSprite(boxes);
+  const largest = widestSprite(pieces.map((piece) => piece.box));
   const fit =
     largest === null ? null : spriteFitFor(usableBounds, { width: largest.width, height: largest.height });
 
@@ -61,13 +66,11 @@ export function AtlasMeasuredSprites({ componentCount, usableBounds }: AtlasMeas
           <Badge tone="attention">⚠ Nothing transparent to separate</Badge>
         ) : boxes === null ? (
           <Badge tone="attention">⚠ Did not separate into sprites</Badge>
-        ) : boxes.length === componentCount ? (
-          <Badge tone="valid">
-            ✓ {boxes.length} {boxes.length === 1 ? 'sprite' : 'sprites'}, as asked for
-          </Badge>
+        ) : pieces.length === componentCount ? (
+          <Badge tone="valid">✓ {spriteCountLabel(boxes.length, pieces.length)}, as asked for</Badge>
         ) : (
           <Badge tone="attention">
-            ⚠ {boxes.length} {boxes.length === 1 ? 'sprite' : 'sprites'}, against {componentCount} asked for
+            ⚠ {spriteCountLabel(boxes.length, pieces.length)}, against {componentCount} asked for
           </Badge>
         )}
       </div>

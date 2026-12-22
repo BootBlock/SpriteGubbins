@@ -6,6 +6,7 @@ import { useSheetIdentity } from '../../hooks/useSheetIdentity.ts';
 import { useSpriteAssignment } from '../../hooks/useSpriteAssignment.ts';
 import { useQuantiseStore } from '../../stores/useQuantiseStore.ts';
 import type { SpriteSegmentation } from '../../types/quantiser.ts';
+import { spriteCountLabel } from '../../utils/spriteCountLabel.ts';
 import { widestSprite } from '../../utils/spriteSegments.ts';
 import { Badge } from '../common/Badge.tsx';
 import { RangeField } from '../common/RangeField.tsx';
@@ -75,7 +76,8 @@ export function SpriteControls({ sprites, busy }: SpriteControlsProps) {
   const pieces = assignment.pieces.length;
 
   const boxes = sprites?.kind === 'SEGMENTED' ? sprites.boxes : null;
-  const largest = boxes === null ? null : widestSprite(boxes);
+  // A component is a piece, so the size it was asked for is held against the pieces too.
+  const largest = widestSprite(assignment.pieces.map((piece) => piece.box));
 
   return (
     <section className="glass-panel rounded-2xl border border-foundry-700 p-4 shadow-lg transition-colors duration-585 hover:border-tab/40">
@@ -151,19 +153,11 @@ export function SpriteControls({ sprites, busy }: SpriteControlsProps) {
   );
 }
 
-/**
- * `1 sprite`, `12 sprites`, or what was found instead of sprites.
- *
- * Where the download writes another number of pieces, that number stands beside the first —
- * `18 sprites in 14 pieces` — because the badge next to it judges the pieces.
- */
+/** The count of sprites and pieces (`spriteCountLabel`), or what was found instead of sprites. */
 function countLabel(sprites: SpriteSegmentation, pieces: number): string {
   if (sprites.kind === 'SOLID') return 'Nothing transparent to separate';
   if (sprites.kind === 'SCATTERED') return `${sprites.pieces} pieces — not read as sprites`;
-  const { length } = sprites.boxes;
-  const found = `${String(length)} ${length === 1 ? 'sprite' : 'sprites'}`;
-  if (pieces === length) return found;
-  return `${found} in ${String(pieces)} ${pieces === 1 ? 'piece' : 'pieces'}`;
+  return spriteCountLabel(sprites.boxes.length, pieces);
 }
 
 /**
