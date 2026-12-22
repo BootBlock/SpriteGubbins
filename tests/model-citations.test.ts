@@ -66,9 +66,9 @@ describe('where the app’s claims about other products are cited from', () => {
 
   // **What this cannot check is whether a cited page says what the sentence beside it says**, which
   // is the other half of the same defect and the half that took someone reading the page to find:
-  // Black Forest Labs' prompting guide is titled for FLUX.2 [pro] and [max], and both Flux entries
-  // had stretched it over the open weights as well. No sweep can catch that. What those entries do
-  // instead is state the scope in the comment — the guide's own title, and which of the claims are
+  // Black Forest Labs' prompting guide was then titled for FLUX.2 [pro] and [max], and both Flux entries
+  // had stretched it over the open weights as well. No sweep can catch that. What those entries
+  // did instead was state the scope in the comment — the guide's own title, and which of the claims are
   // this app's reading of an unscoped page — so the next reader is checking a stated claim rather
   // than reconstructing one.
   //

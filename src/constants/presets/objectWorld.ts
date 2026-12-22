@@ -6,8 +6,8 @@ import type { PresetArchetype } from '../../types/preset.ts';
 /**
  * Set dressing — the props a level is furnished with rather than the machines a player operates.
  *
- * The point of the four together is the *camera*: a chest drawn dimetric, a shrine drawn
- * three-quarter, a conveyor drawn oblique. Projection is the single hardest setting to picture from a
+ * The point of these together is the *camera*: a chest drawn dimetric, a shrine drawn
+ * three-quarter, a conveyor drawn oblique, a well drawn dead flat on. Projection is the single hardest setting to picture from a
  * dropdown, and a prop is the easiest subject to see it on, because a box has no anatomy to argue
  * with the angle.
  */
@@ -173,6 +173,48 @@ export const OBJECT_WORLD_PRESETS: readonly PresetArchetype[] = [
       rigMode: 'NONE',
       aspectRatio: 'SQUARE_1_1',
       targetModel: 'GEMINI_PRO_IMAGE',
+    },
+  },
+  {
+    id: 'painted-village-well',
+    name: 'Painted Village Well',
+    description:
+      'A painted well seen flat on, one facing, with no separate extra parts. The sheet to begin with on open weights that read a short prompt, because it leaves them the most room.',
+    category: 'OBJECT',
+    subject: {
+      species: 'Water Well & Winch',
+      gender: 'Fully Functional',
+      age: 'Iron Age Rustic',
+      role: 'Resource Converter',
+      setting: 'Village Square',
+      build: 'Low Wide Plinth Block',
+      silhouette: 'Coiled Rope & Hook',
+      face_head: 'Rope Drum & Hand Crank',
+      anatomy: 'Single Rigid Object',
+      clothing: 'Buried Foundation Plinth',
+      worn_details: 'Moss & Vines',
+      primary_colours: 'Verdigris Copper & Grey Stone',
+      accent_colours: 'Candle Flame Yellow #FBBF24',
+      materials: 'Splintered Timber & Banded Steel',
+      exclusions: 'No rope running off the sheet edge',
+      additional_anatomy: NO_ADDITIONAL_ANATOMY,
+    },
+    output: {
+      ...DEFAULT_IMAGE_CONFIG,
+      renderStyle: 'PAINTED_2D',
+      projection: 'ORTHOGRAPHIC_FRONT',
+      cameraElevation: DEFAULT_CAMERA_ELEVATIONS.ORTHOGRAPHIC_FRONT,
+      directionalMode: 'SINGLE_DIRECTION_POSE_LIBRARY',
+      directions: 'SINGLE_FRONT',
+      resolutionProfile: 'HIGH_RESOLUTION',
+      paletteLimit: 'UNRESTRICTED',
+      outlineStyle: 'OUTLINE_LESS_ALBEDO',
+      lightingModel: 'ISOMETRIC_TOP_LEFT',
+      rigMode: 'NONE',
+      aspectRatio: 'SQUARE_1_1',
+      // The open Flux weights read 4,096 tokens. One facing, a style that is not a pixel style and no
+      // extra piece are what bring the specification inside that with room to spare.
+      targetModel: 'FLUX',
     },
   },
 ];
