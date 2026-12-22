@@ -12,6 +12,6 @@ const OVERHEAD = cameraElevationRange('PURE_TOPDOWN');
  * `cameraElevationRange` keeps the card true when a range moves.
  */
 export const CAMERA_ELEVATION_TOOLTIP =
-  'Degrees above the horizon, from 0 at eye level to 90 directly overhead. The projection above sets it, and for every projection but `THREE_QUARTER_TOPDOWN` it is the only elevation that projection can be drawn at.\n\n' +
+  'Degrees above the horizon, from 0 at eye level to 90 directly overhead. The projection above sets it: `THREE_QUARTER_TOPDOWN` leaves it open, `OBLIQUE_45` has none, and every other projection can be drawn at one elevation only.\n\n' +
   `Under \`THREE_QUARTER_TOPDOWN\` it is yours to set, from ${String(ANGLED.min)}° to ${String(ANGLED.max)}°: raising it shows more of the floor plane and foreshortens the figure’s height.\n\n` +
   `\`PURE_TOPDOWN\` fixes it at ${String(OVERHEAD.min)}°, and there the prompt also changes what it asks of each facing, because a turn seen from directly overhead hides nothing.`;

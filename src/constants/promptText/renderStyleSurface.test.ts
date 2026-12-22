@@ -104,7 +104,7 @@ describe('RENDER_STYLE_SURFACE', () => {
   });
 
   it('gives every style a clause that completes the sentence it is spliced into', () => {
-    // Flux reads `Every part is drawn ${statement}.`, so a statement that opened with a capital or
+    // Flux reads `Each one is drawn ${statement}.`, so a statement that opened with a capital or
     // closed with a full stop would arrive as two half sentences — and on the open-weight tier it is
     // the only statement of the style that gets read at all.
     for (const style of RENDER_STYLES) {

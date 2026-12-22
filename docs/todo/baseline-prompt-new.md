@@ -170,13 +170,17 @@ Was hardcoded, and hardcoded *contradictorily* — see §8.2.
 | `PURE_TOPDOWN` | Directly overhead. Only the top of forms is visible | 90° |
 | `TRUE_ISOMETRIC` | True isometric. The two ground axes and the vertical are all foreshortened equally, and each ground axis runs at 30° to the horizontal on screen, so a square of ground is drawn as a diamond 1.73× as wide as it is tall | 35.26° |
 | `DIMETRIC_2_1` | Two-axis dimetric. The two ground axes are foreshortened equally and the vertical is not, and each ground axis runs at 26.57° to the horizontal on screen, so a square of ground is drawn as a diamond 2× as wide as it is tall | 30° |
-| `OBLIQUE_45` | Front face undistorted, depth projected at 45° | 0° |
+| `OBLIQUE_45` | Front face undistorted, depth projected at 45° | none |
 | `ORTHOGRAPHIC_SIDE` | Flat side elevation, no perspective. Platformer convention | 0° |
 | `ORTHOGRAPHIC_FRONT` | Flat front elevation, no perspective | 0° |
 
 `CAMERA_ELEVATION` is a number in degrees, and only the first row leaves it open — every other
 projection above **is** a camera geometry, so its elevation is that geometry's rather than a second
 setting beside it. Both were independent when this shipped, which is R6 in §8.
+
+**`OBLIQUE_45` has no elevation, and §3 states none for it** (issue #409). It draws the front face
+square on and the receding faces beside it, which no one camera position does. It once stated 0°, the
+elevation at which those receding faces cannot be seen.
 
 **The sheet plan decides what the camera governs** (`ORIENTATION`, from `SheetPlan.orientation`). A
 `SHEET_YAW` sheet turns every component to the yaws §3 states. An icon sheet is `OWN_POSE`: §3 states
@@ -759,7 +763,9 @@ the grid above can hold means the component was not drawn on it.
 [IF:ORIENTATION!=PICTURE_PLANE]
 
 - Projection: [DEFINE:PROJECTION_DESCRIPTION]
+[IF:CAMERA_ELEVATION_STATED]
 - Camera elevation: [DEFINE:CAMERA_ELEVATION]° above the horizon
+[/IF]
 [/IF]
 [IF:ORIENTATION=SHEET_YAW]
 - Directions required: [DEFINE:DIRECTIONS_DESCRIPTION]
@@ -1843,6 +1849,10 @@ Emit unmodified. Correct for a conversational model, and the only target that ca
 > sheet fails as; it now leads with `CATEGORY_ASSEMBLY`'s terms, as the Stable Diffusion and Qwen
 > blocks do, every word of which is already held clear of what the category's sheets ask for.
 
+> **Corrected again — `cast shadow` comes out of `--no` under a key light** (issue #411). Read word by
+> word the entry is a bare `shadow`, and the key light is what makes §2 ask for shadow bands, graded
+> form shadow or a style's own shading. §0 and §8 state the ban on a cast shadow whatever the light.
+
 ### `STABLE_DIFFUSION` (SD 1.5 / SDXL)
 ```
 [template]
@@ -1853,6 +1863,14 @@ edges, smooth gradients, motion blur, jpeg artifacts, extra limbs, merged limbs,
 ```
 Weighted on the two failures that actually recur: assembling the figure instead of exploding it,
 and adding shadows.
+
+> **Corrected after shipping — the setting terms come out where the setting is the subject** (issue
+> #407). `gradient background` and `scene background` named a BACKGROUND sheet's own sky, Qwen's
+> `ground plane` named the tiles of a TERRAIN or BUILDING sheet, and `cropped` named the crop every
+> PORTRAIT drawing shares. `SETTING_COMPONENTS` answers per category, for this block and Qwen's.
+>
+> The sentence above has the weight wrong as well (issue #404): it goes to the category's own finished
+> whole alone, and the shadow terms carry none.
 
 ### `FLUX` — **NEW, split from `STABLE_DIFFUSION`**
 Currently grouped with SD, but one wrapper cannot serve both: **Flux has no negative prompt** in
@@ -1865,6 +1883,11 @@ prose than to weighted tags. Restate positively:
 The sheet shows only disconnected individual parts on a flat [BACKGROUND_KEY] field, with crisp
 hard edges, no shadows, no text, and no assembled figure.
 ```
+
+> **Corrected after shipping — the sentence names the sheet's own components** (issue #408). “Only
+> disconnected individual parts” was wrong of a rigid object's whole views, an effect's frames and a
+> portrait's expressions. It now says “components”, and a second sentence states the class §4's guard
+> opens with (`componentClaim`), which the open weights otherwise never reach.
 
 ### `GOOGLE_IMAGEN`
 Prepend one plain-language framing sentence. Imagen handles descriptive natural language well and

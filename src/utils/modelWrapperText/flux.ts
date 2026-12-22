@@ -53,7 +53,7 @@ import type { CategoryAssembly } from '../../types/subject.ts';
  * below — from the compiler, so a template that grows or shrinks past either fails there rather than
  * leaving this paragraph asserting a margin the app no longer has.
  *
- * **Which is exactly why the second sentence states the style.** Section 2's `Style:` line sits past
+ * **Which is exactly why the last sentence states the style.** Section 2's `Style:` line sits past
  * **twice** the ceiling in every category the app offers, so on the open-weight tier it is never
  * read — and this wrapper opened by asserting "crisp hard edges" whatever that line said, which made
  * the one statement about the surface the model *did* read the wrong one on eight of the ten styles.
@@ -82,6 +82,12 @@ import type { CategoryAssembly } from '../../types/subject.ts';
  * position Black Forest Labs' word-order guidance calls the strongest — on a terrain, building or
  * interface sheet, ahead of everything true about it. This is prose rather than a term list, so the
  * record carries the clause already worded as English rather than the wrapper assembling one.
+ *
+ * **What the components are is the sheet's own answer** (`everyComponent`, issue #408): the class
+ * section 4's guard opens with, and the exemption it makes for the pieces the subject named. The
+ * sentence said “only disconnected individual parts” on every sheet, which is wrong of a rigid
+ * vehicle's whole views, an effect's frames and a portrait's expressions, and the guard that corrects
+ * it sits past the ceiling, where the open weights never read it.
  */
 export function wrapForFlux(
   prompt: string,
@@ -90,6 +96,7 @@ export function wrapForFlux(
   letteringIsAComponent: boolean,
   assembly: CategoryAssembly,
   ownBackdrop: boolean,
+  everyComponent: string,
 ): string {
   // Two clauses take `and`, three take a serial comma before it. Interpolating the middle clause on
   // its own left the two-clause form reading "no cast shadow, and …", which is the one category this
@@ -98,7 +105,7 @@ export function wrapForFlux(
   const closing = letteringIsAComponent
     ? `${shadow} and ${assembly.statement}`
     : `${shadow}, no text, and ${assembly.statement}`;
-  return `The sheet shows only disconnected individual parts on a ${backgroundKeyDescription} field, with ${closing}. Every part is drawn ${surface.statement}.
+  return `The sheet shows only disconnected individual components on a ${backgroundKeyDescription} field, with ${closing}. Every component is ${everyComponent}. Each one is drawn ${surface.statement}.
 
 ${prompt}`;
 }

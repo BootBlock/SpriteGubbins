@@ -6,7 +6,7 @@ import {
   describeDirections,
   PROJECTION_TEXT,
 } from '../src/constants/promptText/camera.ts';
-import { cameraElevationRange } from '../src/constants/promptText/elevation.ts';
+import { cameraElevationRange, statesCameraElevation } from '../src/constants/promptText/elevation.ts';
 import { RENDER_STYLE_TEXT } from '../src/constants/promptText/renderStyle.ts';
 import { OBJECT_YAW } from '../src/constants/promptText/rotation.ts';
 import { coreFacingChunks } from '../src/constants/sheetPlans/directionalViews.ts';
@@ -51,6 +51,7 @@ function rowsOf(heading: string): ReadonlyMap<string, readonly string[]> {
 
 /** How the elevation column writes a projection's range. */
 function elevationCell(projection: Projection): string {
+  if (!statesCameraElevation(projection)) return 'none';
   const { min, max } = cameraElevationRange(projection);
   return min === max
     ? `${String(min)}°`

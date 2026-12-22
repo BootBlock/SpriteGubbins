@@ -84,14 +84,14 @@ describe('the full-bleed icon square in the compiled prompt', () => {
     const marks = flat(sectionOf(iconPrompt('ISOLATED_MARK', 'ICONS'), 'EXCLUSIONS'));
     const overlay = flat(sectionOf(iconPrompt('FULL_BLEED_TILE', 'OVERLAY'), 'EXCLUSIONS'));
 
-    expect(squares).not.toContain('Backgrounds, environments');
+    expect(squares).not.toContain('Scenery backgrounds, environments');
     expect(squares).toContain('any scenery beyond a square’s own backdrop');
     expect(squares).toContain(
       'anything crossing a square’s edge, and any frame, border or bevel drawn along it',
     );
     expect(squares).toContain('A square’s own backdrop is part of its icon, never a slot plate');
     for (const prose of [marks, overlay]) {
-      expect(prose).toContain('Backgrounds, environments, ground planes');
+      expect(prose).toContain('Scenery backgrounds, environments, ground planes');
       expect(prose).not.toContain('backdrop');
     }
   });

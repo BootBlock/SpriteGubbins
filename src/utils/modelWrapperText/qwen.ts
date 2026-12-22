@@ -1,5 +1,5 @@
 import type { RenderStyleSurface } from '../../types/rendering.ts';
-import type { CategoryAssembly } from '../../types/subject.ts';
+import type { CategoryAssembly, SettingComponents } from '../../types/subject.ts';
 
 /**
  * What opens the block bound for the `negative_prompt` request field, which the budget notice leaves out
@@ -64,6 +64,10 @@ export const QWEN_NEGATIVE_BLOCK = 'negative_prompt: ';
  * shadow` and `contact shadow`**: that sheet asks for the contact shadow a subject casts on the
  * backdrop inside its square, and `drop shadow`, the one cast outside it, is the only shadow left to
  * negate.
+ *
+ * **The setting terms come out where the setting is the subject** (`SETTING_COMPONENTS`, issue #407):
+ * the two backgrounds on a BACKGROUND sheet, `ground plane` on every sheet that lists ground or floor,
+ * and `cropped components` on a PORTRAIT, whose drawings share one crop by design.
  */
 export function wrapForQwen(
   prompt: string,
@@ -72,6 +76,7 @@ export function wrapForQwen(
   letteringIsAComponent: boolean,
   assembly: CategoryAssembly,
   ownBackdrop: boolean,
+  setting: SettingComponents,
 ): string {
   const negatives = [
     ...assembly.negatives,
@@ -79,14 +84,14 @@ export function wrapForQwen(
     'watermark',
     'signature',
     ...(ownBackdrop ? ['drop shadow'] : ['cast shadow', 'drop shadow', 'contact shadow']),
-    ...(ownBackdrop ? [] : ['gradient background']),
-    'scene background',
-    'ground plane',
+    ...(ownBackdrop || setting.backdrop ? [] : ['gradient background']),
+    ...(setting.backdrop ? [] : ['scene background']),
+    ...(setting.ground ? [] : ['ground plane']),
     ...surface.negatives,
     'motion blur',
     ...(limbsAreComponents ? ['extra limbs', 'merged limbs'] : []),
     'overlapping components',
-    'cropped components',
+    ...(setting.crop ? [] : ['cropped components']),
   ];
   return `${prompt}
 

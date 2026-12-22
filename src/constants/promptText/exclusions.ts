@@ -33,19 +33,24 @@ const ICON_SQUARE_SCENERY_BAN =
  * BUILDING and TERRAIN ban the things that are foreign to *them* instead. Same mechanism as the
  * inventory: the category owns its own rules rather than inheriting another's.
  *
+ * **The background a line bans is always scenery, and the line says so** (issue #412). The lines opened
+ * with a bare “Backgrounds” beneath “Absent from the image entirely:”, and section 0 requires a uniform
+ * keyed field: read to the letter, the sheet's own background was excluded, and section 8 outranks what
+ * the rest of the prompt describes.
+ *
  * **Each line is handed the sheet, and one of them reads it.** What is foreign to a category is true of
  * every sheet it has, so twelve lines ignore the argument. BACKGROUND's closes with a clause about bands
  * meant to loop, and one of its two sheets draws no band — see {@link listsRepeatingPieces}.
  */
 export const CATEGORY_EXCLUSION_TEXT: Readonly<Record<SubjectCategory, (plan: SheetPlan) => string>> = {
   CHARACTER: () =>
-    'Backgrounds, environments, ground planes, floor tiles, terrain, sky, scenery, architectural modules, and any prop or equipment section [SEC:SUBJECT] does not name.',
+    'Scenery backgrounds, environments, ground planes, floor tiles, terrain, sky, scenery, architectural modules, and any prop or equipment section [SEC:SUBJECT] does not name.',
   CREATURE: () =>
-    'Backgrounds, environments, ground planes, floor tiles, terrain, sky, scenery, architectural modules, riders, handlers and any harness section [SEC:SUBJECT] does not name.',
+    'Scenery backgrounds, environments, ground planes, floor tiles, terrain, sky, scenery, architectural modules, riders, handlers and any harness section [SEC:SUBJECT] does not name.',
   OBJECT: () =>
-    'Backgrounds, environments, ground planes, floor tiles, terrain, sky, scenery, and any character, creature or hand interacting with the object.',
+    'Scenery backgrounds, environments, ground planes, floor tiles, terrain, sky, scenery, and any character, creature or hand interacting with the object.',
   ITEM: () =>
-    'Backgrounds, environments, ground planes, floor tiles, terrain, sky, scenery, and any character, creature or hand holding the item.',
+    'Scenery backgrounds, environments, ground planes, floor tiles, terrain, sky, scenery, and any character, creature or hand holding the item.',
   // No environment ban: this category's components *are* the environment. What is foreign to a
   // building sheet is the inhabitants and their belongings, so those are what it excludes.
   BUILDING: () =>
@@ -56,7 +61,7 @@ export const CATEGORY_EXCLUSION_TEXT: Readonly<Record<SubjectCategory, (plan: Sh
   // *outside* the vehicle's silhouette, so either one turns an extractable component into one that
   // bleeds past its cell.
   VEHICLE: () =>
-    'Backgrounds, environments, ground planes, road or runway surfaces, terrain, sky, scenery; any driver, pilot, crew or passenger; and any exhaust plume, dust trail, wake, motion blur, speed line or weapon effect.',
+    'Scenery backgrounds, environments, ground planes, road or runway surfaces, terrain, sky, scenery; any driver, pilot, crew or passenger; and any exhaust plume, dust trail, wake, motion blur, speed line or weapon effect.',
   // The *source* is this category's own hazard, and it is the one every other category never has:
   // asked for a muzzle flash, a generator draws the gun behind it; asked for an impact spark, it
   // draws the thing being hit. Neither is scenery, so the environment ban would not have caught it.
@@ -98,13 +103,13 @@ export const CATEGORY_EXCLUSION_TEXT: Readonly<Record<SubjectCategory, (plan: Sh
   // scenery clause at the head of the line, which bans a backdrop rather than a source, so a single
   // "never its source" would have named it and then answered a question nobody asked.
   EFFECT: () =>
-    'Backgrounds, environments, ground planes, floor tiles, terrain, sky, scenery; whatever the effect issues from or lands on — character, creature, hand, weapon, muzzle, launcher, projectile or struck surface; any damage number, health bar, cursor or other interface element; and any lens flare. A muzzle flash, weapon trail or projectile body is the effect itself and is drawn, never the source it is named after; an environmental ambience is the drifting motes, never the setting they drift in.',
+    'Scenery backgrounds, environments, ground planes, floor tiles, terrain, sky, scenery; whatever the effect issues from or lands on — character, creature, hand, weapon, muzzle, launcher, projectile or struck surface; any damage number, health bar, cursor or other interface element; and any lens flare. A muzzle flash, weapon trail or projectile body is the effect itself and is drawn, never the source it is named after; an environmental ambience is the drifting motes, never the setting they drift in.',
   // The lettering ban is this category's own, and it is the one exclusion here that repeats section 0
   // deliberately. Every real-world member of this category is labelled, so a generator asked for a
   // button has to be told twice that the words go on at runtime — an atlas with "CONFIRM" baked into
   // a sprite can only ever be used for that one string, in that one language.
   INTERFACE: () =>
-    'Backgrounds, environments, ground planes, floor tiles, terrain, sky, scenery; any character, creature or hand reaching for the interface; any gameplay art, portrait or map inside a frame; and any lettering, numeral, caption or legend on a component.',
+    'Scenery backgrounds, environments, ground planes, floor tiles, terrain, sky, scenery; any character, creature or hand reaching for the interface; any gameplay art, portrait or map inside a frame; and any lettering, numeral, caption or legend on a component.',
   // No environment ban either, and for a sharper version of BUILDING's reason: the ground plane the
   // other five categories forbid is this one's entire deliverable. The landmark clause is scoped to
   // tiles meant to repeat, because the feature library's focal outcrop is deliberately distinctive
@@ -126,7 +131,7 @@ export const CATEGORY_EXCLUSION_TEXT: Readonly<Record<SubjectCategory, (plan: Sh
   // ban is the other one no other category needs — a portrait prompt attracts the conversation it
   // is drawn for, and an over-the-shoulder figure is neither scenery nor a prop.
   PORTRAIT: () =>
-    'Backgrounds, environments, ground planes, floor tiles, terrain, sky, scenery; any second person or hand, and anything drawn over the sitter’s shoulder; any prop, weapon or held object entering the crop; any speech bubble, name plate, caption or dialogue box; and any decorative frame, vignette or border around the head.',
+    'Scenery backgrounds, environments, ground planes, floor tiles, terrain, sky, scenery; any second person or hand, and anything drawn over the sitter’s shoulder; any prop, weapon or held object entering the crop; any speech bubble, name plate, caption or dialogue box; and any decorative frame, vignette or border around the head.',
   // The lettering ban is stated in full rather than by reference, and it is the sharpest version of
   // it in this record: a stack count, a cooldown and a keybind are the three things a real icon
   // appears to carry and the three an engine draws at runtime. The plate ban is this category’s
@@ -151,13 +156,13 @@ export const CATEGORY_EXCLUSION_TEXT: Readonly<Record<SubjectCategory, (plan: Sh
   // option that offered button caps.
   //
   // **The ban on backgrounds follows the sheet's look** (R5 of `docs/todo/done/icon-catalogue.md`). A
-  // full-bleed square (`SheetPlan.backdrop`) is painted to its edge, backdrop included, so “Backgrounds”
+  // full-bleed square (`SheetPlan.backdrop`) is painted to its edge, backdrop included, so “Scenery backgrounds”
   // would forbid half of every icon; on that sheet the line bans the scenery beyond each square's own
   // backdrop and anything crossing a square's edge instead, and says the backdrop is no slot plate —
   // which is what keeps the *Explicit Exclusions* option against a plate true under both looks. The
   // overlay sheet declares no backdrop, so its pieces keep the isolated wording under either look.
   ICON: (plan) =>
-    `${plan.backdrop === 'OWN_SQUARE' ? ICON_SQUARE_SCENERY_BAN : 'Backgrounds, environments, ground planes, floor tiles, terrain, sky, scenery'}; any hand, character or creature an entry in section [SEC:INVENTORY] does not name, holding or presenting the subject; any slot plate, tooltip or interface panel drawn behind or around a component; and any lettering, numeral, stack count, timer or key name on a component. The lettering ban above is on what a component carries, never on what this sheet draws: an entry the inventory in section [SEC:INVENTORY] names is a component in its own right, and one that is a mark an engine lays over a finished icon is still drawn — clear in its own cell, never applied to an icon here. A hand, face or figure an entry names is part of that icon’s subject and is drawn as the entry describes it.${plan.backdrop === 'OWN_SQUARE' ? ' A square’s own backdrop is part of its icon, never a slot plate or a background scene, and is drawn.' : ''}`,
+    `${plan.backdrop === 'OWN_SQUARE' ? ICON_SQUARE_SCENERY_BAN : 'Scenery backgrounds, environments, ground planes, floor tiles, terrain, sky, scenery'}; any hand, character or creature an entry in section [SEC:INVENTORY] does not name, holding or presenting the subject; any slot plate, tooltip or interface panel drawn behind or around a component; and any lettering, numeral, stack count, timer or key name on a component. The lettering ban above is on what a component carries, never on what this sheet draws: an entry the inventory in section [SEC:INVENTORY] names is a component in its own right, and one that is a mark an engine lays over a finished icon is still drawn — clear in its own cell, never applied to an icon here. A hand, face or figure an entry names is part of that icon’s subject and is drawn as the entry describes it.${plan.backdrop === 'OWN_SQUARE' ? ' A square’s own backdrop is part of its icon, never a slot plate or a background scene, and is drawn.' : ''}`,
   // No environment ban, for a third version of BUILDING’s reason: the scenery the other categories
   // forbid is this one’s entire deliverable. What is foreign to a backdrop is the *playfield* — the
   // things a player acts on — and playable geometry is named first because it is the one that costs
@@ -183,7 +188,7 @@ export const CATEGORY_EXCLUSION_TEXT: Readonly<Record<SubjectCategory, (plan: Sh
   // The template's own bullet is the right home for it, because that boundary is the *contract's*
   // rather than this category's.
   FONT: () =>
-    'Backgrounds, environments, ground planes, terrain, sky and scenery; any page, card, panel, plate or ruled line drawn behind or beneath a component; any hand, quill, brush or nib drawing the letters; and any decorative flourish, swash or ornament the inventory in section [SEC:INVENTORY] does not name. The characters the inventory names are the subject of the sheet, and are drawn.',
+    'Scenery backgrounds, environments, ground planes, terrain, sky and scenery; any page, card, panel, plate or ruled line drawn behind or beneath a component; any hand, quill, brush or nib drawing the letters; and any decorative flourish, swash or ornament the inventory in section [SEC:INVENTORY] does not name. The characters the inventory names are the subject of the sheet, and are drawn.',
 };
 
 /**
@@ -276,6 +281,14 @@ export const CATEGORY_EXCLUSION_TEXT: Readonly<Record<SubjectCategory, (plan: Sh
 const guardExemption = (label: string | null): string =>
   label === null ? '' : `, apart from the pieces named under ${label}`;
 
+/**
+ * What every entry of this sheet is, with the exemption above. Section 4's guard opens with it and Flux's
+ * wrapper leads with it, so the two name one class and one exemption (issue #408). EFFECT's guard sets an
+ * aside between the two halves, so it writes them out from the same sources.
+ */
+export const componentClaim = (plan: SheetPlan, additions: string | null): string =>
+  `${plan.componentClass}${guardExemption(additions)}`;
+
 /** The same exemption, worded for a check the reader performs rather than a claim they read. */
 const auditExemption = (label: string | null): string =>
   label === null ? '' : `, or one of the pieces named under ${label}`;
@@ -302,17 +315,17 @@ type CategorySentence = (plan: SheetPlan, additions: string | null) => string;
  */
 export const CATEGORY_GUARD_TEXT: Readonly<Record<SubjectCategory, CategorySentence>> = {
   CHARACTER: (plan, additions) =>
-    `Every entry below is ${plan.componentClass}${guardExemption(additions)}. An entry describing a floor tile, wall, terrain piece, building module or other environment component does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
+    `Every entry below is ${componentClaim(plan, additions)}. An entry describing a floor tile, wall, terrain piece, building module or other environment component does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
   CREATURE: (plan, additions) =>
-    `Every entry below is ${plan.componentClass}${guardExemption(additions)}. An entry describing a floor tile, wall, terrain piece, building module or other environment component does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
+    `Every entry below is ${componentClaim(plan, additions)}. An entry describing a floor tile, wall, terrain piece, building module or other environment component does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
   OBJECT: (plan, additions) =>
-    `Every entry below is ${plan.componentClass}${guardExemption(additions)}. An entry describing anatomy, a floor tile, a wall or a terrain piece does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
+    `Every entry below is ${componentClaim(plan, additions)}. An entry describing anatomy, a floor tile, a wall or a terrain piece does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
   ITEM: (plan, additions) =>
-    `Every entry below is ${plan.componentClass}${guardExemption(additions)}. An entry describing anatomy, a floor tile, a wall or a terrain piece does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
+    `Every entry below is ${componentClaim(plan, additions)}. An entry describing anatomy, a floor tile, a wall or a terrain piece does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
   BUILDING: (plan, additions) =>
-    `Every entry below is ${plan.componentClass}${guardExemption(additions)}. An entry describing a head, limb, hand or other anatomy does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
+    `Every entry below is ${componentClaim(plan, additions)}. An entry describing a head, limb, hand or other anatomy does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
   VEHICLE: (plan, additions) =>
-    `Every entry below is ${plan.componentClass}${guardExemption(additions)}. An entry describing anatomy, a floor tile, a wall or a terrain piece does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
+    `Every entry below is ${componentClaim(plan, additions)}. An entry describing anatomy, a floor tile, a wall or a terrain piece does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
   // The em-dash aside is this category's own, and it is why the exemption joins with a comma here
   // rather than closing a bracketing pair: a frame is a moment in time, and the failure this guard
   // answers is a reader taking "frame" for a housing or a bezel. The exemption itself is every
@@ -326,14 +339,14 @@ export const CATEGORY_GUARD_TEXT: Readonly<Record<SubjectCategory, CategorySente
   // the inventory is about to list a panel frame is what stops a generator resolving the apparent
   // conflict by delivering a panel with no edge.
   INTERFACE: (plan, additions) =>
-    `Every entry below is ${plan.componentClass}${guardExemption(additions)}. An entry describing anatomy, a floor tile, a wall or a terrain piece does not belong to this sheet and is an error in this specification, not an instruction to follow. The frames, borders and panel edges it does list are components — the subject of the sheet, not the annotation section [SEC:CONTRACT] forbids.`,
+    `Every entry below is ${componentClaim(plan, additions)}. An entry describing anatomy, a floor tile, a wall or a terrain piece does not belong to this sheet and is an error in this specification, not an instruction to follow. The frames, borders and panel edges it does list are components — the subject of the sheet, not the annotation section [SEC:CONTRACT] forbids.`,
   TERRAIN: (plan, additions) =>
-    `Every entry below is ${plan.componentClass}${guardExemption(additions)}. An entry describing anatomy, a wall, a roof, a building module or a vehicle part does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
+    `Every entry below is ${componentClaim(plan, additions)}. An entry describing anatomy, a wall, a roof, a building module or a vehicle part does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
   // The crop clause after the exemption is this category's own, because a set of expressions drawn to
   // different crops cannot be swapped in a dialogue box. The floor-tile clause is the shared half every
   // guard carries.
   PORTRAIT: (plan, additions) =>
-    `Every entry below is ${plan.componentClass}${guardExemption(additions)}, drawn to the same crop as the rest. An entry describing a floor tile, a wall, a terrain piece, a building module or a second person does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
+    `Every entry below is ${componentClaim(plan, additions)}, drawn to the same crop as the rest. An entry describing a floor tile, a wall, a terrain piece, a building module or a second person does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
   // The second sentence is this category’s own and is load-bearing rather than reassurance: an icon
   // set’s inventory names overlays and marks that sit on top of an icon, and section 0 forbids
   // annotation drawn over the image. Those are two different things, and saying so where the
@@ -347,16 +360,16 @@ export const CATEGORY_GUARD_TEXT: Readonly<Record<SubjectCategory, CategorySente
   // calling every entry that describes anatomy an error would send it to section 0's tripwire as a
   // malformed specification to report rather than draw.
   ICON: (plan, additions) =>
-    `Every entry below is ${plan.componentClass}${guardExemption(additions)}. An entry describing a floor tile, a wall or a terrain piece, or anatomy other than the hand, face or figure that is the subject of an icon’s own entry, does not belong to this sheet and is an error in this specification, not an instruction to follow.${plan.drawnElsewhere === 'clothing' ? '' : ' The overlays and marks it does list are components — the subject of the sheet, not the annotation section [SEC:CONTRACT] forbids.'}`,
+    `Every entry below is ${componentClaim(plan, additions)}. An entry describing a floor tile, a wall or a terrain piece, or anatomy other than the hand, face or figure that is the subject of an icon’s own entry, does not belong to this sheet and is an error in this specification, not an instruction to follow.${plan.drawnElsewhere === 'clothing' ? '' : ' The overlays and marks it does list are components — the subject of the sheet, not the annotation section [SEC:CONTRACT] forbids.'}`,
   BACKGROUND: (plan, additions) =>
-    `Every entry below is ${plan.componentClass}${guardExemption(additions)}. An entry describing anatomy, a wall the player walks against, a platform, a vehicle part or an interface element does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
+    `Every entry below is ${componentClaim(plan, additions)}. An entry describing anatomy, a wall the player walks against, a platform, a vehicle part or an interface element does not belong to this sheet and is an error in this specification, not an instruction to follow.`,
   // The second sentence is this category's own and is the load-bearing one in the whole record: it is
   // the only place in a compiled prompt where the reader is told, at the point of listing ninety-four
   // letters, that the lettering below is the subject rather than the thing section 0 forbids.
   // INTERFACE's and ICON's guards make the same move for frames and overlays; this one makes it for
   // the ban those two only ever strengthened.
   FONT: (plan, additions) =>
-    `Every entry below is ${plan.componentClass}${guardExemption(additions)}. An entry describing anatomy, a floor tile, a wall or a terrain piece does not belong to this sheet and is an error in this specification, not an instruction to follow. The letters, digits and marks it does list are components — the subject of the sheet, and the one thing section [SEC:CONTRACT] permits it to carry — not the annotation that section forbids.`,
+    `Every entry below is ${componentClaim(plan, additions)}. An entry describing anatomy, a floor tile, a wall or a terrain piece does not belong to this sheet and is an error in this specification, not an instruction to follow. The letters, digits and marks it does list are components — the subject of the sheet, and the one thing section [SEC:CONTRACT] permits it to carry — not the annotation that section forbids.`,
 };
 
 /**
