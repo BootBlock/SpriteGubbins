@@ -1,4 +1,5 @@
-import { partitionEntries, perComponentLimit, sheetLimit } from '../../constants/promptText/index.ts';
+import { partitionEntries } from '../../constants/promptText/index.ts';
+import { paletteLimits } from '../paletteLimits.ts';
 import type { SheetFacts } from '../promptFacts.ts';
 import { channelLevels } from '../channelLevels.ts';
 import { toHex } from '../imageData.ts';
@@ -27,11 +28,7 @@ export function captionPalette({
   plan,
 }: Pick<SheetFacts, 'palette' | 'keyColor' | 'plan'>): CaptionPalette | null {
   if (palette === null) return null;
-  const limits = [
-    limitText(sheetLimit(palette, keyColor), 'across the whole sheet'),
-    limitText(perComponentLimit(palette, keyColor), 'in any one component'),
-  ].filter((limit) => limit !== '');
-  const closing = limits.length === 0 ? '' : `, with ${limits.join(' and ')}`;
+  const closing = paletteLimits(palette, keyColor);
 
   if (palette.space.kind === 'CHANNEL_DEPTH') {
     const levels = channelLevels(palette.space.bitsPerChannel).join(', ');
@@ -51,8 +48,4 @@ export function captionPalette({
     colors: fits ? colors : null,
     rule: `Every component is drawn only in the ${String(offered.length)} colours of ${palette.name}, ${listed}${closing}`,
   };
-}
-
-function limitText(limit: number | null, where: string): string {
-  return limit === null ? '' : `at most ${String(limit)} colours ${where}`;
 }

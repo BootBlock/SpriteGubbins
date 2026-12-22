@@ -1,6 +1,6 @@
 import { isPlanView, PROJECTION_TEXT, statesCameraElevation } from '../../constants/promptText/index.ts';
+import { ownSideRule } from '../componentRules.ts';
 import type { SheetFacts } from '../promptFacts.ts';
-import { spokenList } from '../spokenList.ts';
 import { briefView } from './briefView.ts';
 
 /** The camera the sheet is drawn through, and how its components are turned to it. */
@@ -18,9 +18,7 @@ export function briefCamera(facts: CameraFacts, lean: boolean): readonly string[
     plan.orientation === 'OWN_POSE'
       ? 'Each component is turned to the angle that shows its silhouette best'
       : turned(facts),
-    plan.orientation === 'SHEET_YAW' && oneSidedFeatures.length > 0
-      ? `The ${spokenList(oneSidedFeatures)} ${oneSidedFeatures.length === 1 ? 'is' : 'are'} on the subject’s own left side alone, in every view`
-      : '',
+    plan.orientation === 'SHEET_YAW' && oneSidedFeatures.length > 0 ? ownSideRule(oneSidedFeatures) : '',
   ];
 }
 

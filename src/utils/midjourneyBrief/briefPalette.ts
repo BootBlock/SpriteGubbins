@@ -1,4 +1,5 @@
-import { partitionEntries, perComponentLimit, sheetLimit } from '../../constants/promptText/index.ts';
+import { partitionEntries } from '../../constants/promptText/index.ts';
+import { paletteLimits } from '../paletteLimits.ts';
 import type { SheetFacts } from '../promptFacts.ts';
 
 /**
@@ -18,11 +19,7 @@ export function briefPalette(
   lean: boolean,
 ): string {
   if (palette === null) return '';
-  const limits = [
-    limitText(sheetLimit(palette, keyColor), 'on the whole sheet'),
-    limitText(perComponentLimit(palette, keyColor), 'in any one component'),
-  ].filter((limit) => limit !== '');
-  const closing = limits.length === 0 ? '' : `, with ${limits.join(' and ')}`;
+  const closing = paletteLimits(palette, keyColor);
 
   if (palette.space.kind === 'CHANNEL_DEPTH') {
     const levels = 2 ** palette.space.bitsPerChannel;
@@ -32,10 +29,6 @@ export function briefPalette(
   const cut = lean && offered.length > LEAN_PALETTE_COLOURS;
   const named = cut ? spread(offered, LEAN_PALETTE_COLOURS) : offered;
   return `Every component is drawn only in the ${String(offered.length)} colours of ${palette.name}${closing}: ${cut ? 'among them ' : ''}${named.join(' ')}`;
-}
-
-function limitText(limit: number | null, where: string): string {
-  return limit === null ? '' : `at most ${String(limit)} ${limit === 1 ? 'colour' : 'colours'} ${where}`;
 }
 
 /** `count` of the entries, evenly spaced from the first. */

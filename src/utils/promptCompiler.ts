@@ -17,8 +17,9 @@ import { wrapForModel } from './modelWrappers.ts';
 import { promptConditions } from './promptConditions.ts';
 import { statesTileShare } from '../constants/promptText/statesTileShare.ts';
 import { sheetFacts } from './promptFacts.ts';
-import { isWrittenABrief, promptBudgetFigureFor } from './targetCapabilities.ts';
+import { promptBudgetFigureFor } from './targetCapabilities.ts';
 import { promptValues } from './promptValues.ts';
+import { takesBrief } from './takesBrief.ts';
 import { takesCaption } from './takesCaption.ts';
 import { holdTypedText, releaseTypedText } from './typedText.ts';
 import {
@@ -62,7 +63,7 @@ export function generatePrompt(
 
   // Midjourney reads 4,096 characters, and the specification is several times that, so it is written
   // a brief from the same facts and no template: see `midjourneyBrief.ts`.
-  if (isWrittenABrief(output.targetModel)) {
+  if (takesBrief(output.targetModel)) {
     const limit = promptBudgetFigureFor(output.targetModel)?.limit ?? Number.POSITIVE_INFINITY;
     return releaseTypedText(midjourneyBrief(category, subject, output, facts, limit));
   }

@@ -10,6 +10,7 @@ import type { TargetModelId } from '../src/types/output.ts';
 import { SUBJECT_CATEGORIES } from '../src/types/subject.ts';
 import { withCompanionOutputs } from '../src/utils/imageConfig.ts';
 import { generatePrompt } from '../src/utils/promptCompiler.ts';
+import { takesBrief } from '../src/utils/takesBrief.ts';
 import { takesCaption } from '../src/utils/takesCaption.ts';
 
 /**
@@ -55,7 +56,7 @@ function briefStatesSize(brief: string, size: string): boolean {
 
 /** Whether a prompt of either kind states a scale of its own beside a target size. */
 function statesTwoScales(prompt: string, targetModel: TargetModelId, size: string): boolean {
-  if (targetModel !== 'MIDJOURNEY') return statesOwnScale(prompt) && TARGET_LINE.test(prompt);
+  if (!takesBrief(targetModel)) return statesOwnScale(prompt) && TARGET_LINE.test(prompt);
   // A brief states one or the other, so a brief that states neither has lost its scale.
   expect(
     BRIEF_OWN_SCALE.test(prompt) || prompt.includes(BRIEF_DEFERS) || /exactly \d+% of its cell/.test(prompt),

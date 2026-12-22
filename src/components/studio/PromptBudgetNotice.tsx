@@ -1,9 +1,9 @@
 import { useOutputStore } from '../../stores/useOutputStore.ts';
 import { describeOverage, describeUsage, readPromptBudget } from '../../utils/promptBudget.ts';
+import { takesBrief } from '../../utils/takesBrief.ts';
 import { takesCaption } from '../../utils/takesCaption.ts';
 import type { TargetModelId } from '../../types/output.ts';
 import type { BudgetReading } from '../../utils/promptBudget.ts';
-import { isWrittenABrief } from '../../utils/targetCapabilities.ts';
 import { Badge } from '../common/Badge.tsx';
 
 interface PromptBudgetNoticeProps {
@@ -35,7 +35,7 @@ const FINDINGS = {
     consequence:
       'The prompt below is unchanged. Nothing here trims it to fit — a specification silently cut to a ceiling would contract for a sheet it no longer describes. Choose a target that reads the whole prompt, or take this one as a starting point to shorten by hand.',
   },
-  // A target that is written a brief (`isWrittenABrief`) has a ceiling too, and other advice: the brief
+  // A target that is written a brief (`takesBrief`) has a ceiling too, and other advice: the brief
   // is already as short as the app can write it, so what is left to shorten is the reader's own.
   BRIEF: {
     badge: 'Over this target’s ceiling',
@@ -98,11 +98,7 @@ function BudgetFinding({
   readonly targetModel: TargetModelId;
 }) {
   const kind = reading.budget.kind;
-  const shortened = takesCaption(targetModel)
-    ? 'CAPTION_CEILING'
-    : isWrittenABrief(targetModel)
-      ? 'BRIEF'
-      : kind;
+  const shortened = takesCaption(targetModel) ? 'CAPTION_CEILING' : takesBrief(targetModel) ? 'BRIEF' : kind;
   const finding = FINDINGS[kind === 'CEILING' ? shortened : kind];
 
   return (
