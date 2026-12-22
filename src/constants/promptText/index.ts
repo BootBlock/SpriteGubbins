@@ -21,6 +21,7 @@ export {
   CATEGORY_AUDIT_TEXT,
   CATEGORY_EXCLUSION_TEXT,
   CATEGORY_GUARD_TEXT,
+  componentClaim,
   FRAME_IS_A_COMPONENT,
   LETTERING_IS_A_COMPONENT,
   LIMBS_ARE_COMPONENTS,
@@ -41,6 +42,7 @@ export {
   styleSettingsFor,
 } from './styleSettings.ts';
 export { RENDER_STYLE_SURFACE } from './renderStyleSurface.ts';
+export { SETTING_COMPONENTS } from './settingComponents.ts';
 export { smallScaleDiscipline } from './smallScale.ts';
 export { describeDisplayReduction } from './displayReduction.ts';
 export { VALIDATION_PASS_TEXT, validationPassFor } from './validationPass.ts';
@@ -52,7 +54,12 @@ export { describeHardware, describePalette, perComponentLimit } from './hardware
 export { describeStyleReference } from './styleReference.ts';
 export { DEFAULT_CAMERA_ELEVATIONS, DIRECTION_LISTS, describeDirections, PROJECTION_TEXT } from './camera.ts';
 export { depthOrder, depthOrderDescription, DEPTH_ORDER_TEXT, PLAN_DEPTH_ORDER_TEXT } from './depthOrder.ts';
-export { cameraElevationRange, isPlanView, resolveCameraElevation } from './elevation.ts';
+export {
+  cameraElevationRange,
+  isPlanView,
+  resolveCameraElevation,
+  statesCameraElevation,
+} from './elevation.ts';
 export { FACING_TEXT, facingText, OBJECT_YAW } from './rotation.ts';
 export { leadingSide, signedObjectYaw } from './chirality.ts';
 export { ASPECT_TEXT, BACKGROUND_KEY_TEXT } from './sheet.ts';

@@ -9,6 +9,7 @@ import {
   LETTERING_IS_A_COMPONENT,
   LIGHTING_HAS_KEY,
   perComponentLimit,
+  statesCameraElevation,
 } from '../constants/promptText/index.ts';
 import { planMirrorsPieces } from './planMirroring.ts';
 import { seriesStatesOneCapability } from './seriesCapability.ts';
@@ -41,6 +42,7 @@ export function promptConditions(
     rig,
     coveredDirections,
     coveredMirrorPairs,
+    projection,
     cameraElevation,
     batch,
     emitComponentMap,
@@ -191,6 +193,8 @@ export function promptConditions(
     FRONT_AND_REAR_VIEWS: views.frontAndRearViews ? 'yes' : '',
     TURNED_AWAY_VIEWS: views.turnedAwayViews ? 'yes' : '',
     DIAGONAL_VIEWS_ONLY: views.diagonalViewsOnly ? 'yes' : '',
+    // An oblique drawing has no camera elevation to state. See `statesCameraElevation`.
+    CAMERA_ELEVATION_STATED: statesCameraElevation(projection) ? 'yes' : '',
     // Which of the two things a turn can be said to do. Below the vertical a yaw hides one set of
     // surfaces and reveals another, and section 3's occlusion rules and section 9's audit of them
     // both hold; at the vertical the same top surface faces the camera at every yaw, so the pair

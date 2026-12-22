@@ -120,6 +120,7 @@ export const OUTPUT_TOOLTIPS = {
   projection:
     'How the camera projects the subject. The prompt names exactly one projection, because a mixed request such as “3/4 top-down dimetric/isometric” is resolved differently every run. Match the engine.\n\n' +
     '- `DIMETRIC_2_1` for a 2:1 diamond grid, which is what most engines and artists mean by “isometric”.\n' +
+    '- `OBLIQUE_45` has no camera elevation, so the field below withdraws.\n' +
     '- `ORTHOGRAPHIC_SIDE` for a platformer.\n' +
     '- `THREE_QUARTER_TOPDOWN` for the usual action-RPG read.\n' +
     '- `TRUE_ISOMETRIC` measures every axis alike, laying a square of ground out at 1.73:1, so its tiles will not tessellate on a 2:1 grid.\n\n' +

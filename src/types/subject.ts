@@ -89,6 +89,19 @@ export interface CategoryAssembly {
 }
 
 /**
+ * Which parts of a picture's setting — what stands behind, beneath or round a subject — are this
+ * category's own components, and so may not be named in a negative prompt.
+ */
+export interface SettingComponents {
+  /** Its sheets draw a sky or a scene, so `gradient background` and `scene background` name them. */
+  readonly backdrop: boolean;
+  /** Its sheets draw a floor or the ground, so `ground plane` names them. */
+  readonly ground: boolean;
+  /** Its sheets draw a subject cut at a stated crop, so `cropped` names them. */
+  readonly crop: boolean;
+}
+
+/**
  * The sixteen fields every category defines — the same keys throughout, with each category
  * giving them its own labels, tooltips and option pool. `CHARACTER.species` is "Species /
  * Archetype" while `BUILDING.species` is "Structure Type", but both are the subject's base

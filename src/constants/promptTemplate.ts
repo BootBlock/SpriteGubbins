@@ -808,7 +808,9 @@ the grid above can hold means the component was not drawn on it.
 [IF:ORIENTATION!=PICTURE_PLANE]
 
 - Projection: [DEFINE:PROJECTION_DESCRIPTION]
+[IF:CAMERA_ELEVATION_STATED]
 - Camera elevation: [DEFINE:CAMERA_ELEVATION]° above the horizon
+[/IF]
 [/IF]
 [IF:ORIENTATION=SHEET_YAW]
 - Directions required: [DEFINE:DIRECTIONS_DESCRIPTION]

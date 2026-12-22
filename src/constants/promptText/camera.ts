@@ -2,12 +2,18 @@ import type { Direction, DirectionSet, Projection } from '../../types/rendering.
 import { capitalised } from '../../utils/capitalised.ts';
 
 /**
- * The elevation each projection implies, in degrees above the horizon — the three flat projections
- * have no meaningful elevation, so they take zero.
+ * The elevation each projection implies, in degrees above the horizon. The two orthographic
+ * elevations look straight at the subject, so they take zero.
+ *
+ * **`OBLIQUE_45`'s zero is never stated** (issue #409). An oblique drawing shows the front face square
+ * on *and* the faces that recede from it, which no camera position does, so it has no elevation and
+ * `statesCameraElevation` withholds the line. The zero is what the configuration stores, and the
+ * facing rules that read it are right to: an oblique drawing's picture plane stands upright, so a turn
+ * hides what it hides at eye level.
  *
  * Not a starting point the user then overrides freely: the projection above *is* a camera, so for
- * every projection but the angled-overhead one this figure is the only elevation that projection can
- * be drawn at, and `cameraElevationRange` in `elevation.ts` reads it back as both bounds.
+ * every projection but the angled-overhead and the oblique one this figure is the only elevation that
+ * projection can be drawn at, and `cameraElevationRange` in `elevation.ts` reads it back as both bounds.
  *
  * **The two axonometric figures are derived, and the derivation is worth writing down because both
  * were previously wrong in the same way.** Under an orthographic camera at elevation θ and 45° of

@@ -119,10 +119,14 @@ const ASPECT_FLAGS: Readonly<Record<AspectRatio, string>> = {
  * Every word of a multi-word entry has to be one this app is content to have read alone, and each of
  * the four is kept or dropped on what being wrong would cost:
  *
- * `cast shadow` stays. Decomposed it is the bare `shadow` it replaced, so under this reading the
- * qualification buys nothing — but it costs nothing either, and read whole it does what it claims:
- * negates the placement section 0 forbids without touching the form shadow beside it. Section 0
- * states that ban in the prompt body as well, which Midjourney reads in full.
+ * `cast shadow` stays only where the sheet has no key light (`keyLight`, issue #411). Decomposed it is
+ * the bare `shadow` it replaced, and under a key light section 2 asks for a shadow on the form: “hard
+ * shadow bands”, “soft, graded form shadow”, or the shading a cel, 3D, low-poly or clay style names for
+ * itself, all of which offer the key light alone. There the entry would negate what the sheet asks for,
+ * so it comes out. Under even or unlit lighting no line asks for a shadow, so the entry is right under
+ * either reading. The ban on a cast shadow is in sections 0 and 8 whatever the light, which Midjourney
+ * reads in full, so what comes out is a repeat of it. The lighting decides rather than the style,
+ * because a pixel, ink or painted sheet asks for the same shadow once the key light is chosen.
  *
  * **Save on a sheet of full-bleed squares (`ownBackdrop`), where it comes out.** That sheet asks for
  * the contact shadow each subject casts on the backdrop inside its square, so the entry opposes the
@@ -157,7 +161,8 @@ const ASPECT_FLAGS: Readonly<Record<AspectRatio, string>> = {
  * where the style states flat fills, and nothing at all where it asks for soft blended forms. That
  * is the whole of what this channel says about a gradient, and Stable Diffusion's and Qwen's blocks
  * carry the same surface terms **plus** a `gradient background` of their own on every style — save on
- * a sheet of full-bleed icon squares, where it would negate the backdrop each square carries — so
+ * a sheet of full-bleed icon squares, where it would negate the backdrop each square carries, and on a
+ * BACKGROUND sheet, where it would negate the sky — so
  * this list says no more than theirs in any configuration, and on the three soft styles it says
  * nothing. Section 0's uniform key field is stated in the prompt body, which Midjourney reads in
  * full; the `--no` list was never what carried it.
@@ -174,11 +179,12 @@ export function wrapForMidjourney(
   surface: RenderStyleSurface,
   ownBackdrop: boolean,
   assembly: CategoryAssembly,
+  keyLight: boolean,
 ): string {
   const negatives = [
     ...assembly.negatives,
     ...(letteringIsAComponent ? [] : ['text', 'labels']),
-    ...(ownBackdrop ? [] : ['cast shadow']),
+    ...(ownBackdrop || keyLight ? [] : ['cast shadow']),
     ...surface.negatives,
     ...(frameIsAComponent ? [] : ['frame', 'border']),
   ];

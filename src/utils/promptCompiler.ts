@@ -2,10 +2,12 @@ import { allowsPartialAlpha } from './allowsPartialAlpha.ts';
 import { PROMPT_TEMPLATE } from '../constants/promptTemplate.ts';
 import {
   CATEGORY_ASSEMBLY,
+  componentClaim,
   FRAME_IS_A_COMPONENT,
   LETTERING_IS_A_COMPONENT,
   LIMBS_ARE_COMPONENTS,
   RENDER_STYLE_SURFACE,
+  SETTING_COMPONENTS,
   BACKGROUND_KEY_TEXT,
 } from '../constants/promptText/index.ts';
 import type { OutputConfig } from '../types/output.ts';
@@ -87,6 +89,8 @@ export function generatePrompt(
     surface: RENDER_STYLE_SURFACE[output.renderStyle],
     limbsAreComponents: LIMBS_ARE_COMPONENTS[category],
     assembly: CATEGORY_ASSEMBLY[category],
+    setting: SETTING_COMPONENTS[category],
+    everyComponent: componentClaim(facts.plan, facts.listedAdditions),
     // The same answers `promptConditions` gave the template's own gates, so a wrapper can never
     // name a block the prompt it wraps does not carry.
     nativeGrid: facts.sizing.nativeScale !== null,
@@ -95,6 +99,7 @@ export function generatePrompt(
     oneSidedFeatures: config.ONE_SIDED_FEATURES === 'yes',
     orientation: facts.plan.orientation,
     ownBackdrop: config.OWN_BACKDROP === 'yes',
+    keyLight: config.KEY_LIGHT === 'yes',
     // The optional lines Sol's hand-off protects, read off the values their optionals emit from, so a
     // wrapper never names a line the prompt does not carry (audit finding T3).
     colours: isSet(values.PRIMARY_COLOURS) || isSet(values.ACCENT_COLOURS),
