@@ -1856,10 +1856,10 @@ export const DEFAULT_SILHOUETTE_THRESHOLD = 0;
  * `outlineExpansion` and `outlinePolarity`, `mergeColors`, `despeckle`, the anti-aliasing snap, and
  * the palette readers through `flattenOpacity` and `paletteEntriesFrom`. A pass asking only whether
  * a pixel has any coverage at all — segmentation, symmetry, keying's own count — still tests for
- * zero, because that is a question about the silhouette rather than about colour. So does the
- * budget palette's histogram: a faint colour stays a candidate there so that `applyPalette` can
- * give a faint pixel an entry at its own coverage, where leaving it out would draw it with an opaque
- * one.
+ * zero, because that is a question about the silhouette rather than about colour, and
+ * `clearTraceAlpha` has already emptied the haze a sheet arrived with. So does the budget palette's
+ * histogram: a faint colour stays a candidate there so that `applyPalette` can give a faint pixel an
+ * entry at its own coverage, where leaving it out would draw it with an opaque one.
  */
 export const COVERAGE_FLOOR = 26;
 
