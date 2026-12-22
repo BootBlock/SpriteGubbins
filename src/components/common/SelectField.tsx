@@ -35,7 +35,7 @@ interface SelectFieldProps<T extends string | number> {
    *
    * **The aspect ratio reads neither way.** Its options need no account and its list narrows for
    * reasons the tooltip already gives, but on a target whose request rather than its prompt decides
-   * the canvas, it names the size that request must ask for, which nothing in the prompt can set.
+   * the canvas, it names the size or the ratio that request must ask for, which nothing in the prompt can set.
    *
    * **The palette is both.** It reads out the pinned palette's account, and its list narrows too: an
    * icon set drawn as a tint mask is offered `FREE` alone, so its description is the sentence naming

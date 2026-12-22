@@ -17,16 +17,17 @@ import { DEFAULT_OUTPUT_CONFIG } from './output/index.ts';
  */
 const SUBJECT = defaultSubjectFor('ICON');
 const WITHOUT_ALPHA = TARGET_MODELS.filter((model) => model.capabilities.alpha.kind === 'UNDOCUMENTED');
-const WITH_ALPHA: readonly TargetModelId[] = ['GENERIC', 'CHATGPT', 'GPT_IMAGE'];
+const WITH_ALPHA: readonly TargetModelId[] = ['GENERIC', 'CHATGPT', 'GEMINI_NANO_BANANA', 'GPT_IMAGE'];
 
 describe('the TRANSPARENT key against the target', () => {
-  it('declares alpha for OpenAI’s two surfaces alone, and withdraws nothing on behalf of no vendor', () => {
+  it('declares alpha for OpenAI’s two surfaces and Nano Banana 3 alone, and withdraws nothing on behalf of no vendor', () => {
     expect(TARGET_MODELS.filter((model) => !WITHOUT_ALPHA.includes(model)).map((model) => model.id)).toEqual(
       WITH_ALPHA,
     );
     expect(alphaDeliveryFor('GENERIC').kind).toBe('NO_VENDOR');
     expect(alphaDeliveryFor('CHATGPT').kind).toBe('TOOL_CALL');
     expect(alphaDeliveryFor('GPT_IMAGE').kind).toBe('REQUEST_PARAMETER');
+    expect(alphaDeliveryFor('GEMINI_NANO_BANANA').kind).toBe('REQUEST_PARAMETER');
   });
 
   it.each(WITHOUT_ALPHA.map((model) => model.id))('withdraws TRANSPARENT from %s', (target) => {
@@ -55,6 +56,16 @@ describe('the TRANSPARENT key against the target', () => {
     expect(backgroundKeyNote(SUBJECT, 'GPT_IMAGE', 'TRANSPARENT')).toContain('background to “transparent”');
     expect(backgroundKeyNote(SUBJECT, 'GPT_IMAGE', 'MAGENTA_FF00FF')).toBe('');
     expect(backgroundKeyNote(SUBJECT, 'GENERIC', 'TRANSPARENT')).toBe('');
+  });
+
+  it('tells a Nano Banana 3 reader the option each kind of key needs', () => {
+    // An opaque image is a JPEG by default there, and JPEG blurs a key colour into the edges.
+    expect(backgroundKeyNote(SUBJECT, 'GEMINI_NANO_BANANA', 'TRANSPARENT')).toContain(
+      'response_format.background to “transparent”',
+    );
+    const keyed = backgroundKeyNote(SUBJECT, 'GEMINI_NANO_BANANA', 'MAGENTA_FF00FF');
+    expect(keyed).toContain('response_format.mime_type to “image/png”');
+    expect(keyed).not.toContain('“transparent”');
   });
 
   it('tells Sol to set the image tool’s background option, and only Sol', () => {

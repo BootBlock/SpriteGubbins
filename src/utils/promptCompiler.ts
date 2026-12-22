@@ -1,3 +1,4 @@
+import { allowsPartialAlpha } from './allowsPartialAlpha.ts';
 import { PROMPT_TEMPLATE } from '../constants/promptTemplate.ts';
 import {
   CATEGORY_ASSEMBLY,
@@ -12,7 +13,6 @@ import {
 import type { OutputConfig } from '../types/output.ts';
 import type { SubjectCategory, SubjectDefinition } from '../types/subject.ts';
 import { wrapForModel } from './modelWrappers.ts';
-import { alphaDeliveryFor } from './targetCapabilities.ts';
 import { promptConditions } from './promptConditions.ts';
 import { statesTileShare } from '../constants/promptText/statesTileShare.ts';
 import { sheetFacts } from './promptFacts.ts';
@@ -106,9 +106,9 @@ export function generatePrompt(
     targetSize: isSet(values.SPRITE_TARGET_SIZE),
     displaySize: isSet(values.DISPLAY_REDUCTION),
     tileShare: statesTileShare(facts.plan.fit, facts.plan.cellGrid),
-    // A target that draws through a tool whose call can ask for alpha (`AlphaDelivery`'s `TOOL_CALL`).
-    transparent:
-      facts.backgroundKey === 'TRANSPARENT' && alphaDeliveryFor(output.targetModel).kind === 'TOOL_CALL',
+    // The resolved key, which is never `TRANSPARENT` on a target that documents no alpha.
+    transparent: facts.backgroundKey === 'TRANSPARENT',
+    partialAlpha: allowsPartialAlpha(facts, RENDER_STYLE_SURFACE[output.renderStyle]),
     // The headings' own numbers, from the same walk that resolved the prompt body's citations — so a
     // wrapper naming a section cannot come to name a different one than the prose does.
     sectionNumbers: numbers,
