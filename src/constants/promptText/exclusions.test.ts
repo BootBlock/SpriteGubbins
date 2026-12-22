@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { EFFECT } from '../categories/effect.ts';
 import { EFFECT_FRAME_SEQUENCE } from '../sheetPlans/effect.ts';
+import { everySheetOf } from '../../test/categoryProse.ts';
+import { SUBJECT_CATEGORIES } from '../../types/subject.ts';
 import { CATEGORY_AUDIT_TEXT, CATEGORY_EXCLUSION_TEXT } from './exclusions.ts';
 
 /**
@@ -159,5 +161,23 @@ describe('EFFECT’s exclusions against the effect types it offers', () => {
     const unnamed = collisionsWith(audit).filter((term) => !audit.toLowerCase().includes(term));
 
     expect(unnamed, 'the audit bans an effect type’s own noun without naming it as the effect').toEqual([]);
+  });
+});
+
+/**
+ * Section 0 requires a uniform keyed background and section 8 lists what is “Absent from the image
+ * entirely”, so a line banning a bare “Backgrounds” excluded the field the sheet is keyed on (issue
+ * #412). Every sheet of every category is walked, because two of the lines are a function of the plan.
+ * Only a line's opening sentence is read: that is the list of what is banned, and ICON's later sentences
+ * name a background to say what is *not* banned.
+ */
+describe('the background an exclusion line bans', () => {
+  it.each(SUBJECT_CATEGORIES)('is scenery, never the keyed field, on every %s sheet', (category) => {
+    const lines = everySheetOf(category).map(
+      (plan) => CATEGORY_EXCLUSION_TEXT[category](plan).split('. ')[0],
+    );
+
+    expect(lines).not.toEqual([]);
+    for (const line of lines) expect(line).not.toMatch(/(?<!scenery )\bbackgrounds?\b/i);
   });
 });

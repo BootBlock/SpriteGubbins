@@ -805,7 +805,7 @@ interface SheetPlanFields {
    * `docs/todo/done/icon-catalogue.md`).
    *
    * **Declared by the full-bleed icon sheets alone.** Section 0 calls the background "uniform", with "no
-   * gradient, texture, vignette", and ICON's exclusion line bans backgrounds outright; read over a
+   * gradient, texture, vignette", and ICON's exclusion line bans scenery backgrounds; read over a
    * painted square, both forbid the backdrop the look exists to draw. This field opens the
    * `OWN_BACKDROP` block that says the backdrop belongs to the component and the key fills only the
    * gutters, switches ICON's exclusion and audit text to their square wording, and takes
