@@ -1,9 +1,9 @@
 import type { CategoryAssembly, SubjectCategory } from '../../types/subject.ts';
 
 /**
- * What each category's **assembly failure** is called in the model wrappers' two channels — exploded
- * parts drawn as one finished thing, which is the single claim the prompt makes in five voices and had
- * never been given a category for in any of them.
+ * What each category's **assembly failure** is called in the model wrappers' negative channels —
+ * exploded parts drawn as one finished thing. Flux takes no negative prompt, so its wrapper states a
+ * count of separate components instead.
  *
  * **The defect this record removes:** the two negative blocks opened with `assembled character` and
  * `posed figure`, Flux's leading sentence closed with `no assembled figure`, and the body said it a
@@ -49,7 +49,6 @@ import type { CategoryAssembly, SubjectCategory } from '../../types/subject.ts';
  */
 export const CATEGORY_ASSEMBLY: Readonly<Record<SubjectCategory, CategoryAssembly>> = {
   CHARACTER: {
-    statement: 'no assembled figure',
     negatives: ['assembled character', 'posed figure'],
   },
   // A creature is a figure for a generator's purposes, and both terms hold: the parts joined into
@@ -57,7 +56,6 @@ export const CATEGORY_ASSEMBLY: Readonly<Record<SubjectCategory, CategoryAssembl
   // synonym of the subject rather than of the failure, and this is not the entry the issue behind
   // this record was about.
   CREATURE: {
-    statement: 'no assembled figure',
     negatives: ['assembled character', 'posed figure'],
   },
   // The *presentation* half alone, as `posed figure` is CHARACTER's second term: the whole prop lit and
@@ -67,7 +65,6 @@ export const CATEGORY_ASSEMBLY: Readonly<Record<SubjectCategory, CategoryAssembl
   // for. The rule's exemption for a category's own name holds only while no entry of its sheets is
   // named for it, and `categoryAssembly.test.ts` now says so.
   OBJECT: {
-    statement: 'no staged product shot',
     negatives: ['product shot'],
   },
   // The presentation half is OBJECT's word rather than one of its own, and the one it nearly took
@@ -78,7 +75,6 @@ export const CATEGORY_ASSEMBLY: Readonly<Record<SubjectCategory, CategoryAssembl
   // throughout, so weighting the word at 1.3 argues with the section that decides how many
   // components the sheet has.
   ITEM: {
-    statement: 'no assembled item',
     negatives: ['assembled item', 'product shot'],
   },
   // One term, and the missing second is the rule doing its job rather than an omission. Every
@@ -89,7 +85,6 @@ export const CATEGORY_ASSEMBLY: Readonly<Record<SubjectCategory, CategoryAssembl
   // `categoryAssembly.test.ts`, whose half of the rule is the literal one; this is the judgement half.
   // "building" is safe for the reason "character" is: no component of any sheet is one.
   BUILDING: {
-    statement: 'no assembled building',
     negatives: ['assembled building'],
   },
   // "complete machine" is the term this entry cannot have — the directional plan's own assembly
@@ -99,7 +94,6 @@ export const CATEGORY_ASSEMBLY: Readonly<Record<SubjectCategory, CategoryAssembl
   // `Single Rigid Hull`'s views is the whole vehicle, so a weighted `vehicle` suppressed the subject
   // those sheets ask for. The staged-render half is safe in the same words OBJECT uses for it.
   VEHICLE: {
-    statement: 'no staged product shot',
     negatives: ['product shot'],
   },
   // The category the word-by-word rule bites hardest, and the one whose terms are easiest to get
@@ -121,7 +115,6 @@ export const CATEGORY_ASSEMBLY: Readonly<Record<SubjectCategory, CategoryAssembl
   // Note what is deliberately absent: nothing here negates a repeated shape, which would negate the
   // whole sheet, since an effect's frames *are* one phenomenon drawn over and over.
   EFFECT: {
-    statement: 'no double exposure or composited picture',
     negatives: ['double exposure', 'composited picture'],
   },
   // "screen" is safe where "interface", "panel" and "frame" are not: the inventories list buttons,
@@ -129,7 +122,6 @@ export const CATEGORY_ASSEMBLY: Readonly<Record<SubjectCategory, CategoryAssembl
   // second term is what the sheet is actually returned as when it fails — a picture of a running game
   // rather than a kit of pieces.
   INTERFACE: {
-    statement: 'no assembled screen',
     negatives: ['assembled screen', 'game screenshot'],
   },
   // Every word this category's failure wants is a word its components answer to — "landscape",
@@ -140,7 +132,6 @@ export const CATEGORY_ASSEMBLY: Readonly<Record<SubjectCategory, CategoryAssembl
   // tiles-already-laid half of the failure is not stated here at all, because a term for it would
   // negate the edge agreement section 9 audits — the sheet's own forms state it instead.
   TERRAIN: {
-    statement: 'no scenic vista or diorama',
     negatives: ['scenic vista', 'diorama'],
   },
   // "dialogue scene" and "visual novel screenshot" are safe where "portrait", "character" and "face"
@@ -148,7 +139,6 @@ export const CATEGORY_ASSEMBLY: Readonly<Record<SubjectCategory, CategoryAssembl
   // that swap over it, and no component of either is a scene or a screenshot. The second term is what the sheet is actually returned as when it fails — a picture
   // of the conversation the portraits were drawn for, rather than the set of them.
   PORTRAIT: {
-    statement: 'no dialogue scene',
     negatives: ['dialogue scene', 'visual novel screenshot'],
   },
   // **"inventory" is the word this entry could not have**, and it is the trap worth recording: it is
@@ -157,7 +147,6 @@ export const CATEGORY_ASSEMBLY: Readonly<Record<SubjectCategory, CategoryAssembl
   // the table, not only this one. `menu screen` is INTERFACE's "assembled screen" narrowed to the
   // same failure without reaching for it, and neither term names an icon, a symbol or a mark.
   ICON: {
-    statement: 'no assembled menu screen',
     negatives: ['menu screen', 'game screenshot'],
   },
   // Every word this category's failure wants is a word its components answer to — "scene" is its own
@@ -167,7 +156,6 @@ export const CATEGORY_ASSEMBLY: Readonly<Record<SubjectCategory, CategoryAssembl
   // is EFFECT's term, shared deliberately — the two categories fail the same way, one in space and
   // one in time — which is the same licence OBJECT and VEHICLE take with `product shot`.
   BACKGROUND: {
-    statement: 'no composited picture',
     negatives: ['composited picture', 'game screenshot'],
   },
   // **The one category where the assembly failure and the contract are the same question**, which is
@@ -185,18 +173,7 @@ export const CATEGORY_ASSEMBLY: Readonly<Record<SubjectCategory, CategoryAssembl
   // was set: `pangram` is a run of letters and nothing else, and `paragraph` is what a failed sheet
   // actually comes back as. Neither word appears anywhere in a compiled prompt except as a
   // prohibition, which is the condition `CategoryAssembly.negatives` states.
-  //
-  // **`statement` is the two terms and nothing more, where every other category's reads as a
-  // phrase**, and the shortfall is this category's vocabulary rather than an oversight. A draft read
-  // `no pangram or paragraph of set text`, and “text” is `Credits & Long Body Text` — an option
-  // section 1 may state verbatim — so the qualifier that made the clause read as English negated one
-  // of this category's own values. (“set” is safe, and is worth naming because it looks like the
-  // second collision: it is a word of the category's own label, `Bitmap Font / Glyph Set`, which
-  // `requiredWords` subtracts for every category.) Flux takes the clause positively rather than as a
-  // negative prompt, and `categoryAssembly.test.ts` holds it to the terms rule for exactly that
-  // reason: the bleed is the same either way.
   FONT: {
-    statement: 'no pangram or paragraph',
     negatives: ['pangram', 'paragraph'],
   },
 };

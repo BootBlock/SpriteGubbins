@@ -105,8 +105,8 @@ describe('RENDER_STYLE_SURFACE', () => {
 
   it('gives every style a clause that completes the sentence it is spliced into', () => {
     // Flux reads `Each one is drawn ${statement}.`, so a statement that opened with a capital or
-    // closed with a full stop would arrive as two half sentences — and on the open-weight tier it is
-    // the only statement of the style that gets read at all.
+    // closed with a full stop would arrive as two half sentences — in the opening that sets
+    // the look of the sheet.
     for (const style of RENDER_STYLES) {
       const { statement } = RENDER_STYLE_SURFACE[style];
       expect(statement, style).toMatch(/^as [a-z0-9]/);
@@ -116,7 +116,7 @@ describe('RENDER_STYLE_SURFACE', () => {
 
   it('says the same thing about a style as section 2 does', () => {
     // Not a paraphrase test — it cannot be — but the statement is a restatement of section 2's line
-    // for a target that never reaches section 2, so the words it leans on have to be that line's.
+    // in the opening of a prompt, so the words it leans on have to be that line's.
     // Each of these is the substantive half of its style's description.
     const SHARED: Readonly<Record<string, string>> = {
       PIXEL_ART: 'deliberate pixel placement',

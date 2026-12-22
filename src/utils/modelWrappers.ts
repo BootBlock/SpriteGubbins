@@ -55,7 +55,7 @@ export function wrapForModel(
     /**
      * Whether this sheet's components are lettering, from `LETTERING_IS_A_COMPONENT`.
      *
-     * Four wrappers read it, where `frameIsAComponent` above is read by one, and for that option's
+     * Three wrappers read it, where `frameIsAComponent` above is read by one, and for that option's
      * reason: `text`, `labels` and `captions` are things to avoid on twelve categories and the
      * subject itself on the thirteenth, and no negative channel can express the difference. It is
      * passed rather than derived here so this file stays dispatch and knows nothing about categories.
@@ -83,9 +83,8 @@ export function wrapForModel(
     /**
      * What this category's assembled-whole failure is called, from `CATEGORY_ASSEMBLY`.
      *
-     * The four targets with somewhere to say it read it — Flux as the clause closing its leading
-     * sentence, Stable Diffusion and Qwen as the run opening their negative blocks, and Midjourney as
-     * the first entries of `--no` (audit finding T2). The first three stated it in a figure's vocabulary on every category until this was passed, so the
+     * The three targets with a negative channel read it — Stable Diffusion and Qwen as the run opening
+     * their negative blocks, and Midjourney as the first entries of `--no` (audit finding T2). They stated it in a figure's vocabulary on every category until this was passed, so the
      * highest-weighted term on a terrain sheet named a subject that sheet cannot contain.
      */
     readonly assembly: CategoryAssembly;
@@ -98,9 +97,11 @@ export function wrapForModel(
     readonly setting: SettingComponents;
     /**
      * What every component of this sheet is, in the words section 4's guard opens with, from
-     * `componentClaim`. Read by Flux, whose leading sentences are all the open weights reach.
+     * `componentClaim`. Read by Flux, whose opening sentences say what the sheet is.
      */
     readonly everyComponent: string;
+    /** How many components this sheet draws. Read by Flux, whose first sentence states it. */
+    readonly componentCount: number;
     /**
      * Whether section 2 gives the sheet a key light, and so a shadow on every form, from `KEY_LIGHT`.
      *
@@ -159,13 +160,12 @@ export function wrapForModel(
      * (`smooth gradients` among them on the flat and pixel styles, which `backdropDescription` forbids
      * the backdrop too), never `gradient background`, and Flux's leading sentence names no gradient.
      *
-     * **Read by Midjourney and Flux as well, for the shadow.** Section 7 of that sheet asks for the
-     * contact shadow a subject casts on the backdrop inside its square, so no wrapper negates a shadow
-     * cast there: Qwen's `cast shadow` and `contact shadow`, Stable Diffusion's `floor shadow`,
-     * Midjourney's `cast shadow` and Flux's "no cast shadow" come out (audit finding P12). A shadow
-     * outside the square stays negated wherever a channel can name it without the bare word — `drop
-     * shadow` in the two negative blocks, "no drop shadow" in Flux's sentence — and each wrapper's own
-     * docblock says why.
+     * **Read by Midjourney as well, for the shadow.** Section 7 of that sheet asks for the contact
+     * shadow a subject casts on the backdrop inside its square, so no wrapper negates a shadow cast
+     * there: Qwen's `cast shadow` and `contact shadow`, Stable Diffusion's `floor shadow` and
+     * Midjourney's `cast shadow` come out (audit finding P12). A shadow outside the square stays
+     * negated wherever a channel can name it without the bare word, which is `drop shadow` in the two
+     * negative blocks, and each wrapper's own docblock says why.
      *
      * **Read by Gemini for the gap sentence**, because a square painted edge to edge has no gap inside it.
      */
@@ -241,23 +241,15 @@ export function wrapForModel(
         options.setting,
       );
 
-    // One wrapper for both Flux tiers. They differ only in how much of the prompt is read, which is
-    // a budget fact rather than a wrapping one — and the restatement leads for both, though the two
-    // tiers reach that from opposite directions. The word-order guidance this leans on is in Black
-    // Forest Labs' guide titled for [pro] and [max], so leading is what they document for the hosted
-    // tier; on the weights it is the 512-token ceiling that decides it, since a restatement placed
-    // last is truncated away. Neither argument is borrowed from the other — see
-    // `modelWrapperText/flux.ts`, which states both, and which also records that their second,
-    // family-scoped guide reaches the open weights where this one does not.
+    // One wrapper for both Flux tiers. They differ in the length they read and in what the reader sets
+    // beside the prompt, which `constants/models.ts` states, and not in how the prompt should open.
     case 'FLUX':
     case 'FLUX_API':
       return wrapForFlux(
         prompt,
         options.backgroundKeyDescription,
         options.surface,
-        options.letteringIsAComponent,
-        options.assembly,
-        options.ownBackdrop,
+        options.componentCount,
         options.everyComponent,
       );
 

@@ -43,9 +43,9 @@ import { PRESETS } from './index.ts';
  * configuration, compiled for Qwen, ran past them. The target is a property of whoever is generating the sheet
  * rather than of the art, so the argument for covering it is a different one: a target with no preset
  * behind it is a target whose stated ceiling nothing in the suite ever compiles against, and the
- * description under the selector is then an unchecked claim. Two of the eleven genuinely cannot be
- * demonstrated — Stable Diffusion reads CLIP's 77 tokens and open-weight Flux 512, against a shortest
- * shipped prompt of roughly 3,300 compiled for either — and those are exempted by *measurement*,
+ * description under the selector is then an unchecked claim. A target can be one no preset
+ * demonstrates — Stable Diffusion reads CLIP's 77 tokens, against a shortest shipped prompt of roughly
+ * 3,300 — and such a target is exempted by *measurement*,
  * through {@link measurePromptFit}, not by a list someone keeps. A ceiling that stops being reachable takes
  * itself out; one that becomes reachable starts owing a worked example.
  *

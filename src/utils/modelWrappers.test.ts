@@ -23,6 +23,7 @@ import { SUBJECT_CATEGORIES } from '../types/subject.ts';
 import type { SubjectCategory } from '../types/subject.ts';
 import { wrapForSeedream, wrapForSol } from './modelWrapperText/index.ts';
 import { generatePrompt } from './promptCompiler.ts';
+import { sheetFacts } from './promptFacts.ts';
 import { promptFieldText } from './promptFieldText.ts';
 import { readPromptBudget } from './promptBudget.ts';
 import { estimateTokens } from './promptMetrics.ts';
@@ -186,7 +187,7 @@ describe('wrapForModel', () => {
   it('gives Flux prose rather than a negative block it would discard', () => {
     const flux = generatePrompt('CHARACTER', SUBJECT, withOutput({ targetModel: 'FLUX' }));
     expect(flux).not.toContain('Negative prompt:');
-    expect(flux).toContain('no assembled figure');
+    expect(flux).toContain('The background around them is clean and unmarked');
 
     const sd = generatePrompt('CHARACTER', SUBJECT, withOutput({ targetModel: 'STABLE_DIFFUSION' }));
     expect(sd).toContain('Negative prompt:');
@@ -199,22 +200,40 @@ describe('wrapForModel', () => {
       SUBJECT,
       withOutput({ targetModel: 'FLUX', backgroundKey: 'PURE_BLACK' }),
     );
-    expect(prompt).toContain('on a flat pure black #000000 field');
+    expect(prompt).toContain('spaced apart on a flat pure black #000000 background');
   });
 
-  it('puts the Flux restatement where a 512-token encoder will actually reach it', () => {
-    // The defect this pins: appended, the restatement sat several thousand tokens into a prompt an
-    // open-weight Flux stops reading at 512 — six to fourteen times the ceiling, depending on the
-    // category — so the one sentence written to cover Flux's missing negative prompt was the one
-    // sentence guaranteed to be cut. `tests/flux-ceiling-margin.test.ts` holds that margin; a figure
-    // stood here instead and was 1.8× low (issue #266). Asserted for both tiers, which reach the same
-    // placement from different directions: the 512-token ceiling decides it for the weights, and
-    // Black Forest Labs' word-order guidance decides it for the hosted tier.
-    for (const targetModel of ['FLUX', 'FLUX_API'] as const) {
-      const prompt = generatePrompt('CHARACTER', SUBJECT, withOutput({ targetModel }));
-      expect(prompt.startsWith('The sheet shows only disconnected individual components'), targetModel).toBe(
-        true,
-      );
+  it.each(['FLUX', 'FLUX_API'] as const)(
+    'opens %s with the medium, the exact count and the key',
+    (target) => {
+      // Black Forest Labs: "put first whatever matters most", and one opening sentence that sets the look.
+      for (const category of SUBJECT_CATEGORIES) {
+        const subject = defaultSubjectFor(category);
+        const output = withOutput({ targetModel: target });
+        const { componentCount } = sheetFacts(category, subject, output);
+        const opening =
+          componentCount === 1 ? '1 component' : `${String(componentCount)} separate components`;
+        const prompt = generatePrompt(category, subject, output);
+        expect(prompt.startsWith(`A sprite sheet of exactly ${opening}, spaced apart on a `), category).toBe(
+          true,
+        );
+      }
+    },
+  );
+
+  it('says in Flux’s opening what is present, never what is absent', () => {
+    // Neither tier takes a negative prompt, and the vendor asks for a positive description in its place.
+    for (const category of SUBJECT_CATEGORIES) {
+      for (const renderStyle of RENDER_STYLES) {
+        const prompt = generatePrompt(
+          category,
+          defaultSubjectFor(category),
+          withOutput({ targetModel: 'FLUX', renderStyle }),
+        );
+        const opening = prompt.slice(0, prompt.indexOf(SPECIFICATION));
+        expect(opening, `${category} / ${renderStyle}`).not.toMatch(/\b(?:no|not|never|without|avoid)\b/i);
+        expect(opening, `${category} / ${renderStyle}`).toContain('clean and unmarked, one even colour');
+      }
     }
   });
 
@@ -728,9 +747,8 @@ describe('what a wrapper says about the surface', () => {
     }
   });
 
-  it('tells Flux the style section 2 would have told it past its ceiling', () => {
-    // Flux's is the leading sentence and the only statement of the style an open-weight encoder
-    // reaches, so the style has to be *in* it rather than merely absent from it.
+  it('tells Flux the style in the opening that sets the look', () => {
+    // Black Forest Labs ask for an opening that sets the look, so the style has to be *in* it.
     for (const renderStyle of RENDER_STYLES) {
       const prompt = generatePrompt('CHARACTER', SUBJECT, withOutput({ targetModel: 'FLUX', renderStyle }));
       expect(prompt, renderStyle).toContain(
@@ -878,10 +896,9 @@ describe('what a wrapper says about the surface', () => {
 /**
  * The wrapper against the *subject* of the prompt it wraps.
  *
- * The defect: all three channels that can state an assembly failure stated a **figure's** —
- * `(assembled character:1.3), (posed figure:1.3)` opening Stable Diffusion's block, `assembled
- * character, posed figure, complete figure` opening Qwen's, and `no assembled figure` closing Flux's
- * leading sentence — on every category. Every sheet has an assembled-whole failure and only two of
+ * The defect: every channel that can state an assembly failure stated a **figure's** —
+ * `(assembled character:1.3), (posed figure:1.3)` opening Stable Diffusion's block and `assembled
+ * character, posed figure, complete figure` opening Qwen's — on every category. Every sheet has an assembled-whole failure and only two of
  * them have it in a figure's vocabulary, so on the other seven the highest-weighted term in the
  * block named something the sheet could not contain and the claim it exists to make went unmade.
  *
@@ -890,24 +907,18 @@ describe('what a wrapper says about the surface', () => {
  * here.
  */
 describe('what a wrapper says about the assembled whole', () => {
-  /** The three targets with a channel for it — two negative blocks, and Flux's leading prose. */
-  const SAYS_IT = ['STABLE_DIFFUSION', 'QWEN_IMAGE', 'FLUX'] as const;
   const NEGATES = ['STABLE_DIFFUSION', 'QWEN_IMAGE'] as const;
 
-  /** Every term and every clause any category can contribute — the pool a wrong category draws from. */
+  /** Every term any category can contribute — the pool a wrong category draws from. */
   const EVERY_TERM = [
     ...new Set(SUBJECT_CATEGORIES.flatMap((category) => CATEGORY_ASSEMBLY[category].negatives)),
   ];
-  const EVERY_STATEMENT = [
-    ...new Set(SUBJECT_CATEGORIES.map((category) => CATEGORY_ASSEMBLY[category].statement)),
-  ];
 
   it.each(SUBJECT_CATEGORIES)('names %s’s own assembly failure and no other category’s', (category) => {
-    const { negatives, statement } = CATEGORY_ASSEMBLY[category];
+    const { negatives } = CATEGORY_ASSEMBLY[category];
     // Shared entries are subtracted rather than assumed absent: OBJECT and VEHICLE both fail as a
-    // `product shot`, and CHARACTER and CREATURE keep the figure pair and its clause between them.
+    // `product shot`, and CHARACTER and CREATURE keep the figure pair between them.
     const foreignTerms = EVERY_TERM.filter((term) => !negatives.includes(term));
-    const foreignStatements = EVERY_STATEMENT.filter((clause) => clause !== statement);
     const subject = defaultSubjectFor(category);
 
     for (const targetModel of NEGATES) {
@@ -915,33 +926,13 @@ describe('what a wrapper says about the assembled whole', () => {
       for (const term of negatives) expect(wrapper, `${targetModel} / ${category}`).toContain(term);
     }
 
-    // Flux's is prose and leads the prompt, so its clause is checked where it actually lands —
-    // closing the first sentence — rather than merely somewhere in the wrapper. `no text` drops out
-    // on the one category whose components are lettering, which is the same conditional the two
-    // negative blocks apply to their own `text` entries — so the expected sentence is built from
-    // `LETTERING_IS_A_COMPONENT` rather than fixed, and asserts the *absence* on that category
-    // rather than skipping it. Compiled on `sweptSheetOf`'s sheet, whose shadow clause is a cast one.
-    const flux = generatePrompt(
-      category,
-      subject,
-      withOutput({ targetModel: 'FLUX', sheetIndex: sweptSheetOf(category) }),
-    );
-    const lettering = LETTERING_IS_A_COMPONENT[category];
-    expect(flux.startsWith('The sheet shows only disconnected individual components on a'), category).toBe(
-      true,
-    );
-    expect(flux, category).toContain(
-      lettering ? `no cast shadow and ${statement}.` : `no cast shadow, no text, and ${statement}.`,
-    );
-
-    // And nothing anywhere in any of the three says another category's failure. Both halves are
-    // walked on all three targets, because the failure being guarded against is a wrapper reading a
+    // And nothing anywhere in either says another category's failure. It is
+    // walked on both targets, because the failure being guarded against is a wrapper reading a
     // record it was not handed the category for.
-    for (const targetModel of SAYS_IT) {
+    for (const targetModel of NEGATES) {
       const wrapper = wrapperOnly(generatePrompt(category, subject, withOutput({ targetModel })));
       const where = `${targetModel} / ${category}`;
       for (const term of foreignTerms) expect(wrapper, `${where} / ${term}`).not.toContain(term);
-      for (const clause of foreignStatements) expect(wrapper, `${where} / ${clause}`).not.toContain(clause);
     }
   });
 
@@ -996,16 +987,15 @@ describe('what a wrapper says about the assembled whole', () => {
     const FIGURED = ['CHARACTER', 'CREATURE'];
 
     for (const category of SUBJECT_CATEGORIES) {
-      for (const targetModel of SAYS_IT) {
+      for (const targetModel of NEGATES) {
         const wrapper = wrapperOnly(
           generatePrompt(category, defaultSubjectFor(category), withOutput({ targetModel })),
         );
         const where = `${targetModel} / ${category}`;
         const said = FIGURE.filter((term) => wrapper.includes(term));
 
-        // Each target carries part of the vocabulary rather than all of it — Flux's clause says
-        // "assembled figure" where the two negative blocks say the other pair — so the positive half
-        // asserts that some of it survives on the two that own it.
+        // A target may carry part of the vocabulary rather than all of it, so the positive half
+        // asserts that some of it survives on the two categories that own it.
         if (FIGURED.includes(category)) expect(said, where).not.toEqual([]);
         else expect(said, where).toEqual([]);
       }
@@ -1018,10 +1008,8 @@ describe('what a wrapper says about the assembled whole', () => {
  *
  * `text`, `labels` and `captions` are things to avoid on twelve categories and the subject itself on
  * the thirteenth, and a negative channel names a thing rather than a placement — the limit
- * `FRAME_IS_A_COMPONENT` was introduced for, arriving at four wrappers instead of one. Flux carries
- * `no text` in its leading sentence, which is the strongest position in the prompt on either tier —
- * by the 512-token ceiling on the weights, and by Black Forest Labs' word-order guidance on the
- * hosted one — so on a glyph set it would spend that position negating the sheet.
+ * `FRAME_IS_A_COMPONENT` was introduced for, arriving at three wrappers instead of one. Flux
+ * says only that the background is unmarked, which is true of a glyph set too.
  *
  * **The two terms that stay are what makes this a boundary rather than a hole.** A watermark and a
  * signature are not characters of a font, so no reading of the exemption reaches them, and a signed
@@ -1064,21 +1052,12 @@ describe('what a wrapper says about text', () => {
     for (const term of ['text', 'labels']) {
       expect(flagged.includes(term), `MIDJOURNEY / ${category} / ${term}`).toBe(!lettering);
     }
-
-    // And Flux, whose claim is prose in the leading sentence rather than a term in a list, on the sheet
-    // whose shadow clause is a cast one.
-    const flux = generatePrompt(
-      category,
-      subject,
-      withOutput({ targetModel: 'FLUX', sheetIndex: sweptSheetOf(category) }),
-    );
-    expect(flux.includes('no cast shadow, no text,'), `FLUX / ${category}`).toBe(!lettering);
   });
 });
 
 /**
  * Flux's leading sentences against section 4's guard (issue #408). They called every sheet “only
- * disconnected individual parts”, on the one tier that never reaches the guard saying otherwise.
+ * disconnected individual parts”, ahead of the guard that says otherwise.
  */
 describe('what Flux says the components are', () => {
   /** The class each default sheet's guard opens with, written out so an emptied claim fails here. */
@@ -1096,7 +1075,7 @@ describe('what Flux says the components are', () => {
   it.each(SUBJECT_CATEGORIES)('names %s’s own class, as the guard does, and never “parts”', (category) => {
     for (const targetModel of ['FLUX', 'FLUX_API'] as const) {
       const prompt = generatePrompt(category, defaultSubjectFor(category), withOutput({ targetModel }));
-      const claim = /Every component is (.+?)\. Each one is drawn /.exec(lead(prompt))?.[1];
+      const claim = /Every component is (.+?)\. The background around them /.exec(lead(prompt))?.[1];
 
       expect(claim, targetModel).toBeDefined();
       expect(claim, targetModel).toContain(CLASSES[category] ?? '');
@@ -1112,7 +1091,7 @@ describe('what Flux says the components are', () => {
     expect(lead(prompt)).toMatch(/Every component is creature anatomy, apart from the pieces named under /);
   });
 
-  it('stays inside the ceiling the open weights stop at, with the style in it', () => {
+  it('keeps the opening short, whatever the sheet adds to it', () => {
     for (const category of SUBJECT_CATEGORIES) {
       const prompt = generatePrompt(
         category,
@@ -1217,14 +1196,6 @@ describe('what a wrapper says about a shadow on a full-bleed square', () => {
       }
     },
   );
-
-  it('has Flux forbid a drop shadow rather than a cast one on a full-bleed square', () => {
-    const fullBleed = iconSheet('FULL_BLEED_TILE', 'FLUX');
-    expect(fullBleed).toContain('with no drop shadow, no text, and');
-    expect(fullBleed).not.toContain('no cast shadow');
-    expect(iconSheet('ISOLATED_MARK', 'FLUX')).toContain('with no cast shadow, no text, and');
-    expect(characterSheet('FLUX_API')).toContain('with no cast shadow, no text, and');
-  });
 });
 
 /**
