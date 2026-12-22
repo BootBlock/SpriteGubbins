@@ -190,11 +190,14 @@ describe('every shipped preset', () => {
     const prompt = promptFor(preset);
     expect(prompt).not.toMatch(/\[(?:DEFINE|OPTIONAL|IF):|\[\/IF\]|\[N\]/);
     expect(prompt).not.toContain('DEFINED');
-    // Midjourney is written a brief, which opens with the category in a sentence and has no heading.
+    // The category is stated in the title of the specification, and in the first sentence of a Midjourney
+    // brief and of an Ideogram caption.
     expect(prompt).toContain(
       preset.output.targetModel === 'MIDJOURNEY'
         ? `A sprite sheet of game assets, category ${preset.category.toLowerCase()}, drawn `
-        : `# MODULAR SPRITE-SHEET SPECIFICATION — ${preset.category}`,
+        : preset.output.targetModel === 'IDEOGRAM'
+          ? `A sprite sheet of game assets, category ${preset.category.toLowerCase()}:`
+          : `# MODULAR SPRITE-SHEET SPECIFICATION — ${preset.category}`,
     );
   });
 

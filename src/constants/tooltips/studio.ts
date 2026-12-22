@@ -41,8 +41,8 @@ export const STUDIO_ACTION_TOOLTIPS = {
     'Copies the studio’s state to the clipboard as JSON: the category, every subject field and every output setting, exactly as they are now.\n\n' +
     'This is the configuration rather than the prompt, for pasting into a note, an issue or a script. The studio cannot read it back in; presets and the prompt history do that job.',
 
-  downloadMarkdown:
-    'Saves the compiled prompt as a Markdown `.md` file named after the subject. The text is identical to what Copy Prompt puts on the clipboard.\n\n' +
+  downloadPrompt:
+    'Saves the compiled prompt as a file named after the subject. The file is Markdown `.md`, or `.json` where the target’s prompt is JSON. The text is identical to what Copy Prompt puts on the clipboard.\n\n' +
     'A file suits version control, a shared drive, or a generator that takes an attachment. Downloading does not add the prompt to the history, which records only what you copy.',
 
   splitIntoSheets:

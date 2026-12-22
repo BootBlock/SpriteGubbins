@@ -1916,6 +1916,15 @@ hard edges, no shadows, no text, and no assembled figure.
 > portrait's expressions. It now says “components”, and a second sentence states the class §4's guard
 > opens with (`componentClaim`), which the open weights otherwise never reach.
 
+> **Corrected on 22 December 2026 — the Flux targets are FLUX 3 Image Klein and FLUX 3.1 Image**
+> (issue #507). Black Forest Labs replaced FLUX.2 in both forms. Their guide asks for a prompt that
+> says what is present, so the sentence above lost its “no …” clauses and moved to the start of the
+> prompt: “A sprite sheet of exactly [count] separate components, spaced apart on a [BACKGROUND_KEY]
+> background. Each one is drawn [the style's surface]. Every component is [the sheet's own class]. The
+> background around them is clean and unmarked, one even colour right up to every component’s edge.”
+> The category's assembly clause went with FLUX.2's 512-token window. The hosted target takes its
+> canvas from the request (`aspect_ratio` and `resolution`), as the Gemini image models do.
+
 ### `GOOGLE_IMAGEN`
 Prepend one plain-language framing sentence. Imagen handles descriptive natural language well and
 long rule lists poorly, so consider emitting a **condensed** variant for this target.
@@ -2205,6 +2214,7 @@ reassuring tick, and why a figure is only ever added with a source beside it.
 | `FLUX` | **512 tokens** | `MAX_LENGTH` in Black Forest Labs' own FLUX.2 inference code, shared by [dev] and [klein]. FLUX.1 dev matches it; Schnell reads 256. |
 | `FLUX_API` | **32,000 tokens** | Advertised FLUX.2 text input limit on the hosted tier. *(Added later — see the correction below.)* |
 | `QWEN_IMAGE` | **4,500 tokens** | Model input token limit — the tightest ceiling here the whole specification still fits inside. |
+| `IDEOGRAM` | **10,000 characters** | The `prompt` field: "What to generate, up to 10,000 characters". *(Added later — see the note below.)* |
 | `SEEDREAM` | **600 English words**, as guidance | ByteDance state it on the `prompt` parameter itself, and describe scattered information and overlooked details past it — degradation, not truncation, so the studio words it as a trade-off. |
 | `GPT_IMAGE` | **32,000 characters** | "The maximum length is 32000 characters for the GPT image models" — the Images API's `prompt` parameter. |
 | `GEMINI_PRO_IMAGE` | **65,536 tokens** | Model input token limit. |
@@ -2212,6 +2222,12 @@ reassuring tick, and why a figure is only ever added with a source beside it.
 | `CHATGPT_5_6_SOL` | **922,000 tokens** | Maximum input tokens: the 1,050,000 context window, less the 128,000 output tokens reserved against it. What this field measures is the prompt alone. |
 | `MIDJOURNEY` | none published, `UNPUBLISHED` | No article in Midjourney's public help centre states a prompt length. Its own guidance runs the other way regardless: "short and simple prompts typically generate the best images", and "avoid making long lists or detailed instructions". |
 | `GENERIC` | none published, `NO_VENDOR` | It names no particular model, so there is no vendor to publish a length. |
+
+> **Corrected on 22 December 2026 — both Flux rows** (issue #507). `FLUX` is now **4,096 tokens**:
+> `MAX_LENGTH` in the text encoder of FLUX 3 Image Klein's own inference code. `FLUX_API` is now
+> `UNPUBLISHED`: the 32,000 tokens were FLUX.2's figure, and the API reference for FLUX 3.1 Image
+> gives its `prompt` field no length. So “only Stable Diffusion and Flux are exceeded” below is now
+> true of some Flux sheets and not of all: one built-in preset is written to fit the open weights.
 
 > **Corrected on 22 December 2026 — the `MIDJOURNEY` row.** It is now **4,096 characters**: “In V9
 > this limit was increased to 4,096 characters”, on the Prompt Basics page, which says a longer text
@@ -2348,6 +2364,15 @@ A pinned third-party version is a claim with an expiry date; it wants re-checkin
 > background from a prompt alone, which 5.0 did not have, so the target now takes the `TRANSPARENT` key
 > and the Background Key note names the two request options. The 600-word advice is unchanged. No page
 > found says that 5.5 plans its layout: ByteDance say that of 5.0 Pro, and the self-audit rests on it.
+
+> **Target added on 22 December 2026 — `IDEOGRAM` (Ideogram 4.6), and its prompt is not this template.**
+> Its prompt field takes [10,000 characters](https://developer.ideogram.ai/v2/api-reference/images/generate),
+> which the specification passes, and it accepts a
+> [structured JSON prompt](https://docs.ideogram.ai/prompting/json-prompting). `generatePrompt` returns that
+> caption, built by `src/utils/ideogramCaption/` from the same resolved facts, and no section of this
+> template reaches the target. The caption leaves out the depth order, where each rig piece attaches, the
+> other sheets of a series and the assembly text. Ideogram takes no negative prompt, so each category's
+> exclusions are stated as what they protect (`promptText/captionExclusions.ts`).
 
 > **Corrected after shipping — Qwen's negative block was emitted through a channel Alibaba do not
 > document, and the emitted text changed** ([issue #153](https://github.com/BootBlock/spriteGubbins/issues/153)).

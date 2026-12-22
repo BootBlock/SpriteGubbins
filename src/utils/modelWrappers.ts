@@ -38,8 +38,11 @@ import type { SectionNumbers } from './templateEngine.ts';
  * compile error here until it is answered. That is deliberate: the failure this pairing is most
  * prone to is a model offered in the dropdown whose prompt is silently unwrapped.
  */
-/** A target whose prompt is the specification, wrapped: every target but the one written a brief. */
-export type WrappedTargetId = Exclude<TargetModelId, 'MIDJOURNEY'>;
+/**
+ * A target whose prompt is the specification, wrapped. Midjourney is written a brief (`midjourneyBrief`)
+ * and Ideogram a caption (`ideogramCaption`), so neither is one.
+ */
+export type WrappedTargetId = Exclude<TargetModelId, 'MIDJOURNEY' | 'IDEOGRAM'>;
 
 export function wrapForModel(
   prompt: string,
@@ -49,7 +52,7 @@ export function wrapForModel(
     /**
      * Whether this sheet's components are lettering, from `LETTERING_IS_A_COMPONENT`.
      *
-     * Four wrappers read it, where `frameIsAComponent` above is read by one, and for that option's
+     * Three wrappers read it, where `frameIsAComponent` above is read by one, and for that option's
      * reason: `text`, `labels` and `captions` are things to avoid on twelve categories and the
      * subject itself on the thirteenth, and no negative channel can express the difference. It is
      * passed rather than derived here so this file stays dispatch and knows nothing about categories.
@@ -148,13 +151,12 @@ export function wrapForModel(
      * (`smooth gradients` among them on the flat and pixel styles, which `backdropDescription` forbids
      * the backdrop too), never `gradient background`, and Flux's leading sentence names no gradient.
      *
-     * **Read by Midjourney and Flux as well, for the shadow.** Section 7 of that sheet asks for the
-     * contact shadow a subject casts on the backdrop inside its square, so no wrapper negates a shadow
-     * cast there: Qwen's `cast shadow` and `contact shadow`, Stable Diffusion's `floor shadow`,
-     * Midjourney's `cast shadow` and Flux's "no cast shadow" come out (audit finding P12). A shadow
-     * outside the square stays negated wherever a channel can name it without the bare word — `drop
-     * shadow` in the two negative blocks, "no drop shadow" in Flux's sentence — and each wrapper's own
-     * docblock says why.
+     * **Read by Midjourney as well, for the shadow.** Section 7 of that sheet asks for the contact
+     * shadow a subject casts on the backdrop inside its square, so no wrapper negates a shadow cast
+     * there: Qwen's `cast shadow` and `contact shadow`, Stable Diffusion's `floor shadow` and
+     * Midjourney's `cast shadow` come out (audit finding P12). A shadow outside the square stays
+     * negated wherever a channel can name it without the bare word, which is `drop shadow` in the two
+     * negative blocks, and each wrapper's own docblock says why.
      *
      * **Read by Gemini for the gap sentence**, because a square painted edge to edge has no gap inside it.
      */

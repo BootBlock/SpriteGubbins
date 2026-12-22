@@ -35,6 +35,7 @@ const GEMINI_CANVAS: CanvasDelivery = {
   ratioParameter: 'response_format.aspect_ratio',
   sizeParameter: 'response_format.image_size',
   size: '2K',
+  sizeGain: 'gives each component more pixels than the API’s 1K default',
 };
 
 /**
@@ -434,6 +435,66 @@ export const TARGET_MODELS: readonly TargetModel[] = [
     },
   },
   {
+    // Ideogram's current image model, and the one target whose prompt is not the specification. A prompt
+    // here may be "Natural language or a structured Ideogram 4.0 JSON prompt", and the specification is
+    // longer than the prompt field takes, so `generatePrompt` writes the structured form
+    // instead. `utils/ideogramCaption/` builds it, and the description lists what it leaves out.
+    // https://developer.ideogram.ai/v2/api-reference/images/generate/ideogram-4-6
+    //
+    // **Magic Prompt has to be off.** Its default and `on` settings "rewrite and expand the prompt before
+    // generation", and "A valid structured JSON prompt skips magic prompt unless `magic_prompt` is `on`."
+    // https://developer.ideogram.ai/v2/api-reference/images/generate/ideogram-4-6
+    id: 'IDEOGRAM',
+    name: 'Ideogram 4.6',
+    description:
+      'Ideogram’s current image model. The prompt for it is JSON, with one entry and one position for each component. Paste the JSON whole. Turn Magic Prompt off, so that Ideogram does not rewrite it. The JSON is much shorter than the full specification. It does not state which component is in front or where each rig piece attaches. It does not state what the other sheets in a series contain. Check those yourself. If the text is too long, the detail of each component is cut, but no component is left out. Ideogram returns only an image, so there is no self-audit or component map.',
+    // The Image app is the page a person generates on: "Click Image in the sidebar to open the Image app."
+    // https://docs.ideogram.ai/create/transparent-backgrounds
+    generatorSite: { kind: 'PUBLIC', url: 'https://ideogram.ai/' },
+    capabilities: {
+      // No Ideogram page describes a pass that checks the drawing, and the response is images.
+      deliberates: false,
+      seesCanvasBeforeDelivery: false,
+      emitsText: false,
+      // "`transparent` returns images with an alpha channel, `opaque` returns a solid one, and `auto`
+      // decides for you." The app has the same choice: "Open Advanced settings." and then "Set Background
+      // to Transparent." Without a subscription such a result downloads as "JPEG only, which doesn't keep
+      // transparency". https://developer.ideogram.ai/v2/api-reference/images/generate/ideogram-4-6 and
+      // https://docs.ideogram.ai/create/transparent-backgrounds
+      alpha: {
+        kind: 'REQUEST_PARAMETER',
+        note: 'Ideogram chooses the background itself unless you set it. In the Image app, open Advanced settings. There, set Background to Transparent. In a request, set background to “transparent”. The Image app lets you download the result as a PNG only with a subscription.',
+        keyedNote: null,
+        paintsNamedCheckerboard: false,
+      },
+      // "An exact size must have both sides a multiple of 32 and at least 256px, no side longer than 8192px,
+      // a total of at most 4096x4096 pixels, and an aspect ratio of at most 6:1." The pixel floor is that
+      // shortest side squared. The prompt cannot set it: "Writing **16:9**, **four images** or **transparent
+      // PNG** in a description doesn't replace the corresponding app control."
+      // https://developer.ideogram.ai/v2/api-reference/images/generate/ideogram-4-6 and
+      // https://docs.ideogram.ai/prompting/prompting
+      canvas: {
+        kind: 'REQUEST_SIZE',
+        parameter: 'size',
+        limits: {
+          edgeMultiple: 32,
+          maxEdge: 8192,
+          minPixels: 65_536,
+          maxPixels: 16_777_216,
+          maxRatio: 6,
+        },
+      },
+      // "What to generate, up to 10,000 characters."
+      // https://developer.ideogram.ai/v2/api-reference/images/generate
+      promptBudget: {
+        kind: 'CEILING',
+        limit: 10_000,
+        unit: 'characters',
+        note: 'Ideogram prompt-length limit.',
+      },
+    },
+  },
+  {
     // **It is written a brief and not the specification.** “In V8.X, text prompts longer than 1,024
     // characters are automatically shortened and reworded. You'll see a note in the Imagine bar if your
     // prompt is too long. In V9 this limit was increased to 4,096 characters.” The specification is
@@ -476,7 +537,12 @@ export const TARGET_MODELS: readonly TargetModel[] = [
     // of SDXL base and 1,346,552 of SD 1.5 that day, against 122,067 of SD 3.5 Medium and 31,303 of SD
     // 3.5 Large, and the pixel-art adapters found are for SDXL. SD 3.5 also reads T5 beside CLIP, so it
     // would need a different prompt rather than a new name on this one.
-    // https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0 and
+    // The counts are each model page's own, and the adapter is the most downloaded one found.
+    // https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0
+    // https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5
+    // https://huggingface.co/stabilityai/stable-diffusion-3.5-medium
+    // https://huggingface.co/stabilityai/stable-diffusion-3.5-large
+    // https://huggingface.co/nerijs/pixel-art-xl
     // https://github.com/Stability-AI/sd3.5
     id: 'STABLE_DIFFUSION',
     name: 'Stable Diffusion (SD 1.5 / SDXL)',
@@ -588,12 +654,14 @@ export const TARGET_MODELS: readonly TargetModel[] = [
       alpha: { kind: 'UNDOCUMENTED' },
       // `aspect_ratio` names all four of this app's shapes, and left at `auto` it is "chosen from the
       // prompt". `2k` is the pixel area of a 2048 square, the tier `GEMINI_CANVAS` recommends for its
-      // reasons. https://docs.bfl.ai/api-reference/utility/generate-an-image-with-flux-3-1
+      // reasons. `resolution` has no fixed default either: left at `auto` it too is "chosen from the
+      // prompt". https://docs.bfl.ai/api-reference/utility/generate-an-image-with-flux-3-1
       canvas: {
         kind: 'REQUEST_RATIO',
         ratioParameter: 'aspect_ratio',
         sizeParameter: 'resolution',
         size: '2k',
+        sizeGain: 'gives the sheet the pixels of a 2048 square, where the model otherwise chooses a size',
       },
       promptBudget: {
         kind: 'UNPUBLISHED',

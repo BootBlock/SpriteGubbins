@@ -22,11 +22,12 @@ const WITH_ALPHA: readonly TargetModelId[] = [
   'CHATGPT',
   'GEMINI_NANO_BANANA',
   'SEEDREAM',
+  'IDEOGRAM',
   'GPT_IMAGE',
 ];
 
 describe('the TRANSPARENT key against the target', () => {
-  it('declares alpha for OpenAI’s two surfaces, Nano Banana 3 and Seedream alone, and withdraws nothing on behalf of no vendor', () => {
+  it('declares alpha for OpenAI’s two surfaces, Nano Banana 3, Seedream and Ideogram alone, and withdraws nothing on behalf of no vendor', () => {
     expect(TARGET_MODELS.filter((model) => !WITHOUT_ALPHA.includes(model)).map((model) => model.id)).toEqual(
       WITH_ALPHA,
     );
@@ -35,6 +36,7 @@ describe('the TRANSPARENT key against the target', () => {
     expect(alphaDeliveryFor('GPT_IMAGE').kind).toBe('REQUEST_PARAMETER');
     expect(alphaDeliveryFor('GEMINI_NANO_BANANA').kind).toBe('REQUEST_PARAMETER');
     expect(alphaDeliveryFor('SEEDREAM').kind).toBe('REQUEST_PARAMETER');
+    expect(alphaDeliveryFor('IDEOGRAM').kind).toBe('REQUEST_PARAMETER');
   });
 
   it.each(WITHOUT_ALPHA.map((model) => model.id))('withdraws TRANSPARENT from %s', (target) => {
@@ -80,6 +82,13 @@ describe('the TRANSPARENT key against the target', () => {
     expect(note).toContain('set background to “transparent” and output_format to “png”');
     expect(note).toContain('check the file');
     expect(backgroundKeyNote(SUBJECT, 'SEEDREAM', 'MAGENTA_FF00FF')).toBe('');
+  });
+
+  it('tells an Ideogram reader where to ask for alpha, only while the key is TRANSPARENT', () => {
+    const note = backgroundKeyNote(SUBJECT, 'IDEOGRAM', 'TRANSPARENT');
+    expect(note).toContain('set Background to Transparent');
+    expect(note).toContain('set background to “transparent”');
+    expect(backgroundKeyNote(SUBJECT, 'IDEOGRAM', 'MAGENTA_FF00FF')).toBe('');
   });
 
   it('tells Sol to set the image tool’s background option, and only Sol', () => {

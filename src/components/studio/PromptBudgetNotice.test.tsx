@@ -56,6 +56,19 @@ describe('PromptBudgetNotice', () => {
 
     expect(screen.getByText('Over this target’s ceiling')).toBeInTheDocument();
     expect(screen.getByText(/20000 characters against a documented 4096/)).toBeInTheDocument();
+    expect(screen.getByText(/already gives each component its shortest line/)).toBeInTheDocument();
+    expect(screen.queryByText(/unchanged/)).toBeNull();
+  });
+
+  it('tells an Ideogram reader that the caption is cut already, and does not call it unchanged', () => {
+    // The compiler cuts a caption's detail to the ceiling, so one that is still over it holds only
+    // what the reader typed. "Nothing here trims it" would be false for this target alone.
+    renderFor('IDEOGRAM', 'x'.repeat(10_001));
+
+    expect(screen.getByText('Over this target’s ceiling')).toBeInTheDocument();
+    expect(screen.getByText(/against a documented 10000/)).toBeInTheDocument();
+    expect(screen.getByText(/has the detail of every component cut already/)).toBeInTheDocument();
+    expect(screen.queryByText(/unchanged/)).toBeNull();
   });
 
   it('says nothing for a target whose vendor published no figure', () => {

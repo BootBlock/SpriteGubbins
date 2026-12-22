@@ -11,7 +11,7 @@ import { kindsIn } from '../../utils/sheetPlanValidation.ts';
  * `kindsIn` rather than declared beside them, as `planDraws` reads its answer, so a plan that
  * gains or loses a looping piece changes what the two sentences say in the same edit.
  */
-const listsRepeatingPieces = (plan: SheetPlan): boolean => kindsIn(plan).includes('tile');
+export const listsRepeatingPieces = (plan: SheetPlan): boolean => kindsIn(plan).includes('tile');
 
 /**
  * What ICON's exclusion line bans in place of backgrounds on a sheet of full-bleed squares — the
@@ -608,11 +608,10 @@ export const LIMBS_ARE_COMPONENTS: Readonly<Record<SubjectCategory, boolean>> = 
  * told nothing at all about text comes back with the characters set as a specimen line, which is
  * `CATEGORY_ASSEMBLY.FONT`'s failure.
  *
- * **Four wrappers read it where `FRAME_IS_A_COMPONENT` is read by one**, and the reason is the one
+ * **Three wrappers read it where `FRAME_IS_A_COMPONENT` is read by one**, and the reason is the one
  * that record gives: a negative channel names a thing to avoid and cannot express a placement. So
- * `text`, `labels` and `captions` come out of Midjourney's negative flag, Stable Diffusion's and
- * Qwen's negative blocks and Flux's leading sentence for this category alone, because on it those
- * terms suppress the subject. `watermark` and `signature` stay in every channel that carried them:
+ * `text`, `labels` and `captions` come out of Midjourney's negative flag and Stable Diffusion's and
+ * Qwen's negative blocks for this category alone, because on it those terms suppress the subject. `watermark` and `signature` stay in every channel that carried them:
  * neither is a character of a font, and no reading of this exemption reaches them.
  *
  * A record rather than a check on the category at the call site, for the reason every per-category

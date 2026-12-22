@@ -984,7 +984,7 @@ describe('generatePrompt — the exclusion precedence, stated at both ends', () 
     // precedence order at the top of the document; the list that triggers it is at the other end,
     // and a delivered sheet came back wearing the excluded item with the model reporting the pair as
     // a conflict it had had to resolve — rather than one the specification had already decided. So
-    // the answer is restated beside the question. Every target, for the reason section 0's own copy
+    // the answer is restated beside the question. Every target that gets the specification, for the reason section 0's own copy
     // is: a diffusion model meets the same contradiction and cannot say that it did.
     for (const targetModel of SPECIFICATION_TARGET_IDS) {
       const exclusions = unwrapped(
@@ -3847,8 +3847,17 @@ describe('generatePrompt — the punctuation the prompt ships with', () => {
     // that selects different prose is swept for the same reason.
     const offenders = new Set<string>();
     let sawComponentMapExample = false;
+    // An Ideogram prompt is JSON, whose own syntax is the straight quote, so its strings are what is read.
+    const stringsIn = (value: unknown): readonly string[] =>
+      typeof value === 'string'
+        ? [value]
+        : typeof value === 'object' && value !== null
+          ? Object.values(value).flatMap(stringsIn)
+          : [];
+    const linesOf = (prompt: string) =>
+      prompt.startsWith('{') ? stringsIn(JSON.parse(prompt)) : prompt.split('\n');
     const collect = (prompt: string) => {
-      for (const raw of prompt.split('\n')) {
+      for (const raw of linesOf(prompt)) {
         const line = raw.trim();
         if (COMPONENT_MAP_EXAMPLE.test(line)) {
           sawComponentMapExample = true;

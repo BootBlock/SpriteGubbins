@@ -826,9 +826,8 @@ describe('what a wrapper says about the assembled whole', () => {
         const where = `${targetModel} / ${category}`;
         const said = FIGURE.filter((term) => wrapper.includes(term));
 
-        // Each target carries part of the vocabulary rather than all of it — Flux's clause says
-        // "assembled figure" where the two negative blocks say the other pair — so the positive half
-        // asserts that some of it survives on the two that own it.
+        // A target may carry part of the vocabulary rather than all of it, so the positive half
+        // asserts that some of it survives on the two categories that own it.
         if (FIGURED.includes(category)) expect(said, where).not.toEqual([]);
         else expect(said, where).toEqual([]);
       }

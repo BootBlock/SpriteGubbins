@@ -10,6 +10,7 @@ import type { TargetModelId } from '../src/types/output.ts';
 import { SUBJECT_CATEGORIES } from '../src/types/subject.ts';
 import { withCompanionOutputs } from '../src/utils/imageConfig.ts';
 import { generatePrompt } from '../src/utils/promptCompiler.ts';
+import { takesCaption } from '../src/utils/takesCaption.ts';
 
 /**
  * Whether a compiled prompt states one scale, or two a line apart (issue #405).
@@ -130,14 +131,16 @@ describe('one scale per prompt', () => {
   });
 
   it('holds for every shipped preset, in the studio a reader loads it into', () => {
-    const clashing = PRESETS.filter((preset) => {
-      const prompt = generatePrompt(
-        preset.category,
-        preset.subject,
-        withCompanionOutputs(preset.output, DEFAULT_OUTPUT_CONFIG),
-      );
-      return statesTwoScales(prompt, preset.output.targetModel, preset.output.spriteTargetSize.trim());
-    }).map((preset) => preset.name);
+    const clashing = PRESETS.filter((preset) => !takesCaption(preset.output.targetModel))
+      .filter((preset) => {
+        const prompt = generatePrompt(
+          preset.category,
+          preset.subject,
+          withCompanionOutputs(preset.output, DEFAULT_OUTPUT_CONFIG),
+        );
+        return statesTwoScales(prompt, preset.output.targetModel, preset.output.spriteTargetSize.trim());
+      })
+      .map((preset) => preset.name);
 
     expect(clashing).toStrictEqual([]);
   });

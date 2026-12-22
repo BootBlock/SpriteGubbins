@@ -90,7 +90,7 @@ export type AspectRatio = (typeof ASPECT_RATIOS)[number];
 /**
  * Which generator the prompt is being written for. Each one gets a different wrapper — a reasoning
  * contract, CLI flags, a negative-prompt block, or a directive prefix — so this changes the shape of
- * the output, not just its wording.
+ * the output, not just its wording. `IDEOGRAM` gets no wrapper: its whole prompt is a JSON caption.
  *
  * `FLUX` is separate from `STABLE_DIFFUSION` because one wrapper cannot serve both: neither Flux
  * model takes a negative prompt, so SD's negative block would be discarded there.
@@ -108,6 +108,7 @@ export const TARGET_MODEL_IDS = [
   'GEMINI_PRO_IMAGE',
   'SEEDREAM',
   'QWEN_IMAGE',
+  'IDEOGRAM',
   'MIDJOURNEY',
   'STABLE_DIFFUSION',
   'FLUX',
@@ -260,6 +261,8 @@ export type AlphaDelivery =
  * - `REQUEST_RATIO` — the reader's own request names a ratio from a published list through
  *   `ratioParameter` and a size tier through `sizeParameter`, rather than a width and a height. The
  *   ratio is the shape's own terms, as `16:9`, and `size` is the tier this app recommends.
+ *   `sizeGain` is what that tier gives the reader over a request that names none, as the clause that
+ *   follows “That” in the control's note, because each vendor's request does something different then.
  */
 export type CanvasDelivery =
   | { readonly kind: 'PROMPT' }
@@ -269,6 +272,7 @@ export type CanvasDelivery =
       readonly ratioParameter: string;
       readonly sizeParameter: string;
       readonly size: string;
+      readonly sizeGain: string;
     };
 
 /** The sizes a target's request option accepts, as its vendor documents them. */
@@ -385,7 +389,7 @@ export interface TargetModel {
    * the moment the copy moves, and there was nothing to notice when it did.
    *
    * Distinct from `OUTPUT_TOOLTIPS.targetModel`, which explains the *field* — what a target model is
-   * and why it changes the shape of the output — and is one string for all eleven entries. This is
+   * and why it changes the shape of the output — and is one string for all twelve entries. This is
    * the half that can only be written per target, so it is the half the user could not previously
    * get at.
    */

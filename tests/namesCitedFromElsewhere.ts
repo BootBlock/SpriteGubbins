@@ -27,6 +27,7 @@ export const NAMES_CITED_FROM_ELSEWHERE: Readonly<Record<string, string>> = {
   outline_expansion: 'PixelOE’s function this pass reimplements.',
   image_generation: 'The tool the OpenAI Responses API draws images with.',
   revised_prompt: 'OpenAI’s response field for a prompt its image model rewrote.',
+  magic_prompt: 'Ideogram’s request field that turns its prompt rewrite on or off.',
   messageSkipWaiting: 'workbox-window’s method, a transitive dependency.',
   emitFile: 'The bundler plugin API’s method, declared by a transitive dependency.',
   devEngines: 'npm’s newer `package.json` field, which the comment explains the project does not declare.',

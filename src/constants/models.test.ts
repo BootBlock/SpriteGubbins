@@ -40,6 +40,9 @@ const DECLARED_FIT: Record<TargetModelId, PromptFit | null> = {
   // The entry this file was written for. 4,500 tokens holds the sparse end of the library and not
   // the default five-view sheet, and the description names that trade-off.
   QWEN_IMAGE: 'SOME',
+  // 10,000 characters, against a caption written to fit them. The longest the library ships is inside the
+  // ceiling and past the allowance.
+  IDEOGRAM: 'SOME',
   // 4,096 characters, and Midjourney is written a brief in place of the specification. Every brief the
   // library compiles is inside the ceiling, and the longest five-view sheets are past the allowance,
   // which is what `SOME` records. `midjourneyBriefLibrary.test.ts` holds each one to the ceiling itself.
@@ -177,5 +180,5 @@ describe('where each target model can be generated with', () => {
   // two controls share a sentence — is the one that catches a note pasted from its neighbour.
 });
 
-/** How the guidance copy spells a count, indexed by it. Eleven targets, so eight is far enough. */
+/** How the guidance copy spells a count, indexed by it. Twelve targets, so eight is far enough. */
 const COUNT_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'] as const;

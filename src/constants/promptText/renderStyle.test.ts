@@ -208,7 +208,7 @@ describe('resolutionProfileDescription — the unit the range is stated of', () 
   it('never states a figure on a category that is not one, on any path through the function', () => {
     // CHARACTER is the exception rather than the only category the word could honestly reach:
     // `CATEGORY_ASSEMBLY` says in as many words that a creature is a figure for a generator's
-    // purposes, which is why the two share `no assembled figure`. CREATURE is held here anyway
+    // purposes, which is why the two share their negative terms. CREATURE is held here anyway
     // because section 2 has a noun of its own to use and no reason to borrow another category's.
     //
     // **Both answers to `statesAssembled`**, because the assembled wording is the path the first
