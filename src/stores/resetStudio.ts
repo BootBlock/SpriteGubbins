@@ -7,8 +7,9 @@ import { useSubjectStore } from './useSubjectStore.ts';
  * Put the whole studio back to the one a first visit opens on: category, subject, icon set and output.
  *
  * The way back from a studio that cannot be drawn. The session is restored on every visit, so a state
- * that throws once throws after every reload, and the controls that would change it are inside the view
- * that will not draw.
+ * that throws once throws after every reload, and the controls that change one setting of it are inside
+ * the view that will not draw. A preset or a history entry also replaces the studio, but a reader has no
+ * reason to know that either is a way out.
  *
  * Through `setStudio`, so it is one act: the studio it replaces goes onto the undo stack, and the
  * session subscription writes the new one. It touches nothing else that is stored.

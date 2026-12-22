@@ -51,7 +51,7 @@ const PARTS: Readonly<Record<string, { readonly parents: readonly string[]; read
   'src/components/common/StudioResetButton.tsx': {
     parents: ['src/components/common/DrawFailureNotice.tsx'],
     reason:
-      'The one act a drawing failure adds, which is only observable by what it lets the boundary redraw.',
+      'The one act a drawing failure adds. Its redraw, its toast and its Undo are observable only under the boundary, whose suite holds them.',
   },
   'src/components/common/ToastCard.tsx': {
     parents: ['src/components/common/Toast.tsx'],

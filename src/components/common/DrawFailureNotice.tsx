@@ -18,7 +18,7 @@ interface DrawFailureNoticeProps {
  * What a reader is told when a part of the app loaded and then threw while drawing.
  *
  * A reload alone is no way back here. The app restores the studio as it was left, so a setting that
- * stopped the view stops it again, and every control that could change that setting is inside the view.
+ * stopped the view stops it again, and the controls that change one setting are inside the view.
  * A part that reads the studio therefore offers a reset, which the reader has to press and which Undo
  * takes back. A part that does not read it says nothing of one, because it would clear work for nothing.
  *

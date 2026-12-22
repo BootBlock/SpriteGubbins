@@ -6,6 +6,7 @@ import userEvent from '@testing-library/user-event';
 import { DEFAULT_PRESET } from '../../constants/presets/index.ts';
 import { resetStudio } from '../../stores/resetStudio.ts';
 import { useSubjectStore } from '../../stores/useSubjectStore.ts';
+import { useUIStore } from '../../stores/useUIStore.ts';
 import { ErrorBoundary } from './ErrorBoundary.tsx';
 import { lazyChunk } from './lazyChunk.ts';
 
@@ -52,6 +53,12 @@ describe('ErrorBoundary', () => {
     expect(screen.getByRole('button', { name: 'Reload the app' })).toBeInTheDocument();
     // The studio did not cause this, so clearing it would cost the reader their work for nothing.
     expect(screen.queryByRole('button', { name: 'Reset the studio' })).toBeNull();
+    // The console line is the only record of the failure, so it names the kind as the notice does.
+    expect(console.error).toHaveBeenCalledWith(
+      'spriteGubbins could not load the Studio view.',
+      expect.any(Error),
+      expect.any(String),
+    );
   });
 
   it('does not blame the load when the view threw while drawing', () => {
@@ -67,6 +74,11 @@ describe('ErrorBoundary', () => {
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Could not draw the Studio view');
     expect(notice).not.toHaveTextContent('did not load');
     expect(notice).toHaveTextContent('TypeError: no plan for this sheet');
+    expect(console.error).toHaveBeenCalledWith(
+      'spriteGubbins could not draw the Studio view.',
+      expect.any(TypeError),
+      expect.any(String),
+    );
   });
 
   it('draws the view again once the studio is reset, and Undo still has the studio it replaced', async () => {
@@ -83,6 +95,8 @@ describe('ErrorBoundary', () => {
 
     expect(await screen.findByText('the view')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).toBeNull();
+    // The notice is gone with the button, so the toast is what tells the reader what the press did.
+    expect(useUIStore.getState().toastMessage).toBe('Reset the studio to its opening settings');
 
     useSubjectStore.getState().undoStudio();
     expect(useSubjectStore.getState().category).toBe('CREATURE');
