@@ -79,6 +79,30 @@ describe('the inventory as data', () => {
   });
 });
 
+describe('whose words a line is in', () => {
+  const EXTRA = 'Corner Tick [SEC:NOPE]';
+
+  /** The lines of one sheet that the app did not write. */
+  function readersOwn(category: 'CHARACTER' | 'ICON', sheetIndex: number): readonly string[] {
+    const subject = { ...defaultSubjectFor(category), additional_anatomy: EXTRA };
+    const facts = sheetFacts(category, subject, { ...DEFAULT_OUTPUT_CONFIG, sheetIndex });
+    return inventoryItems(facts).flatMap((item) => (item.authored ? [] : [item.description]));
+  }
+
+  it('is the reader’s for a piece appended after the plan', () => {
+    expect(readersOwn('CHARACTER', 0)).toStrictEqual([
+      `${EXTRA} ×1: front, front-three-quarter, right side, back-three-quarter, back`,
+    ]);
+  });
+
+  it('is the reader’s for a piece the overlay sheets list among their own entries', () => {
+    const { mode } = sheetFacts('ICON', defaultSubjectFor('ICON'), DEFAULT_OUTPUT_CONFIG);
+    const subject = { ...defaultSubjectFor('ICON'), additional_anatomy: EXTRA };
+    const last = sheetSeriesFor('ICON', subject, mode, DEFAULT_OUTPUT_CONFIG.directions).length - 1;
+    expect(readersOwn('ICON', last)).toStrictEqual([`${EXTRA} ×1`]);
+  });
+});
+
 describe('the facing of each component', () => {
   /** A plan of one entry, on whichever sheet the facings make it. */
   function planOf(entry: ComponentEntry, facings: SheetPlan['facings']): SheetPlan {
@@ -111,6 +135,7 @@ describe('the facing of each component', () => {
       {
         label: 'arm',
         description: 'Arm',
+        authored: true,
         parts: ['upper-arm', 'lower-arm'],
         count: 2,
         slots: ['upper-arm', 'lower-arm'],
@@ -147,6 +172,7 @@ describe('the facing of each component', () => {
       {
         label: 'demon-horn',
         description: 'Demon Horn ×2: south, right side',
+        authored: false,
         parts: [],
         count: 4,
         slots: [
@@ -163,6 +189,7 @@ describe('the facing of each component', () => {
       {
         label: 'component-7',
         description: '尻尾 ×1: south, right side',
+        authored: false,
         parts: [],
         count: 2,
         slots: ['component-7', 'component-8'],

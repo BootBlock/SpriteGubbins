@@ -1495,8 +1495,8 @@ describe('every inventory line carries an identifier the manifest can use', () =
     // second to `x-2` — a name that reads as the second copy of something rather than as the
     // collision it is.
     //
-    // Asserted on `planSlots`, which is the expansion a pack writes *before* `unique` runs. Neither
-    // of the two nearer answers works: `componentSlots` applies that rename, so it guarantees the
+    // Asserted on `planSlots`, which is the expansion a pack writes *before* `uniqueSlotNames` runs.
+    // Neither of the two nearer answers works: `componentSlots` applies that rename, so it guarantees the
     // property being checked here and the assertion could never fail; and walking `parts` alone
     // reaches 98 of the table's 418 entries, missing exactly the collision that is live — an
     // authored name landing on one another line *derives*, since the authoring convention puts

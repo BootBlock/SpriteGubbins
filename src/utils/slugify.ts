@@ -3,7 +3,7 @@
  *
  * One implementation because the two callers have to agree. `viewsOf` and `atEachYaw` slug the label
  * they are handed so a directional entry's identifier is the same word the inventory calls it, and
- * `componentSlots` slugs the subject's own additional anatomy, which a reader types free-hand and
+ * `anatomyDrawings` slugs the subject's own additional anatomy, which a reader types free-hand and
  * may spell with anything at all — `Demon Horn ×2` reaching a `.zip` entry name unslugged is a file
  * whose name carries a space and a multiplication sign.
  *

@@ -33,6 +33,7 @@ export function inventoryItems({
       group.entries.map((entry) => ({
         label: entry.label,
         description: entry.text,
+        authored: group.additional !== true,
         parts: entry.parts ?? [],
         count: entry.count,
         kind: entry.kind,
@@ -48,6 +49,7 @@ export function inventoryItems({
           return {
             label: slugify(component.name),
             description: anatomyEntryText(component, anatomyFacings),
+            authored: false,
             parts: [],
             count: drawings.length,
             kind: null,
