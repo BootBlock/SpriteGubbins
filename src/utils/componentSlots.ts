@@ -1,4 +1,4 @@
-import type { SheetFacings, SheetPlan } from '../types/components.ts';
+import type { SheetPlan } from '../types/components.ts';
 import type { AnatomyComponent } from '../types/anatomy.ts';
 import type { DirectionalMode, DirectionSet } from '../types/output.ts';
 import type { RigContract } from '../types/rigContract.ts';
@@ -6,7 +6,7 @@ import type { SheetSubject, SubjectCategory } from '../types/subject.ts';
 import { anatomyFacingsFor } from './componentSet.ts';
 import { drawnPlanFor } from './sheetPlanAbsence.ts';
 import { entrySlots } from './entrySlots.ts';
-import { slugify } from './slugify.ts';
+import { inventoryItems } from './inventoryItems.ts';
 
 /**
  * One name per component the sheet asks for, in the order section 4 lays them out.
@@ -40,50 +40,13 @@ import { slugify } from './slugify.ts';
  */
 
 /**
- * The subject's own anatomy, once per facing where the sheet turns it.
- *
- * The same product `anatomyCountAt` sums — every piece at every facing — laid out in the order the
- * inventory's intro states: the facing is the outer axis, with a piece's ×N copies together at each.
- */
-function anatomySlots(component: AnatomyComponent, facings: SheetFacings): readonly string[] {
-  const label = slugify(component.name);
-  const copies = Array.from({ length: component.count }, (_, index) =>
-    component.count === 1 ? label : `${label}-${String(index + 1)}`,
-  );
-  if (facings === 'run') return copies;
-  return facings.flatMap((facing) => copies.map((copy) => `${copy}-${slugify(facing)}`));
-}
-
-/**
- * A name each, with a numeric suffix where two inventory lines slug to the same words.
- *
- * A collision is possible between an entry's label and a piece of anatomy the reader typed — nothing
- * stops a subject naming its own `tail` on a plan that already has one — and two sprites answering to
- * one name is a manifest whose consumers overwrite one with the other. The first keeps the name.
- *
- * **The suffixed name is registered too, and the suffix advances until one is free.** Counting
- * occurrences alone is not enough: `tail`, `tail`, `tail-2` renames the second `tail` to `tail-2`
- * and then hands the third component the name it has just given away — the collision this function
- * exists to remove, arriving one step later, in a pack where two entries share a path and only one
- * of them survives extraction.
- */
-function unique(names: readonly string[]): readonly string[] {
-  const taken = new Set<string>();
-  return names.map((name) => {
-    let candidate = name;
-    for (let suffix = 2; taken.has(candidate); suffix += 1) candidate = `${name}-${String(suffix)}`;
-    taken.add(candidate);
-    return candidate;
-  });
-}
-
-/**
- * One plan's own components, before the subject's anatomy and before {@link unique} runs.
+ * One plan's own components, before the subject's anatomy and before `uniqueSlotNames` runs.
  *
  * Exported for the one caller that needs the *undeduplicated* list: `sheetPlans.test.ts` asserts
  * that no two components of a plan answer to the same name, and it cannot ask `componentSlots` —
- * `unique` guarantees the property that test exists to check, so the assertion would pass on a plan
- * whose second `outer-corner-transitions-1` had just been renamed to `outer-corner-transitions-1-2`.
+ * `uniqueSlotNames` guarantees the property that test exists to check, so the assertion would pass on
+ * a plan whose second `outer-corner-transitions-1` had just been renamed to
+ * `outer-corner-transitions-1-2`.
  * The test walking the entries itself is the other way to get this, and it was the first way: it
  * reached only the entries naming their own parts, which is fewer than a quarter of the table's, and it
  * missed the collision that actually matters — an authored name landing on a name another line
@@ -107,17 +70,6 @@ export function componentSlots(
   // length from the count maps every sprite after the divergence onto the wrong component, so the
   // two cannot be allowed to disagree about whether a cladding panel is on the sheet.
   const plan = drawnPlanFor(category, subject, mode, directions, sheetIndex, rig);
-  const names = [...planSlots(plan)];
-
   const anatomyFacings = anatomyFacingsFor(category, subject, mode, directions, sheetIndex);
-  if (anatomyFacings !== null) {
-    names.push(...additional.flatMap((component) => anatomySlots(component, anatomyFacings)));
-  }
-
-  // A piece of anatomy the reader typed in a non-Latin script, or in punctuation alone, slugs to
-  // nothing — `parseAdditionalAnatomy` has no reason to refuse such a name, and the prompt carries it
-  // perfectly well. What it cannot be is an identifier, so it falls back to its position, which is
-  // what an unnamed sprite is called anyway. Without this the manifest states `"name": ""` while
-  // claiming the sheet is named, and the pack writes an entry called `13-.png`.
-  return unique(names.map((name, index) => (name === '' ? `component-${String(index + 1)}` : name)));
+  return inventoryItems({ plan, anatomy: additional, anatomyFacings }).flatMap(({ slots }) => slots);
 }

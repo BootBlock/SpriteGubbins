@@ -11,7 +11,8 @@ import type { DirectionalMode } from '../types/output.ts';
 import type { DirectionSet } from '../types/rendering.ts';
 import type { RigContract } from '../types/rigContract.ts';
 import type { SheetSubject, SubjectCategory } from '../types/subject.ts';
-import { countAnatomyComponents, formatAnatomyComponent } from './additionalAnatomy.ts';
+import { countAnatomyComponents } from './additionalAnatomy.ts';
+import { anatomyEntryText } from './anatomyEntryText.ts';
 import { componentTotal } from './componentTotal.ts';
 import type { BatchSheet } from './sheetBatch.ts';
 import { drawnPlanFor } from './sheetPlanAbsence.ts';
@@ -295,13 +296,7 @@ ${[...(plan.opening === undefined ? [] : [plan.opening]), ...plan.groups.map(ren
     return cite(inventory);
   }
 
-  const entries = additional
-    .map((component) =>
-      facings === 'run'
-        ? `- ${formatAnatomyComponent(component)}.`
-        : `- ${formatAnatomyComponent(component)}: ${facings.join(', ')}.`,
-    )
-    .join('\n');
+  const entries = additional.map((component) => `- ${anatomyEntryText(component, facings)}.`).join('\n');
 
   // On a multi-view sheet the pieces turn with the trunk, so the sentence states the per-view
   // arithmetic in the same terms as section 4's own entry rule — a piece marked ×N at each listed
