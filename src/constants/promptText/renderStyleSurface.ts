@@ -11,9 +11,8 @@ import type { RenderStyle, RenderStyleSurface } from '../../types/rendering.ts';
  * section 2 of the prompt it was wrapping: a painted sheet asked for "soft blended forms" in section
  * 2 and had blending negatively weighted in the same prompt, and a 3D render asked for "soft form
  * shadow" while `smooth gradients` — which is what that shadow is made of — was weighted against it.
- * On Flux it was worse than a contradiction: the wrapper *leads* the prompt, so the wrong claim
- * about edges was the one statement of the two an open-weight encoder's 512-token window could
- * reach. This is the same shape as the `frame, border` correction in `wrapForMidjourney`, moved to
+ * On Flux it was worse than a contradiction: the wrapper *leads* the prompt, where the model gives a
+ * claim the most weight. This is the same shape as the `frame, border` correction in `wrapForMidjourney`, moved to
  * the other axis — a term that does real work for most configurations and fights the sheet's own
  * specification for the rest.
  *
@@ -33,12 +32,10 @@ import type { RenderStyle, RenderStyleSurface } from '../../types/rendering.ts';
  * was also the loosest of the three claims — it is read as a property of the whole image, where this
  * record's job is to say something about *edges* that a style either does or does not assert.
  *
- * **The statement is the positive half, and it is what Flux actually reads.** Section 2's `Style:`
- * line lands past **twice** the 512-token ceiling the Flux wrapper is written around, in every
- * category the app offers, so the wrapper is where this sheet's style has to be stated for that
- * target — which makes
- * the statement a restatement of section 2's own words rather than a second description of the
- * style. Nothing else consumes it today; that is a fact about the other wrappers' channels, not a
+ * **The statement is the positive half, and Flux's opening states it**, because Black Forest Labs ask
+ * for an opening that "sets the look" (`modelWrapperText/flux.ts`). It is a restatement of section 2's
+ * own words rather than a second description of the style, and it says what the style has rather than
+ * what it lacks. Nothing else consumes it today; that is a fact about the other wrappers' channels, not a
  * reason to leave it out of one.
  *
  * The general shape here is the one the per-category exclusion, guard and audit records already
@@ -93,7 +90,7 @@ export const RENDER_STYLE_SURFACE: Readonly<Record<RenderStyle, RenderStyleSurfa
     negatives: [],
   },
   SILHOUETTE_ONLY: {
-    statement: 'as solid single-colour silhouettes, with no internal detail',
+    statement: 'as solid single-colour silhouettes, one even fill from edge to edge',
     negatives: ['blurred edges', 'smooth gradients'],
   },
 };

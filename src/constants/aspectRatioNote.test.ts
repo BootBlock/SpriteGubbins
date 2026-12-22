@@ -13,12 +13,12 @@ const GEMINI = ['GEMINI_NANO_BANANA', 'GEMINI_PRO_IMAGE'] as const;
 const SPELLED = { WIDE_16_9: '16:9', SQUARE_1_1: '1:1', TALL_9_16: '9:16', ULTRAWIDE_21_9: '21:9' } as const;
 
 describe('aspectRatioNote', () => {
-  it('declares a request ratio on the Gemini image models alone', () => {
+  it('declares a request ratio on the Gemini image models and hosted Flux alone', () => {
     expect(
       TARGET_MODELS.filter((model) => model.capabilities.canvas.kind === 'REQUEST_RATIO').map(
         (model) => model.id,
       ),
-    ).toEqual(GEMINI);
+    ).toEqual([...GEMINI, 'FLUX_API']);
   });
 
   it('declares a request size on GPT Image alone', () => {
@@ -39,6 +39,14 @@ describe('aspectRatioNote', () => {
       const note = aspectRatioNote(target, aspectRatio);
       expect(note).toContain(`Set response_format.aspect_ratio to “${SPELLED[aspectRatio]}”`);
       expect(note).toContain('response_format.image_size to “2K”');
+    }
+  });
+
+  it('tells a hosted Flux reader the ratio and the resolution for every canvas', () => {
+    for (const aspectRatio of ASPECT_RATIOS) {
+      const note = aspectRatioNote('FLUX_API', aspectRatio);
+      expect(note).toContain(`Set aspect_ratio to “${SPELLED[aspectRatio]}”`);
+      expect(note).toContain('resolution to “2k”');
     }
   });
 
