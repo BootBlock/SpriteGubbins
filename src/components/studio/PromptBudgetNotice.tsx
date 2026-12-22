@@ -1,6 +1,7 @@
 import { useOutputStore } from '../../stores/useOutputStore.ts';
 import { describeOverage, describeUsage, readPromptBudget } from '../../utils/promptBudget.ts';
 import type { BudgetReading } from '../../utils/promptBudget.ts';
+import { isWrittenABrief } from '../../utils/targetCapabilities.ts';
 import { Badge } from '../common/Badge.tsx';
 
 interface PromptBudgetNoticeProps {
@@ -11,7 +12,7 @@ interface PromptBudgetNoticeProps {
 /**
  * What each kind of published figure means once a prompt has gone past it.
  *
- * **Two warnings, not one warning reused.** A `CEILING` is where the target stops reading, so the
+ * **Three warnings, not one warning reused.** A `CEILING` is where the target stops reading, so the
  * finding is that the specification will not arrive; a `GUIDANCE` figure is where the vendor says
  * quality starts falling, so the finding is that all of it arrives and some of it stops being acted
  * on. Wording the second as the first would tell a Seedream user their prompt is truncated, which
@@ -27,6 +28,14 @@ const FINDINGS = {
     against: 'a documented',
     consequence:
       'The prompt below is unchanged. Nothing here trims it to fit — a specification silently cut to a ceiling would contract for a sheet it no longer describes. Choose a target that reads the whole prompt, or take this one as a starting point to shorten by hand.',
+  },
+  // A target that is written a brief (`isWrittenABrief`) has a ceiling too, and other advice: the brief
+  // is already as short as the app can write it, so what is left to shorten is the reader's own.
+  BRIEF: {
+    badge: 'Over this target’s ceiling',
+    against: 'a documented',
+    consequence:
+      'The brief below already gives each component its shortest line, and your own words are never cut, so your fields make it too long. Shorten the longest fields. If you do not, the target shortens and rewords the prompt itself.',
   },
   GUIDANCE: {
     badge: 'Past this target’s advised length',
@@ -61,14 +70,14 @@ export function PromptBudgetNotice({ prompt }: PromptBudgetNoticeProps) {
   // document at the same moment as its text is not reliably announced. `Toast` documents why.
   return (
     <div aria-live="polite" aria-atomic="true">
-      {reading?.isOver === true && <BudgetFinding reading={reading} />}
+      {reading?.isOver === true && <BudgetFinding reading={reading} brief={isWrittenABrief(targetModel)} />}
     </div>
   );
 }
 
 /** The panel itself, worded for whichever kind of figure the prompt has gone past. */
-function BudgetFinding({ reading }: { readonly reading: BudgetReading }) {
-  const finding = FINDINGS[reading.budget.kind];
+function BudgetFinding({ reading, brief }: { readonly reading: BudgetReading; readonly brief: boolean }) {
+  const finding = FINDINGS[brief ? 'BRIEF' : reading.budget.kind];
 
   return (
     <section className="animate-fade-in mb-3 rounded-2xl border border-gold/30 bg-gold/10 p-4 shadow-lg">

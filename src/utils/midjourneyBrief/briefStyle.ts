@@ -46,7 +46,8 @@ export function briefStyle(
 
 /**
  * One of the specification's setting lines as a description of the picture alone: the reason and the
- * “no …” clause come off its end, and “No outline — …” leaves what separates the forms instead.
+ * clause that opens with `no` come off its end, and the line for no outline leaves what separates the
+ * forms instead.
  * Midjourney draws from what a prompt names, so a brief names what is there.
  * “If you describe a party with "no cake," a cake might still appear.”
  * https://docs.midjourney.com/hc/en-us/articles/32023408776205-Prompt-Basics

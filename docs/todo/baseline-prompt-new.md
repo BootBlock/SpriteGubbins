@@ -1865,6 +1865,21 @@ Emit unmodified. Correct for a conversational model, and the only target that ca
 > word the entry is a bare `shadow`, and the key light is what makes §2 ask for shadow bands, graded
 > form shadow or a style's own shading. §0 and §8 state the ban on a cast shadow whatever the light.
 
+> **Corrected on 22 December 2026 — Midjourney V9 is written a brief, and gets no template.** V9 became
+> the default on 9 December 2026, and its Prompt Basics page gives a length for the first time: a text
+> prompt longer than 4,096 characters is shortened and reworded. The specification measured 13,819 to
+> 25,976 characters over the thirteen categories, so Midjourney chose what was lost from every one.
+> `[template]` above no longer applies to this target. `midjourneyBrief` writes a description of the
+> sheet from the same resolved facts: the medium, the exact count and the key colour first, then the
+> subject, one line for each component, the camera, the style and size, the rules, and the flags. Where
+> a brief is longer than 4,096 characters, its component lines are written shorter, in four steps, and
+> the count and every component stay. The reader's own words are never cut. The flags are now
+> `--v 9 --raw --thinking --hd --s 50` and the `--no` list, which also takes the reader's own
+> exclusions where each names a plain thing. Each rule of the list above still applies, and
+> `cast shadow` now leaves wherever the sheet asks for a shadow. Nothing here was tried on Midjourney:
+> the brief follows the vendor's pages, and no page says whether the flags count towards the length,
+> so the brief counts them.
+
 ### `STABLE_DIFFUSION` (SD 1.5 / SDXL)
 ```
 [template]
@@ -2198,6 +2213,11 @@ reassuring tick, and why a figure is only ever added with a source beside it.
 | `MIDJOURNEY` | none published, `UNPUBLISHED` | No article in Midjourney's public help centre states a prompt length. Its own guidance runs the other way regardless: "short and simple prompts typically generate the best images", and "avoid making long lists or detailed instructions". |
 | `GENERIC` | none published, `NO_VENDOR` | It names no particular model, so there is no vendor to publish a length. |
 
+> **Corrected on 22 December 2026 — the `MIDJOURNEY` row.** It is now **4,096 characters**: “In V9
+> this limit was increased to 4,096 characters”, on the Prompt Basics page, which says a longer text
+> prompt is “automatically shortened and reworded”. The brief this target is written always fits,
+> unless the reader's own fields alone are longer.
+
 Two of these took a second pass to get right, which is the point of writing the source beside each.
 The Gemini and GPT Image rows were first recorded as "none published" on the strength of the pages
 that describe *image generation*; the figures are on the **model** pages and in the **API
@@ -2237,6 +2257,10 @@ as well, while Seedream is seven times past the advice ByteDance publish.
 **`MIDJOURNEY_VERSION` went stale exactly as its own comment predicted.** It said `--v 7` while
 Midjourney's default moved to V8.1 on 10 June 2026 and V8.2 on 24 July 2026. It is now `--v 8.2`.
 A pinned third-party version is a claim with an expiry date; it wants re-checking, not trusting.
+
+> **Corrected on 22 December 2026 — it is now `--v 9`.** V9 became Midjourney's default on 9 December
+> 2026. Every flag was read against the V9 column of the Version page's chart, and `--thinking` and
+> `--hd` were added from it.
 
 > **Corrected after shipping — the `FLUX` row described a superseded generation.** FLUX.2 replaced
 > FLUX.1 on 25 November 2025, and this row went on naming a T5 encoder and a 77-token CLIP window

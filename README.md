@@ -7,7 +7,7 @@ prompts for **game sprite sheets and texture atlases**.
 
 Pick a subject category, fill in the fields, choose your output constraints and target model,
 and spriteGubbins compiles a prompt shaped for that model's conventions — ChatGPT reasoning
-contracts, Midjourney flags, Stable Diffusion and Qwen-Image negative blocks, a Seedream
+contracts, a brief of its own for Midjourney V9, Stable Diffusion and Qwen-Image negative blocks, a Seedream
 planning note, a Gemini order of work, or plain text for GPT Image, which needs none.
 It also warns when a prompt has outgrown what the chosen target is documented to read. It works
 out atlas grid layouts and VRAM budgets, and exports engine metadata for Godot, Unity and PixiJS.

@@ -164,3 +164,12 @@ export function paintsNamedCheckerboard(target: TargetModelId): boolean {
 export function canvasDeliveryFor(target: TargetModelId): CanvasDelivery {
   return capabilitiesFor(target).canvas;
 }
+
+/**
+ * Whether this target is written a brief of its own and not the specification (`midjourneyBrief`).
+ * Read by the compiler, which chooses the text, and by the budget notice, whose advice differs: a
+ * brief is already at its shortest form when it is over, and only the reader's own fields can shorten it.
+ */
+export function isWrittenABrief(target: TargetModelId): target is 'MIDJOURNEY' {
+  return target === 'MIDJOURNEY';
+}

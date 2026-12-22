@@ -16,8 +16,9 @@ import type { AspectRatio, PixelExtent } from '../types/output.ts';
  * The long edge of that nominal canvas.
  *
  * 1024 sits under what the current image models return at every shape the studio offers: GPT Image's
- * frames are 1024 × 1024 and 1536 × 1024, Midjourney's 16:9 lands near 1456 × 816, and the Gemini and
- * Seedream models go further again. Taken as the *long* edge it is a square sheet exactly and every
+ * frames are 1024 × 1024 and 1536 × 1024, Midjourney's 16:9 is 1456 × 816 at standard resolution and
+ * 2912 × 1632 at HD, and the Gemini and Seedream models go further again. Taken as the
+ * *long* edge it is a square sheet exactly and every
  * other shape with room to spare — 1024 × 576 against Midjourney's own 16:9, which is smaller on both
  * axes.
  *
