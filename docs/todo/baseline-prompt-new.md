@@ -1874,7 +1874,7 @@ Emit unmodified. Correct for a conversational model, and the only target that ca
 > subject, one line for each component, the camera, the style and size, the rules, and the flags. Where
 > a brief is longer than 4,096 characters, its sheet-wide sentences are cut first and then its component
 > lines, in four steps in all, and the count and every component stay. The reader's own words are never cut. The flags are now
-> `--v 9 --raw --thinking --hd --s 50` and the `--no` list, which also takes the reader's own
+> `--v 9 --raw --s 50` and the `--no` list, which also takes the reader's own
 > exclusions where each names a plain thing. Each rule of the list above still applies, and
 > `cast shadow` now leaves wherever the sheet asks for a shadow. Nothing here was tried on Midjourney:
 > the brief follows the vendor's pages, and no page says whether the flags count towards the length,
@@ -2276,7 +2276,8 @@ A pinned third-party version is a claim with an expiry date; it wants re-checkin
 
 > **Corrected on 22 December 2026 — it is now `--v 9`.** V9 became Midjourney's default on 9 December
 > 2026. Every flag was read against the V9 column of the Version page's chart, and `--thinking` and
-> `--hd` were added from it.
+> `--hd` were added from it. Both were taken off again the same day, because together they raise one
+> prompt from about 1 minute of GPU time to 3.5. The target's description offers them with that cost.
 
 > **Corrected after shipping — the `FLUX` row described a superseded generation.** FLUX.2 replaced
 > FLUX.1 on 25 November 2025, and this row went on naming a T5 encoder and a 77-token CLIP window

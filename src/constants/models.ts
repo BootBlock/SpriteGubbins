@@ -502,14 +502,14 @@ export const TARGET_MODELS: readonly TargetModel[] = [
     // say whether the flags count towards the figure, so `midjourneyBrief` counts them.
     // https://docs.midjourney.com/hc/en-us/articles/32023408776205-Prompt-Basics
     //
-    // **The description states what `--thinking --hd` costs**, because both are on by default here and
-    // the reader pays for them. The GPU Speed page's table gives a V9 prompt 1 minute at standard
+    // **The description offers `--thinking --hd` and states the cost**, because neither is on by default
+    // and the reader pays for them. The GPU Speed page's table gives a V9 prompt 1 minute at standard
     // resolution and 3.5 minutes with Thinking at HD.
     // https://docs.midjourney.com/hc/en-us/articles/32016412137741-GPU-Speed-Fast-Relax-Turbo
     id: 'MIDJOURNEY',
     name: 'Midjourney',
     description:
-      'Writes a brief for Midjourney V9 in place of the full specification: at most 4,096 characters that describe the sheet and list every component, because V9 shortens and rewords a longer prompt. The brief ends with flags: the aspect ratio, --v 9, --raw, a low stylisation value, --thinking, --hd and a --no list of what the sheet does not contain. The background is not on that list, because the sheet needs a background that you can key out. With --thinking and --hd one prompt uses about 3.5 minutes of GPU time, against 1 minute without them. You can delete the two flags.',
+      'Writes a brief for Midjourney V9 in place of the full specification: at most 4,096 characters that describe the sheet and list every component, because V9 shortens and rewords a longer prompt. The brief ends with flags: the aspect ratio, --v 9, --raw, a low stylisation value and a --no list of what the sheet does not contain. The background is not on that list, because the sheet needs a background that you can key out. For a more careful drawing at a higher resolution, add --thinking and --hd before --no. One prompt then uses about 3.5 minutes of GPU time, against 1 minute without them.',
     // The Create page, whose URL is `/imagine` rather than `/create`: the docs call it the Create page
     // in prose and link it as `/imagine`, and no `/create` URL appears anywhere in them.
     // https://docs.midjourney.com/hc/en-us/articles/33329460426765-Website-Overview

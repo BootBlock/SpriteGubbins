@@ -38,13 +38,17 @@ export interface MidjourneyFlagFacts {
  * https://docs.midjourney.com/hc/en-us/articles/32196176868109-Stylize
  * https://docs.midjourney.com/hc/en-us/articles/32634113811853-Raw
  *
- * **`--thinking`** is “a mode that puts more intelligence into how your images are created”, and the
- * same page says that it “works much like the V8.2 "Thinking" Rerun option”. That rerun “spots where it
+ * **`--thinking` and `--hd` are left out, because the reader pays for them.** On V9 the two together
+ * raise one prompt from about 1 minute of GPU time to 3.5, so the target's description offers them and
+ * states the cost.
+ *
+ * `--thinking` is “a mode that puts more intelligence into how your images are created”, and the same
+ * page says that it “works much like the V8.2 "Thinking" Rerun option”. That rerun “spots where it
  * might have missed your prompt (such as objects, layout, anatomy, or text)”: a missed object and a
- * wrong layout are the two ways a sprite sheet fails. **`--hd`** doubles the pixels each way (16:9 is
+ * wrong layout are the two ways a sprite sheet fails. `--hd` doubles the pixels each way (16:9 is
  * 2912 x 1632, not 1456 x 816), so each component has four times the pixels. “HD is compatible with
- * versions 8.1 and later.” The two flags cost GPU time, which the target's description states, and a
- * reader who does not want that cost deletes them.
+ * versions 8.1 and later.”
+ * https://docs.midjourney.com/hc/en-us/articles/32016412137741-GPU-Speed-Fast-Relax-Turbo
  * https://docs.midjourney.com/hc/en-us/articles/32199405667853-Version
  * https://docs.midjourney.com/hc/en-us/articles/33329329805581-Modifying-Your-Creations
  * https://docs.midjourney.com/hc/en-us/articles/35577175650957-Resolution
@@ -80,5 +84,5 @@ export function midjourneyFlags({
     ...(frameIsAComponent ? [] : ['frame', 'border']),
     ...readerNegatives,
   ]);
-  return `${ASPECT_FLAGS[aspectRatio]} ${MIDJOURNEY_VERSION} --raw --thinking --hd --s 50 --no ${[...negatives].join(', ')}`;
+  return `${ASPECT_FLAGS[aspectRatio]} ${MIDJOURNEY_VERSION} --raw --s 50 --no ${[...negatives].join(', ')}`;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MIDJOURNEY_VERSION } from '../../constants/models.ts';
+import { MIDJOURNEY_VERSION, TARGET_MODELS } from '../../constants/models.ts';
 import { CATEGORY_ASSEMBLY, RENDER_STYLE_SURFACE } from '../../constants/promptText/index.ts';
 import { ASPECT_RATIOS } from '../../types/output.ts';
 import type { AspectRatio } from '../../types/output.ts';
@@ -28,15 +28,25 @@ function negated(facts: Partial<MidjourneyFlagFacts> = {}): readonly string[] {
 describe('midjourneyFlags', () => {
   it('writes the whole line for a default character sheet', () => {
     expect(midjourneyFlags(SHEET)).toBe(
-      '--ar 16:9 --v 9 --raw --thinking --hd --s 50 --no assembled character, posed figure, text, labels, cast shadow, blurred edges, anti-aliased edges, smooth gradients, frame, border',
+      '--ar 16:9 --v 9 --raw --s 50 --no assembled character, posed figure, text, labels, cast shadow, blurred edges, anti-aliased edges, smooth gradients, frame, border',
     );
   });
 
   it('pins V9 beside the flags that version takes, in one order', () => {
-    // Asserted beside the version because that is the pairing: `--raw`, `--thinking` and `--hd` are
-    // flags of this version, and either half that moves alone is the defect.
+    // Asserted beside the version because that is the pairing: `--raw` and `--s` are read against this
+    // version, and either half that moves alone is the defect.
     expect(MIDJOURNEY_VERSION).toBe('--v 9');
-    expect(midjourneyFlags(SHEET)).toContain(` ${MIDJOURNEY_VERSION} --raw --thinking --hd --s 50 --no `);
+    expect(midjourneyFlags(SHEET)).toContain(` ${MIDJOURNEY_VERSION} --raw --s 50 --no `);
+  });
+
+  it('leaves out the two flags that cost more GPU time, which the description offers instead', () => {
+    const flags = midjourneyFlags(SHEET);
+    const description = TARGET_MODELS.find((model) => model.id === 'MIDJOURNEY')?.description ?? '';
+    for (const flag of ['--thinking', '--hd']) {
+      expect(flags).not.toContain(flag);
+      expect(description).toContain(flag);
+    }
+    expect(description).toContain('3.5 minutes of GPU time');
   });
 
   it('carries none of the flags that do nothing here', () => {
@@ -51,7 +61,7 @@ describe('midjourneyFlags', () => {
   it('is one line, with each flag once', () => {
     const flags = midjourneyFlags({ ...SHEET, readerNegatives: ['logo', 'watermark'] });
     expect(flags).not.toContain('\n');
-    for (const flag of ['--ar', '--v', '--raw', '--thinking', '--hd', '--s', '--no']) {
+    for (const flag of ['--ar', '--v', '--raw', '--s', '--no']) {
       expect(
         flags.split(' ').filter((word) => word === flag),
         flag,

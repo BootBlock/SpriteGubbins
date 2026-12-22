@@ -53,7 +53,7 @@ describe('the flags of a compiled brief', () => {
   it('ends every category’s brief with the flag line, and with nothing after it', () => {
     for (const category of SUBJECT_CATEGORIES) {
       const brief = briefFor(category, defaultSubjectFor(category), DEFAULT_OUTPUT_CONFIG);
-      expect(brief, category).toMatch(/\n\n--ar \d+:\d+ --v 9 --raw --thinking --hd --s 50 --no [^\n]+$/);
+      expect(brief, category).toMatch(/\n\n--ar \d+:\d+ --v 9 --raw --s 50 --no [^\n]+$/);
       expect(brief.split('--no '), category).toHaveLength(2);
     }
   });
