@@ -56,7 +56,7 @@ function shown(text: string): string {
   return capitalised(
     briefProse(text)
       .replace(/^No outline — /, '')
-      .replace(/, (?:so|with no|nothing finer).*$/, '')
+      .replace(/(?:,| —) (?:so|with no|no|nothing finer)\b.*$/, '')
       .replace(/ with no directional key$/, '')
       .replaceAll(' — ', ', '),
   );

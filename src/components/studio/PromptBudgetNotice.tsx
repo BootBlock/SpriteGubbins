@@ -14,13 +14,13 @@ interface PromptBudgetNoticeProps {
 /**
  * What each kind of published figure means once a prompt has gone past it.
  *
- * **Three warnings, not one warning reused.** A `CEILING` is where the target stops reading, so the
+ * **A warning for each, not one warning reused.** A `CEILING` is where the target stops reading, so the
  * finding is that the specification will not arrive; a `GUIDANCE` figure is where the vendor says
  * quality starts falling, so the finding is that all of it arrives and some of it stops being acted
  * on. Wording the second as the first would tell a Seedream user their prompt is truncated, which
  * ByteDance do not say and which would send them shortening a brief that is being read in full.
  *
- * **A caption past its ceiling is a third.** The compiler cuts the detail of a caption to fit, so the
+ * **A brief and a caption past their ceiling have one each.** The compiler shortens both to fit, so the
  * sentence that says nothing was trimmed is false there. What is left over the ceiling is the reader's
  * own text, and only the reader can shorten it.
  *

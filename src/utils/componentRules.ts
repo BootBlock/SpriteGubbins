@@ -1,12 +1,23 @@
 import { JOINT_CAP_TEXT, OVERLAP_MARGIN_TEXT } from '../constants/promptText/index.ts';
 import type { OutputConfig } from '../types/output.ts';
+import type { SheetFacts } from './promptFacts.ts';
 import { spokenList } from './spokenList.ts';
 
 /** The sentences a brief and a caption state alike. Each adds what only its own target needs. */
 
-/** A sheet of tint masks, which the engine colours at run time. */
-export const TINT_MASK_RULE =
-  'Every component is a tint mask in neutral greys alone, each named colour drawn as its own lightness in grey';
+/**
+ * What decides every component's colour, where something overrides the colours its entry names: a
+ * validation pass, which withholds the surface, or a tint mask, which the engine colours at run time.
+ */
+export function colourRule({ plan, validationPass }: Pick<SheetFacts, 'plan' | 'validationPass'>): string {
+  const tinted = plan.tint === 'ENGINE_MASK';
+  if (validationPass !== null) {
+    return `Every component is ${tinted ? 'a tint mask in one neutral grey' : 'in one plain colour'} throughout, whatever colour, material or finish the list names`;
+  }
+  return tinted
+    ? 'Every component is a tint mask in neutral greys alone, each named colour drawn as its own lightness in grey'
+    : '';
+}
 
 /** The jointed parts of a pose library, which are drawn posed. */
 export const POSED_JOINTS_RULE =

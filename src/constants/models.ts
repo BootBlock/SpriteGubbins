@@ -82,7 +82,7 @@ export const TARGET_MODELS: readonly TargetModel[] = [
       alpha: { kind: 'NO_VENDOR' },
       canvas: { kind: 'PROMPT' },
       // The one entry with nobody to cite. It names no model, so there is no vendor page to hold a
-      // figure and no product a figure would be about — which is a different answer from Midjourney
+      // figure and no product a figure would be about — which is a different answer from FLUX_API
       // below, where a vendor exists and publishes none, and the reason the two are separate states
       // rather than one absent value.
       promptBudget: {
@@ -435,7 +435,7 @@ export const TARGET_MODELS: readonly TargetModel[] = [
     },
   },
   {
-    // Ideogram's current image model, and the one target whose prompt is not the specification. A prompt
+    // Ideogram's current image model, and a target whose prompt is not the specification. A prompt
     // here may be "Natural language or a structured Ideogram 4.0 JSON prompt", and the specification is
     // longer than the prompt field takes, so `generatePrompt` writes the structured form
     // instead. `utils/ideogramCaption/` builds it, and the description lists what it leaves out.
@@ -498,8 +498,8 @@ export const TARGET_MODELS: readonly TargetModel[] = [
     // **It is written a brief and not the specification.** “In V8.X, text prompts longer than 1,024
     // characters are automatically shortened and reworded. You'll see a note in the Imagine bar if your
     // prompt is too long. In V9 this limit was increased to 4,096 characters.” The specification is
-    // three to six times that, so Midjourney would choose what is lost. The page does not say whether
-    // the flags count towards the figure, so `midjourneyBrief` counts them.
+    // between three and seven times that, so Midjourney would choose what is lost. The page does not
+    // say whether the flags count towards the figure, so `midjourneyBrief` counts them.
     // https://docs.midjourney.com/hc/en-us/articles/32023408776205-Prompt-Basics
     //
     // **The description states what `--thinking --hd` costs**, because both are on by default here and

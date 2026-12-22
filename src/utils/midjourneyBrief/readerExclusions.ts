@@ -45,7 +45,7 @@ export function readerExclusions(
 /** The field as separate bans, each without the “No” that opens it. */
 function clausesOf(exclusions: string): readonly string[] {
   return exclusions
-    .split(/;\s*|,\s*(?=(?:no|without|never)\s)/i)
+    .split(/;\s*|(?:,\s*(?:(?:and|or)\s+)?|\s+(?:and|or)\s+)(?=(?:no|without|never|avoid)\s)/i)
     .map((clause) =>
       clause
         .trim()

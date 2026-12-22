@@ -32,6 +32,11 @@ export function iconRosterEntries(subject: SheetSubject): readonly ComponentEntr
 }
 
 function rosterLine(entry: IconEntry, world: string): ComponentEntry {
+  const line = drawnLine(entry, world);
+  return 'look' in entry ? { ...line, ownLook: true } : line;
+}
+
+function drawnLine(entry: IconEntry, world: string): ComponentEntry {
   const look = iconLookText(entry, world);
   if ('variants' in entry && entry.variants !== undefined) {
     const count = iconComponentCount(entry);

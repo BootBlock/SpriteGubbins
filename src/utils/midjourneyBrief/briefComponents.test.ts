@@ -14,6 +14,7 @@ function item(description: string, overrides: Partial<InventoryItem> = {}): Inve
     label: description,
     description,
     authored: true,
+    ownLook: false,
     parts: [],
     count: 1,
     slots: [],

@@ -608,8 +608,7 @@ export const LIMBS_ARE_COMPONENTS: Readonly<Record<SubjectCategory, boolean>> = 
  * told nothing at all about text comes back with the characters set as a specimen line, which is
  * `CATEGORY_ASSEMBLY.FONT`'s failure.
  *
- * **Three wrappers read it where `FRAME_IS_A_COMPONENT` is read by one**, and the reason is the one
- * that record gives: a negative channel names a thing to avoid and cannot express a placement. So
+ * **Every negative channel reads it**, and the reason is the one `FRAME_IS_A_COMPONENT` gives: a negative channel names a thing to avoid and cannot express a placement. So
  * `text`, `labels` and `captions` come out of Midjourney's negative flag and Stable Diffusion's and
  * Qwen's negative blocks for this category alone, because on it those terms suppress the subject. `watermark` and `signature` stay in every channel that carried them:
  * neither is a character of a font, and no reading of this exemption reaches them.

@@ -216,6 +216,11 @@ export interface ComponentEntry {
    */
   readonly parts?: readonly string[];
   readonly text: string;
+  /**
+   * That `text` holds a look the reader wrote, as an icon of their own does. A target that shortens the
+   * inventory to fit its limit cuts the app's words alone, so it states this line whole.
+   */
+  readonly ownLook?: true;
   readonly count: number;
   readonly kind: ComponentKind;
   /**

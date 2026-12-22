@@ -131,11 +131,15 @@ describe('the flags of a compiled brief', () => {
         for (const entry of entries) expect(entry, `${where} / ${entry}`).not.toMatch(/background/i);
       }
     }
-    // ICON's first sheet, a full-bleed icon sheet, is held to the same rule.
+    // ICON's first sheet, a full-bleed icon sheet, casts a shadow inside each square. A silhouette is one
+    // flat fill over one flat field and casts none, so there alone the list may name one.
     for (const renderStyle of RENDER_STYLES) {
       const entries = negated(renderStyle, 'ICON', 0);
       const where = `ICON icon sheet / ${renderStyle}`;
-      for (const entry of entries) expect(entry, `${where} / ${entry}`).not.toMatch(/background|shadow/i);
+      expect(entries.includes('cast shadow'), where).toBe(renderStyle === 'SILHOUETTE_ONLY');
+      for (const entry of entries.filter((named) => named !== 'cast shadow')) {
+        expect(entry, `${where} / ${entry}`).not.toMatch(/background|shadow/i);
+      }
       expect(entries, where).not.toContain('gradient');
     }
   });

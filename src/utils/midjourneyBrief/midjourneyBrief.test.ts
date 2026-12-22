@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_OUTPUT_CONFIG } from '../../constants/output/index.ts';
 import { ICON_SET_PRESETS } from '../../constants/presets/iconSets.ts';
+import { customIconSubject, FAMILY, RELIC, SALUTE, SPELL, TOGGLE } from '../../test/customIcons.ts';
 import { briefParts } from '../../test/briefParts.ts';
 import type { OutputConfig } from '../../types/output.ts';
 import { componentTally } from '../componentTally.ts';
@@ -110,6 +111,20 @@ describe('midjourneyBrief, written to a limit', () => {
       expect(brief, String(limit)).toContain(`It matches an earlier sheet of the same subject: ${lock}`);
       for (const key of ['primary_colours', 'accent_colours', 'materials'] as const) {
         expect(brief, `${String(limit)} / ${key}`).toContain(SUBJECT[key]);
+      }
+    }
+  });
+
+  it('never cuts the look of an icon the reader wrote, at any length', () => {
+    const subject = customIconSubject();
+    const facts = sheetFacts('ICON', subject, OUTPUT);
+    for (const limit of [Number.POSITIVE_INFINITY, 0]) {
+      const { lines } = briefParts(midjourneyBrief('ICON', subject, OUTPUT, facts, limit));
+      expect(lines, String(limit)).toContain(`${RELIC.role}: ${RELIC.look}`);
+      for (const { look, variants = [] } of [SPELL, TOGGLE, FAMILY, SALUTE]) {
+        const line = lines.find((text) => text.includes(look)) ?? '';
+        expect(line, `${String(limit)} / ${look}`).not.toBe('');
+        for (const variant of variants) expect(line).toContain(variant.look ?? variant.name);
       }
     }
   });

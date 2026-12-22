@@ -1,7 +1,7 @@
 import { backdropDescription, LETTERING_IS_A_COMPONENT } from '../../constants/promptText/index.ts';
 import type { OutputConfig } from '../../types/output.ts';
 import type { SubjectCategory } from '../../types/subject.ts';
-import { jointCapRule, POSED_JOINTS_RULE, TINT_MASK_RULE } from '../componentRules.ts';
+import { colourRule, jointCapRule, POSED_JOINTS_RULE } from '../componentRules.ts';
 import { groupRules } from '../groupRules.ts';
 import type { SheetFacts } from '../promptFacts.ts';
 import { briefProse } from './briefProse.ts';
@@ -13,19 +13,20 @@ export function briefRules(
   facts: SheetFacts,
   lean: boolean,
 ): readonly string[] {
-  const { plan, styleSettings } = facts;
+  const { plan, styleSettings, validationPass } = facts;
   return [
     plan.extent === 'PIECE'
       ? 'Each component is one separate piece, with a clean edge where it would meet its neighbour'
       : 'Each component is one complete drawing',
     ...(plan.backdrop === 'OWN_SQUARE'
       ? [
-          'Each component is a full-bleed square, painted to its edges, its subject over a simple backdrop of its own and casting its contact shadow there',
+          // A validation pass draws the backdrop as one flat field, which a shadow would break.
+          `Each component is a full-bleed square, painted to its edges, its subject over a simple backdrop of its own${validationPass === null ? ' and casting its contact shadow there' : ''}`,
           lean ? '' : briefProse(backdropDescription(output.renderStyle, styleSettings.outline)),
         ]
       : []),
     plan.placement === undefined ? '' : 'Each piece stands in its cell where it would sit over an icon',
-    plan.tint === 'ENGINE_MASK' ? TINT_MASK_RULE : '',
+    colourRule(facts),
     plan.opacity === 'ENGINE_APPLIED'
       ? 'Every component is solid and fully opaque, any glow drawn as hard-edged bands'
       : '',

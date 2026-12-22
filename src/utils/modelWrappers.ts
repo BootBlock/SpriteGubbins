@@ -13,6 +13,12 @@ import {
 import type { SectionNumbers } from './templateEngine.ts';
 
 /**
+ * A target whose prompt is the specification, wrapped. Midjourney is written a brief (`midjourneyBrief`)
+ * and Ideogram a caption (`ideogramCaption`), so neither is one.
+ */
+export type WrappedTargetId = Exclude<TargetModelId, 'MIDJOURNEY' | 'IDEOGRAM'>;
+
+/**
  * Which wrapper each generator gets.
  *
  * Dispatch only — the text every branch returns lives in `modelWrapperText/`, one file per target
@@ -38,12 +44,6 @@ import type { SectionNumbers } from './templateEngine.ts';
  * compile error here until it is answered. That is deliberate: the failure this pairing is most
  * prone to is a model offered in the dropdown whose prompt is silently unwrapped.
  */
-/**
- * A target whose prompt is the specification, wrapped. Midjourney is written a brief (`midjourneyBrief`)
- * and Ideogram a caption (`ideogramCaption`), so neither is one.
- */
-export type WrappedTargetId = Exclude<TargetModelId, 'MIDJOURNEY' | 'IDEOGRAM'>;
-
 export function wrapForModel(
   prompt: string,
   target: WrappedTargetId,
@@ -52,9 +52,8 @@ export function wrapForModel(
     /**
      * Whether this sheet's components are lettering, from `LETTERING_IS_A_COMPONENT`.
      *
-     * Three wrappers read it, where `frameIsAComponent` above is read by one, and for that option's
-     * reason: `text`, `labels` and `captions` are things to avoid on twelve categories and the
-     * subject itself on the thirteenth, and no negative channel can express the difference. It is
+     * The two negative blocks read it: `text`, `labels` and `captions` are things to avoid on twelve
+     * categories and the subject itself on the thirteenth, and no negative channel can express the difference. It is
      * passed rather than derived here so this file stays dispatch and knows nothing about categories.
      */
     readonly letteringIsAComponent: boolean;
@@ -63,7 +62,7 @@ export function wrapForModel(
      * `RENDER_STYLE_SURFACE`.
      *
      * Every target that speaks about edges and gradients reads it — Flux positively, because it
-     * discards a negative prompt, and Midjourney, Stable Diffusion and Qwen as negations. Each of
+     * discards a negative prompt, and Stable Diffusion and Qwen as negations. Each of
      * them stated the pixel-art rules as a fixed string until this was passed, so on the eight other
      * styles the wrapper contradicted section 2 of the prompt it was wrapping.
      */
@@ -80,8 +79,8 @@ export function wrapForModel(
     /**
      * What this category's assembled-whole failure is called, from `CATEGORY_ASSEMBLY`.
      *
-     * The three targets with a negative channel read it — Stable Diffusion and Qwen as the run opening
-     * their negative blocks, and Midjourney as the first entries of `--no` (audit finding T2). They stated it in a figure's vocabulary on every category until this was passed, so the
+     * Stable Diffusion and Qwen read it as the run opening their negative blocks (audit finding T2).
+     * They stated it in a figure's vocabulary on every category until this was passed, so the
      * highest-weighted term on a terrain sheet named a subject that sheet cannot contain.
      */
     readonly assembly: CategoryAssembly;
@@ -147,14 +146,12 @@ export function wrapForModel(
      * term over the field behind every subject, which is the backdrop the sheet asks for (R13 of
      * `docs/todo/done/icon-catalogue.md`). Neither channel can say "between the components only", so the term
      * comes out there; section 0 still states the uniform gutters. `scene background` stays, because a
-     * backdrop is never a scene. Midjourney's `--no` carries only the style's surface terms
-     * (`smooth gradients` among them on the flat and pixel styles, which `backdropDescription` forbids
-     * the backdrop too), never `gradient background`, and Flux's leading sentence names no gradient.
+     * backdrop is never a scene. Flux's leading sentence names no gradient.
      *
-     * **Read by Midjourney as well, for the shadow.** Section 7 of that sheet asks for the contact
-     * shadow a subject casts on the backdrop inside its square, so no wrapper negates a shadow cast
-     * there: Qwen's `cast shadow` and `contact shadow`, Stable Diffusion's `floor shadow` and
-     * Midjourney's `cast shadow` come out (audit finding P12). A shadow outside the square stays
+     * **The two blocks read it for the shadow as well.** Section 7 of that sheet asks for the contact
+     * shadow a subject casts on the backdrop inside its square, so neither negates a shadow cast
+     * there: Qwen's `cast shadow` and `contact shadow` and Stable Diffusion's `floor shadow` come out
+     * (audit finding P12). A shadow outside the square stays
      * negated wherever a channel can name it without the bare word, which is `drop shadow` in the two
      * negative blocks, and each wrapper's own docblock says why.
      *

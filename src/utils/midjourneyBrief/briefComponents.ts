@@ -1,4 +1,5 @@
 import type { InventoryItem } from '../../types/inventoryItem.ts';
+import { withoutFacings } from '../withoutFacings.ts';
 import type { ComponentDetail } from './briefDetail.ts';
 import { briefProse } from './briefProse.ts';
 
@@ -54,13 +55,14 @@ function ungroupedLine(item: InventoryItem, detail: ComponentDetail): string {
   if (inViews) return `${inViewsName(item)}, ${perView(item)} in each view`;
   // The reader's own words, whole at every length. Only the multiplier is the app's.
   if (!item.authored) return item.description.replace(/ ×1$/, '');
+  if (item.ownLook) return item.description.replace(/ ×1(?!\d)/, '').replace(' — ', ': ');
   return counted(shortened(briefProse(item.description), detail), item.count);
 }
 
 /** What a line drawn at every facing draws. The camera's sentences list the facings once for the sheet. */
 function inViewsName({ authored, description }: InventoryItem): string {
   if (!authored) return description.replace(/ ×\d+(?:: [^:]*)?$/, '');
-  return briefProse(description).replace(/(?:: [^:]*|, at each of the yaws .*)$/, '');
+  return withoutFacings(briefProse(description));
 }
 
 function perView({ count, facings }: InventoryItem): string {

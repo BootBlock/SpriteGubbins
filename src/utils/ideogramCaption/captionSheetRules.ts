@@ -1,6 +1,6 @@
 import { isPlanView } from '../../constants/promptText/index.ts';
 import type { OutputConfig } from '../../types/output.ts';
-import { jointCapRule, ownSideRule, POSED_JOINTS_RULE, TINT_MASK_RULE } from '../componentRules.ts';
+import { colourRule, jointCapRule, ownSideRule, POSED_JOINTS_RULE } from '../componentRules.ts';
 import { groupRules } from '../groupRules.ts';
 import type { SheetFacts } from '../promptFacts.ts';
 import { captionProse } from './captionProse.ts';
@@ -14,7 +14,7 @@ export function captionSheetRules(output: OutputConfig, facts: SheetFacts): read
       : 'Each component is one complete drawing of its own',
     scaleRule(facts),
     ...groupRules(facts, captionProse),
-    plan.tint === 'ENGINE_MASK' ? TINT_MASK_RULE : '',
+    colourRule(facts),
     plan.opacity === 'ENGINE_APPLIED'
       ? 'Every component is solid and fully opaque, a glow or a halo drawn as two or three hard-edged bands'
       : '',

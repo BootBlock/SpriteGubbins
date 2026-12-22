@@ -1,8 +1,8 @@
 import type { InventoryItem } from '../../types/inventoryItem.ts';
 import { capitalised } from '../capitalised.ts';
-import { captionProse } from './captionProse.ts';
-import { componentGloss, withoutTally } from './componentGloss.ts';
+import { componentGloss, lineOf, withoutTally } from './componentGloss.ts';
 import { facingPhrase } from '../facingPhrase.ts';
+import { withoutFacings } from '../withoutFacings.ts';
 
 /** One component in words: what it is, which no budget may take away, and what more is known of it. */
 export interface CaptionComponent {
@@ -19,9 +19,15 @@ export function captionComponents(
     item.slots.map((slot, index) => {
       const facing = item.slotFacings[index] ?? null;
       if (facing !== null) return turned(item, index, facingPhrase(facing, planView));
-      return item.count === 1 ? single(item) : oneOfSeveral(item, slot, index);
+      const component = item.count === 1 ? single(item) : oneOfSeveral(item, slot, index);
+      return item.ownLook ? uncut(component) : component;
     }),
   );
+}
+
+/** A component the reader described: its detail joins the name, because the budget cuts only the app's words. */
+function uncut({ name, detail }: CaptionComponent): CaptionComponent {
+  return { name: detail === '' ? name : `${name} — ${detail}`, detail: '' };
 }
 
 /** One facing of a line drawn at several. The line names the facings, which the phrase replaces. */
@@ -29,7 +35,7 @@ function turned(item: InventoryItem, index: number, facing: string): CaptionComp
   const facings = item.facings === 'run' ? 1 : item.facings.length;
   const copies = item.count / facings;
   const line = lineOf(item);
-  const subject = untallied(item, line.replace(/(?:: [^:]*|, at each of the yaws .*)$/, ''));
+  const subject = untallied(item, withoutFacings(line));
   // `viewsOf` names its line in the plural and `atEachYaw` in the singular, and only one is drawn here.
   const plural = item.authored && line.includes(': ');
   const copy = copies > 1 ? `, ${String((index % copies) + 1)} of ${String(copies)}` : '';
@@ -55,11 +61,6 @@ function oneOfSeveral(item: InventoryItem, slot: string, index: number): Caption
   }
   const name = item.parts.length > 0 ? spoken(slot) : `${spoken(item.label)}, ${place}`;
   return { name: capitalised(name), detail: componentGloss(item, index, name) };
-}
-
-/** The line as written: the reader's own words stay theirs, and the app's lose their markup. */
-function lineOf(item: InventoryItem): string {
-  return item.authored ? captionProse(item.description) : item.description;
 }
 
 /** `text` without its multiplier. On the reader's own line only the one the app wrote at its end goes. */

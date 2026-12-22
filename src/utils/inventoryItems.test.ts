@@ -136,6 +136,7 @@ describe('the facing of each component', () => {
         label: 'arm',
         description: 'Arm',
         authored: true,
+        ownLook: false,
         parts: ['upper-arm', 'lower-arm'],
         count: 2,
         slots: ['upper-arm', 'lower-arm'],
@@ -173,6 +174,7 @@ describe('the facing of each component', () => {
         label: 'demon-horn',
         description: 'Demon Horn ×2: south, right side',
         authored: false,
+        ownLook: false,
         parts: [],
         count: 4,
         slots: [
@@ -190,6 +192,7 @@ describe('the facing of each component', () => {
         label: 'component-7',
         description: '尻尾 ×1: south, right side',
         authored: false,
+        ownLook: false,
         parts: [],
         count: 2,
         slots: ['component-7', 'component-8'],

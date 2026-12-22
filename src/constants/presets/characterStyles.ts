@@ -164,8 +164,8 @@ export const CHARACTER_STYLE_PRESETS: readonly PresetArchetype[] = [
       directionalMode: 'SINGLE_DIRECTION_POSE_LIBRARY',
       directions: 'SINGLE_FRONT',
       aspectRatio: 'SQUARE_1_1',
-      // A diffusion endpoint suits an illustrated single pass, and this one publishes no prompt
-      // ceiling. Stable Diffusion would have been the obvious pick and is the wrong one: its
+      // A diffusion endpoint suits an illustrated single pass, and this one is written a
+      // brief that fits its 4,096 characters. Stable Diffusion would have been the obvious pick and is the wrong one: its
       // documented context is CLIP's 77 tokens, so a preset naming it arrives thirty times over
       // budget and the only thing the card does on load is raise a warning.
       targetModel: 'MIDJOURNEY',

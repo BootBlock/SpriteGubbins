@@ -1,4 +1,5 @@
 import { partitionEntries } from '../../constants/promptText/index.ts';
+import { channelLevels } from '../channelLevels.ts';
 import { paletteLimits } from '../paletteLimits.ts';
 import type { SheetFacts } from '../promptFacts.ts';
 
@@ -22,7 +23,7 @@ export function briefPalette(
   const closing = paletteLimits(palette, keyColor);
 
   if (palette.space.kind === 'CHANNEL_DEPTH') {
-    const levels = 2 ** palette.space.bitsPerChannel;
+    const levels = channelLevels(palette.space.bitsPerChannel).length;
     return `Every colour is one ${palette.name} can show, at ${String(levels)} levels each of red, green and blue${closing}`;
   }
   const { offered } = partitionEntries(palette.space.entries, keyColor);

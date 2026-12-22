@@ -1872,8 +1872,8 @@ Emit unmodified. Correct for a conversational model, and the only target that ca
 > `[template]` above no longer applies to this target. `midjourneyBrief` writes a description of the
 > sheet from the same resolved facts: the medium, the exact count and the key colour first, then the
 > subject, one line for each component, the camera, the style and size, the rules, and the flags. Where
-> a brief is longer than 4,096 characters, its component lines are written shorter, in four steps, and
-> the count and every component stay. The reader's own words are never cut. The flags are now
+> a brief is longer than 4,096 characters, its sheet-wide sentences are cut first and then its component
+> lines, in four steps in all, and the count and every component stay. The reader's own words are never cut. The flags are now
 > `--v 9 --raw --thinking --hd --s 50` and the `--no` list, which also takes the reader's own
 > exclusions where each names a plain thing. Each rule of the list above still applies, and
 > `cast shadow` now leaves wherever the sheet asks for a shadow. Nothing here was tried on Midjourney:
@@ -2231,8 +2231,8 @@ reassuring tick, and why a figure is only ever added with a source beside it.
 
 > **Corrected on 22 December 2026 — the `MIDJOURNEY` row.** It is now **4,096 characters**: “In V9
 > this limit was increased to 4,096 characters”, on the Prompt Basics page, which says a longer text
-> prompt is “automatically shortened and reworded”. The brief this target is written always fits,
-> unless the reader's own fields alone are longer.
+> prompt is “automatically shortened and reworded”. The brief this target is written is shortened
+> to fit, except where the reader's own fields, which are never cut, leave too little room.
 
 Two of these took a second pass to get right, which is the point of writing the source beside each.
 The Gemini and GPT Image rows were first recorded as "none published" on the strength of the pages

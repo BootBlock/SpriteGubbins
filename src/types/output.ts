@@ -88,9 +88,10 @@ export const ASPECT_RATIOS = ['WIDE_16_9', 'SQUARE_1_1', 'TALL_9_16', 'ULTRAWIDE
 export type AspectRatio = (typeof ASPECT_RATIOS)[number];
 
 /**
- * Which generator the prompt is being written for. Each one gets a different wrapper — a reasoning
- * contract, CLI flags, a negative-prompt block, or a directive prefix — so this changes the shape of
- * the output, not just its wording. `IDEOGRAM` gets no wrapper: its whole prompt is a JSON caption.
+ * Which generator the prompt is being written for. Most get the specification in a wrapper — a
+ * reasoning contract, a negative-prompt block, or a directive prefix — so this changes the shape of the
+ * output, not just its wording. Two get no wrapper: `MIDJOURNEY`'s whole prompt is a brief that ends in
+ * flags, and `IDEOGRAM`'s is a JSON caption.
  *
  * `FLUX` is separate from `STABLE_DIFFUSION` because one wrapper cannot serve both: neither Flux
  * model takes a negative prompt, so SD's negative block would be discarded there.

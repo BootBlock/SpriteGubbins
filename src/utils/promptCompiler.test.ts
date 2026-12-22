@@ -519,14 +519,14 @@ describe('generatePrompt — conditional blocks', () => {
     );
     expect(sol).toContain('## 10. COMPANION COMPONENT MAP');
 
-    // Midjourney returns an image and nothing else, so the section would be an instruction it can
+    // The Images API returns an image and nothing else, so the section would be an instruction it can
     // only drop.
-    const midjourney = generatePrompt(
+    const gptImage = generatePrompt(
       'CHARACTER',
       SUBJECT,
-      withOutput({ emitComponentMap: true, targetModel: 'MIDJOURNEY' }),
+      withOutput({ emitComponentMap: true, targetModel: 'GPT_IMAGE' }),
     );
-    expect(midjourney).not.toContain('COMPANION COMPONENT MAP');
+    expect(gptImage).not.toContain('COMPANION COMPONENT MAP');
   });
 
   it('passes marker-shaped user text through instead of throwing', () => {
@@ -735,7 +735,6 @@ describe('generatePrompt — section 0’s category tripwire, per target', () =>
     for (const target of [
       'SEEDREAM',
       'QWEN_IMAGE',
-      'MIDJOURNEY',
       'STABLE_DIFFUSION',
       'FLUX',
       'FLUX_API',
@@ -1326,12 +1325,12 @@ describe('generatePrompt — the adherence report', () => {
     );
     expect(seedream).not.toContain('ADHERENCE REPORT');
 
-    const midjourney = generatePrompt(
+    const gptImage = generatePrompt(
       'CHARACTER',
       SUBJECT,
-      withOutput({ emitPromptFeedback: true, targetModel: 'MIDJOURNEY' }),
+      withOutput({ emitPromptFeedback: true, targetModel: 'GPT_IMAGE' }),
     );
-    expect(midjourney).not.toContain('ADHERENCE REPORT');
+    expect(gptImage).not.toContain('ADHERENCE REPORT');
   });
 
   it('numbers itself by what precedes it, so the sections never skip a number', () => {
@@ -3356,14 +3355,7 @@ describe('generatePrompt — the self-audit, per target', () => {
   });
 
   it('drops the audit for every single-pass image endpoint', () => {
-    for (const target of [
-      'QWEN_IMAGE',
-      'MIDJOURNEY',
-      'STABLE_DIFFUSION',
-      'FLUX',
-      'FLUX_API',
-      'GPT_IMAGE',
-    ] as const) {
+    for (const target of ['QWEN_IMAGE', 'STABLE_DIFFUSION', 'FLUX', 'FLUX_API', 'GPT_IMAGE'] as const) {
       const prompt = generatePrompt('CHARACTER', SUBJECT, withOutput({ targetModel: target }));
       for (const marker of AUDIT_MARKERS) {
         expect(prompt, `${target} should not carry "${marker}"`).not.toContain(marker);

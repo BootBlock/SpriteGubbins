@@ -62,7 +62,7 @@ function briefAt(
   facts: SheetFacts,
   { components, lean }: BriefDetail,
 ): string {
-  const { plan, styleSettings } = facts;
+  const { plan, styleSettings, validationPass } = facts;
   const lock = output.identityLock.trim();
   const body = [
     opening(category, output, facts),
@@ -77,9 +77,9 @@ function briefAt(
   const frameIsAComponent = FRAME_IS_A_COMPONENT[category] || plan.frames === 'DRAWN';
   const letteringIsAComponent = LETTERING_IS_A_COMPONENT[category];
   // A shadow is on the sheet where a key light puts one on every form, and where a full-bleed square's
-  // subject casts one on its own backdrop.
+  // subject casts one on its own backdrop. A validation pass casts none there.
   const shadowIsDrawn =
-    plan.backdrop === 'OWN_SQUARE' ||
+    (plan.backdrop === 'OWN_SQUARE' && validationPass === null) ||
     (styleSettings.lighting !== null && LIGHTING_HAS_KEY[styleSettings.lighting]);
   const { negatives, stated } = readerExclusions(subject.exclusions, body.join('\n'), [
     'background',

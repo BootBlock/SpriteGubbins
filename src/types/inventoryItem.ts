@@ -22,6 +22,8 @@ export interface InventoryItem {
    * sheets list the reader's pieces among the plan's entries (`ComponentGroup.additional`).
    */
   readonly authored: boolean;
+  /** Whether an authored line holds a look the reader wrote (`ComponentEntry.ownLook`), and so is never cut. */
+  readonly ownLook: boolean;
   /** The line's own names for its components, or empty where it states none. */
   readonly parts: readonly string[];
   readonly count: number;

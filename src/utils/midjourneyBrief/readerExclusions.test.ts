@@ -20,6 +20,13 @@ describe('readerExclusions', () => {
     });
   });
 
+  it.each(['No capes, and no quivers', 'No capes and no quivers', 'Avoid capes, avoid quivers'])(
+    'splits “%s” into two bans, neither with its “no” still on',
+    (exclusions) => {
+      expect(readerExclusions(exclusions, '', [])).toEqual({ negatives: ['capes', 'quivers'], stated: [] });
+    },
+  );
+
   it('splits a list inside one ban at its commas and at “and” and “or”', () => {
     expect(readerExclusions('No driver, pilot or crew', '', []).negatives).toEqual([
       'driver',

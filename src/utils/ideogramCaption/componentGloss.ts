@@ -7,6 +7,11 @@ const FILLER = new Set(['and', 'the', 'one', 'its', 'then', 'with', 'primary', '
 const words = (text: string): readonly string[] =>
   (text.toLowerCase().match(/[\p{L}]{3,}/gu) ?? []).filter((word) => !FILLER.has(word));
 
+/** The line as written: a line that holds the reader's own words stays theirs, and the app's lose their markup. */
+export function lineOf({ authored, ownLook, description }: InventoryItem): string {
+  return authored && !ownLook ? captionProse(description) : description;
+}
+
 /** An inventory line with its multipliers taken off, since a caption draws one component per element. */
 export function withoutTally(text: string): string {
   return text.replace(/\s*×\d+/g, '').replace(/^\d+ /, '');
@@ -24,7 +29,7 @@ type Gloss = readonly [lead: string, said: string];
  * of the line takes all of it. Its name says which of them it is.
  */
 export function componentGloss(item: InventoryItem, index: number, name: string): string {
-  const line = captionProse(item.description);
+  const line = lineOf(item);
   const known = new Set(words([name, ...item.parts, item.label].join(' ')));
   const isNew = (text: string) => words(text).some((word) => !known.has(word));
   const [lead, said] = ownItem(line, item.count, index) ?? wholeLine(line);

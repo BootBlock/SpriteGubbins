@@ -16,6 +16,7 @@ function item(over: Partial<InventoryItem>): InventoryItem {
     slotFacings: slots.map(() => null),
     kind: 'structure',
     authored: true,
+    ownLook: false,
     group: null,
     facings: 'run',
     ...over,
