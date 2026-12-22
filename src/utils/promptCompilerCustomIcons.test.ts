@@ -168,11 +168,9 @@ describe('an icon of the reader’s own in the compiled prompt', () => {
     expect(slots(subject, 1)).toHaveLength(8);
   });
 
-  it('throws on a citation a hand-built entry carries, which is why intake refuses one', () => {
+  it('writes a citation a hand-built entry carries as the words it is', () => {
     const hostile = { ...RELIC, look: 'a relic [SEC:X]' };
-    expect(() =>
-      generatePrompt('ICON', iconSet([customPick(hostile)]), { ...OUTPUT, sheetIndex: 0 }),
-    ).toThrow(/\[SEC:X\]/);
+    expect(inventory(iconSet([customPick(hostile)]))).toContain('a relic [SEC:X]');
   });
 
   it('never hands the compiler a stored entry citing a section', () => {

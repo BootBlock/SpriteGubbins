@@ -17,6 +17,7 @@ import { promptConditions } from './promptConditions.ts';
 import { statesTileShare } from '../constants/promptText/statesTileShare.ts';
 import { sheetFacts } from './promptFacts.ts';
 import { promptValues } from './promptValues.ts';
+import { holdTypedText, releaseTypedText } from './typedText.ts';
 import {
   applyConditionals,
   applyNumbering,
@@ -45,9 +46,13 @@ import {
  */
 export function generatePrompt(
   category: SubjectCategory,
-  subject: SubjectDefinition,
-  output: OutputConfig,
+  typedSubject: SubjectDefinition,
+  typedOutput: OutputConfig,
 ): string {
+  // Everything the reader typed, held clear of the markers every phase below reads — see `typedText.ts`.
+  const subject = holdTypedText(typedSubject);
+  const output = holdTypedText(typedOutput);
+
   // What this configuration is a sheet of, resolved once — see `promptFacts.ts` for why almost
   // nothing below reads a stored field directly.
   const facts = sheetFacts(category, subject, output);
@@ -80,7 +85,7 @@ export function generatePrompt(
   assertBlocksResolved(resolved);
   const prompt = substitute(resolved, values);
 
-  return wrapForModel(prompt, output.targetModel, {
+  const wrapped = wrapForModel(prompt, output.targetModel, {
     aspectRatio: facts.aspectRatio,
     backgroundKeyDescription: BACKGROUND_KEY_TEXT[facts.backgroundKey],
     // A category whose every sheet draws a frame, or this sheet's own declaration (audit finding T2).
@@ -113,4 +118,5 @@ export function generatePrompt(
     // wrapper naming a section cannot come to name a different one than the prose does.
     sectionNumbers: numbers,
   });
+  return releaseTypedText(wrapped);
 }
