@@ -59,7 +59,7 @@ export interface ValidationPass {
  */
 export interface RenderStyleSurface {
   /**
-   * How every part is drawn, as a clause completing "Every part is drawn …".
+   * How every component is drawn, as a clause completing "Each one is drawn …".
    *
    * Lower case, no closing full stop, and built from the style's own section 2 wording — this is a
    * restatement of that line for a target that will not read as far as section 2, not a second

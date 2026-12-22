@@ -319,6 +319,13 @@ describe('projectionDigest', () => {
     );
   });
 
+  it('carries no elevation for an oblique drawing, which has none', () => {
+    const digest = projectionDigest('CHARACTER', standardSubject(), withOutput({ projection: 'OBLIQUE_45' }));
+
+    expect(digest).toContain('OBLIQUE_45');
+    expect(digest).not.toContain('°');
+  });
+
   it('names the primary facing only when the mode splits into runs', () => {
     // `CUTOUT_RIG_SINGLE_DIRECTION` covers one facing at a time over a set naming three, which is
     // exactly when `ProjectionFields` shows the facing control.

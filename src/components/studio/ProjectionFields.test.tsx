@@ -64,6 +64,20 @@ describe('ProjectionFields', () => {
     expect(useOutputStore.getState().output.cameraElevation).toBe(90);
   });
 
+  it('shows no elevation field for an oblique drawing, and brings it back with the next camera', () => {
+    render(<ProjectionFields />);
+    const choose = (value: string) => {
+      act(() => {
+        fireEvent.change(screen.getByRole('combobox', { name: 'Projection' }), { target: { value } });
+      });
+    };
+
+    choose('OBLIQUE_45');
+    expect(screen.queryByRole('spinbutton', { name: ELEVATION })).toBeNull();
+    choose('DIMETRIC_2_1');
+    expect(elevation()).toHaveValue(30);
+  });
+
   it('offers a category only the cameras its subject can be drawn under', () => {
     // A widget is composited onto the screen rather than photographed in a world, so INTERFACE is
     // offered `ORTHOGRAPHIC_FRONT` alone — and a stored camera it cannot honour shows resolved,

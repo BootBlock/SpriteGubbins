@@ -40,7 +40,7 @@ interface NumberFieldProps {
  * never went through a control at all and so has had nothing check its step either.
  *
  * `disabledReason` is a string for the reason `CheckboxField` gives: a greyed-out control says
- * nothing about why. The camera elevation is fixed by six of the seven projections and free under
+ * nothing about why. The camera elevation is fixed by five of the seven projections and free under
  * the seventh, so *which* setting has taken the number over is the whole of what a reader needs.
  */
 export function NumberField({

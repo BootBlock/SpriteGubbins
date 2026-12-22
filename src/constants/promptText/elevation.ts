@@ -20,7 +20,7 @@ import { DEFAULT_CAMERA_ELEVATIONS } from './camera.ts';
  * top **and** the camera-facing vertical surfaces of forms are visible" is true of every elevation
  * strictly between the horizon and the vertical and of neither extreme, so that projection carries a
  * range. Every other option **is** a camera geometry: directly overhead is 90° and nothing else, a
- * flat elevation has no elevation to speak of, and an axonometric projection is defined by the angle
+ * flat elevation is seen from 0°, and an axonometric projection is defined by the angle
  * it is drawn at — asking for an isometric at 40° is asking for a projection that is not isometric.
  * Those take the elevation the projection already implies, which is the one
  * {@link DEFAULT_CAMERA_ELEVATIONS} writes down, so the two cannot drift apart.
@@ -46,6 +46,18 @@ export function resolveCameraElevation(projection: Projection, cameraElevation: 
   const { min, max } = cameraElevationRange(projection);
   if (!Number.isFinite(cameraElevation)) return min;
   return Math.min(Math.max(cameraElevation, min), max);
+}
+
+/**
+ * Whether this projection has a camera elevation at all, and so whether section 3 states one and the
+ * studio shows the field (issue #409).
+ *
+ * `OBLIQUE_45` alone has none. Its description promises a front face undistorted and depth running off
+ * at 45°, and a prompt that put “0° above the horizon” beneath it named the one camera that sees
+ * neither the top nor the side it had just asked for.
+ */
+export function statesCameraElevation(projection: Projection): boolean {
+  return projection !== 'OBLIQUE_45';
 }
 
 /** Straight up. Above the horizon, in degrees. */

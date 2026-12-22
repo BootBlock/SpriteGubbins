@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { defaultSubjectFor } from '../constants/categories/index.ts';
-import { MIDJOURNEY_VERSION } from '../constants/models.ts';
+import { MIDJOURNEY_VERSION, TARGET_MODELS } from '../constants/models.ts';
 import { DEFAULT_OUTPUT_CONFIG } from '../constants/output/index.ts';
 import { DEFAULT_PRESET, PRESETS } from '../constants/presets/index.ts';
 import {
@@ -14,7 +14,7 @@ import {
   RIG_GEOMETRY_HEADING,
   SCOPE_AND_PRECEDENCE_HEADING,
 } from '../constants/promptTemplate.ts';
-import { TARGET_MODEL_IDS } from '../types/output.ts';
+import { LIGHTING_MODELS, TARGET_MODEL_IDS } from '../types/output.ts';
 import type { IconLook } from '../types/iconRoster.ts';
 import type { OutputConfig, TargetModelId } from '../types/output.ts';
 import { RENDER_STYLES } from '../types/rendering.ts';
@@ -212,7 +212,9 @@ describe('wrapForModel', () => {
     // Black Forest Labs' word-order guidance decides it for the hosted tier.
     for (const targetModel of ['FLUX', 'FLUX_API'] as const) {
       const prompt = generatePrompt('CHARACTER', SUBJECT, withOutput({ targetModel }));
-      expect(prompt.startsWith('The sheet shows only disconnected individual parts'), targetModel).toBe(true);
+      expect(prompt.startsWith('The sheet shows only disconnected individual components'), targetModel).toBe(
+        true,
+      );
     }
   });
 
@@ -735,24 +737,24 @@ describe('what a wrapper says about the surface', () => {
     for (const renderStyle of RENDER_STYLES) {
       const prompt = generatePrompt('CHARACTER', SUBJECT, withOutput({ targetModel: 'FLUX', renderStyle }));
       expect(prompt, renderStyle).toContain(
-        `Every part is drawn ${RENDER_STYLE_SURFACE[renderStyle].statement}.`,
+        `Each one is drawn ${RENDER_STYLE_SURFACE[renderStyle].statement}.`,
       );
       // Ahead of the specification, which is the whole reason the statement is here.
-      expect(prompt.indexOf('Every part is drawn'), renderStyle).toBeLessThan(prompt.indexOf(SPECIFICATION));
+      expect(prompt.indexOf('Each one is drawn'), renderStyle).toBeLessThan(prompt.indexOf(SPECIFICATION));
     }
   });
 
   it('keeps Midjourney’s two unqualified terms off the style that requires them', () => {
     // `--no shadow` and `--no gradient` are the same defect in the fourth wrapper: bare, they take
     // the form shadow and the material shading `RENDERED_3D` asks for. `shadow` qualifies to the
-    // placement section 0 forbids; `gradient` cannot, because the qualifier it needs is the one word
+    // placement section 0 forbids, and comes out altogether where a key light puts a shadow on the
+    // form, because the entry may be read word by word (issue #411); `gradient` cannot, because the qualifier it needs is the one word
     // this list may never carry — so it becomes the style's own claim or nothing.
     expect(negatedByMidjourney('RENDERED_3D')).toEqual([
       'assembled character',
       'posed figure',
       'text',
       'labels',
-      'cast shadow',
       'frame',
       'border',
     ]);
@@ -770,6 +772,24 @@ describe('what a wrapper says about the surface', () => {
     ]);
   });
 
+  it('has Midjourney negate a shadow only where no key light casts one on the form', () => {
+    // Any style that is offered an unlit or evenly lit sheet, once under each lighting model.
+    for (const renderStyle of ['PIXEL_ART', 'PAINTED_2D', 'VECTOR_FLAT', 'HAND_DRAWN_INK'] as const) {
+      for (const lightingModel of LIGHTING_MODELS) {
+        const prompt = generatePrompt(
+          'CHARACTER',
+          SUBJECT,
+          withOutput({ targetModel: 'MIDJOURNEY', renderStyle, lightingModel }),
+        );
+        expect(/--no [^\n]*shadow/.test(prompt), `${renderStyle} / ${lightingModel}`).toBe(
+          lightingModel !== 'ISOMETRIC_TOP_LEFT',
+        );
+        // The ban itself is stated in the prompt body under every light.
+        expect(prompt, `${renderStyle} / ${lightingModel}`).toContain('All shadows: cast, contact, drop');
+      }
+    }
+  });
+
   it('keeps the background out of Midjourney’s negatives, whole or word by word', () => {
     // **Named for the one thing it asserts**, which is narrower than the rule it enforces. A previous
     // name here said the list was read "as one whole entry, as `--no` is documented to", which is the
@@ -777,7 +797,7 @@ describe('what a wrapper says about the surface', () => {
     // entry is safe read word by word, which the comment below denies in as many words and which
     // nothing here checks. What is actually asserted is that `shadow`, `gradient` and any entry
     // carrying `background` stay out — the unrecoverable case — plus that `cast shadow` survives as
-    // one entry.
+    // one entry on every style that is not lit by a key light of its own.
     //
     // What this pins is the standing rule of the list rather than a reading of the flag. Midjourney's
     // Version chart marks Multi-Prompting unavailable under V8.1 and V8.2, which is the column
@@ -793,12 +813,13 @@ describe('what a wrapper says about the surface', () => {
     // per-configuration sources — the style's surface terms and the frame gate either side of it —
     // and each of the rules below is a claim about the whole configuration space rather than about
     // the default one.
+    const KEY_LIT: readonly RenderStyle[] = ['CEL_SHADED', 'RENDERED_3D', 'LOW_POLY_3D', 'CLAY_RENDER'];
     for (const category of SUBJECT_CATEGORIES) {
       for (const renderStyle of RENDER_STYLES) {
         const entries = negatedByMidjourney(renderStyle, category);
         const where = `${category} / ${renderStyle}`;
 
-        expect(entries, where).toContain('cast shadow');
+        expect(entries.includes('cast shadow'), where).toBe(!KEY_LIT.includes(renderStyle));
         expect(entries, where).not.toContain('shadow');
         expect(entries, where).not.toContain('gradient');
         // The standing rule of this list, which no configuration may reach around: the sheet is
@@ -909,7 +930,9 @@ describe('what a wrapper says about the assembled whole', () => {
       withOutput({ targetModel: 'FLUX', sheetIndex: sweptSheetOf(category) }),
     );
     const lettering = LETTERING_IS_A_COMPONENT[category];
-    expect(flux.startsWith('The sheet shows only disconnected individual parts on a'), category).toBe(true);
+    expect(flux.startsWith('The sheet shows only disconnected individual components on a'), category).toBe(
+      true,
+    );
     expect(flux, category).toContain(
       lettering ? `no cast shadow and ${statement}.` : `no cast shadow, no text, and ${statement}.`,
     );
@@ -946,6 +969,25 @@ describe('what a wrapper says about the assembled whole', () => {
         category,
       ).toEqual([...CATEGORY_ASSEMBLY[category].negatives]);
     }
+  });
+
+  it('has each target’s description name the list its wrapper appends', () => {
+    // Stable Diffusion's said the weight went to an assembled figure and to shadows, and Midjourney's
+    // listed every flag but `--no` (issue #404).
+    const describes = (id: TargetModelId): string =>
+      TARGET_MODELS.find((model) => model.id === id)?.description ?? '';
+    const [weighted, plain = ''] = describes('STABLE_DIFFUSION').split(', and lists ');
+    const terms = SUBJECT_CATEGORIES.flatMap((category) => CATEGORY_ASSEMBLY[category].negatives);
+    const examples = /such as an? (.+) or an? (.+)$/.exec(weighted ?? '')?.slice(1) ?? [];
+
+    expect(examples).toHaveLength(2);
+    for (const example of examples) expect(terms).toContain(example);
+    expect(weighted).not.toContain('shadow');
+    expect(plain).toMatch(/^shadows .*at normal weight/);
+
+    const midjourney = generatePrompt('CHARACTER', SUBJECT, withOutput({ targetModel: 'MIDJOURNEY' }));
+    expect(midjourney).toContain(' --no ');
+    expect(describes('MIDJOURNEY')).toContain('--no list');
   });
 
   it('keeps the figure vocabulary on the two categories that have a figure', () => {
@@ -1035,6 +1077,94 @@ describe('what a wrapper says about text', () => {
     );
     expect(flux.includes('no cast shadow, no text,'), `FLUX / ${category}`).toBe(!lettering);
   });
+});
+
+/**
+ * Flux's leading sentences against section 4's guard (issue #408). They called every sheet “only
+ * disconnected individual parts”, on the one tier that never reaches the guard saying otherwise.
+ */
+describe('what Flux says the components are', () => {
+  /** The class each default sheet's guard opens with, written out so an emptied claim fails here. */
+  const CLASSES: Readonly<Partial<Record<SubjectCategory, string>>> = {
+    CHARACTER: 'character anatomy',
+    VEHICLE: 'this one vehicle, drawn whole',
+    OBJECT: 'this one object, drawn whole',
+    EFFECT: 'one frame of this one effect’s sequence',
+    PORTRAIT: 'one expression of this one person’s portrait',
+    TERRAIN: 'a ground tile',
+    FONT: 'one character of this one font',
+  };
+  const lead = (prompt: string): string => prompt.slice(0, prompt.indexOf(SPECIFICATION));
+
+  it.each(SUBJECT_CATEGORIES)('names %s’s own class, as the guard does, and never “parts”', (category) => {
+    for (const targetModel of ['FLUX', 'FLUX_API'] as const) {
+      const prompt = generatePrompt(category, defaultSubjectFor(category), withOutput({ targetModel }));
+      const claim = /Every component is (.+?)\. Each one is drawn /.exec(lead(prompt))?.[1];
+
+      expect(claim, targetModel).toBeDefined();
+      expect(claim, targetModel).toContain(CLASSES[category] ?? '');
+      expect(prompt, targetModel).toContain(`Every entry below is ${claim ?? ''}`);
+      expect(lead(prompt), targetModel).not.toContain('individual parts');
+    }
+  });
+
+  it('makes the exemption the guard makes for the pieces the subject named', () => {
+    const subject = { ...defaultSubjectFor('CREATURE'), additional_anatomy: 'Sensor Vane ×2' };
+    const prompt = generatePrompt('CREATURE', subject, withOutput({ targetModel: 'FLUX' }));
+
+    expect(lead(prompt)).toMatch(/Every component is creature anatomy, apart from the pieces named under /);
+  });
+
+  it('stays inside the ceiling the open weights stop at, with the style in it', () => {
+    for (const category of SUBJECT_CATEGORIES) {
+      const prompt = generatePrompt(
+        category,
+        { ...defaultSubjectFor(category), additional_anatomy: 'Sensor Vane ×2' },
+        withOutput({ targetModel: 'FLUX' }),
+      );
+      expect(estimateTokens(lead(prompt)), category).toBeLessThan(128);
+    }
+  });
+});
+
+/**
+ * The setting terms against the sheets whose components are the setting (issue #407). The expected
+ * categories are written out rather than read from `SETTING_COMPONENTS`, so a wrong record fails here.
+ */
+describe('what a negative block says about the setting', () => {
+  const BACKDROP = ['gradient background', 'scene background'];
+  const TERMS = {
+    QWEN_IMAGE: { backdrop: BACKDROP, ground: ['ground plane'], crop: ['cropped components'] },
+    STABLE_DIFFUSION: { backdrop: BACKDROP, ground: [], crop: ['cropped'] },
+  } as const;
+  const DRAWN_BY: Readonly<Record<'backdrop' | 'ground' | 'crop', readonly SubjectCategory[]>> = {
+    backdrop: ['BACKGROUND'],
+    ground: ['BUILDING', 'TERRAIN', 'BACKGROUND'],
+    crop: ['PORTRAIT'],
+  };
+
+  it.each(SUBJECT_CATEGORIES)(
+    'negates no part of the setting that %s draws, and every other part',
+    (category) => {
+      for (const targetModel of ['QWEN_IMAGE', 'STABLE_DIFFUSION'] as const) {
+        const prompt = generatePrompt(
+          category,
+          defaultSubjectFor(category),
+          withOutput({ targetModel, sheetIndex: sweptSheetOf(category) }),
+        );
+        const block = /^(?:Negative prompt|negative_prompt): (.+)$/m.exec(prompt)?.[1] ?? '';
+        const entries = block.replace(/\.$/, '').split(', ');
+
+        for (const part of ['backdrop', 'ground', 'crop'] as const) {
+          for (const term of TERMS[targetModel][part]) {
+            expect(entries.includes(term), `${targetModel} / ${category} / ${term}`).toBe(
+              !DRAWN_BY[part].includes(category),
+            );
+          }
+        }
+      }
+    },
+  );
 });
 
 describe('what a wrapper says about a shadow on a full-bleed square', () => {
