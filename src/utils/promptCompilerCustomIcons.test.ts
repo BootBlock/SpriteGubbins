@@ -178,9 +178,10 @@ describe('an icon of the reader’s own in the compiled prompt', () => {
       [],
     );
     if (entry === null) throw new Error('the form refused the entry');
-    const text = inventory(iconSet([customPick(entry)]));
-    expect(text).toContain('Relic [SEC:NOPE]');
-    expect(text).toContain('a relic [SEC:SUBJECT]');
+    const subject = iconSet([customPick(entry)]);
+    expect(inventory(subject)).toContain('Relic [SEC:NOPE]');
+    expect(inventory(subject)).toContain('a relic [SEC:SUBJECT]');
+    expect(slots(subject)).toEqual(['relic-sec-nope-on', 'relic-sec-nope-off']);
   });
 
   it('never hands the compiler a stored entry the form would refuse', () => {

@@ -18,7 +18,7 @@ import type { WorkerRequest } from './workerProtocol.ts';
  * The reader's own icons on the SQLite backend: what the backend sends the worker for the session, a
  * history entry, a saved preset, a project's icon library and an imported library pack, read back as
  * the worker's row — written by the row builders the localStorage fallback stores the same table rows
- * with — and a hand-edited entry the compiler would throw on dropped on the way in. What the worker
+ * with — and a hand-edited entry the form would refuse dropped on the way in. What the worker
  * does with each library request is `sqliteRequestsCustomIcons.test.ts`'s.
  *
  * `localStorageBackendCustomIcons.test.ts` holds the same on the other backend.

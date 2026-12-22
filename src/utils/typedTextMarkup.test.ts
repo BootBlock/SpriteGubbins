@@ -24,9 +24,15 @@ const FIELDS: readonly (readonly [string, Typed])[] = [
     key,
     (text) => ({ subject: { [key]: text }, output: {} }),
   ]),
-  ['sockets', (text) => ({ subject: {}, output: { sockets: text } })],
+  [
+    'sockets',
+    (text) => ({ subject: {}, output: { directionalMode: 'CUTOUT_RIG_SINGLE_DIRECTION', sockets: text } }),
+  ],
   ['identityLock', (text) => ({ subject: {}, output: { identityLock: text } })],
-  ['spriteTargetSize', (text) => ({ subject: {}, output: { spriteTargetSize: text } })],
+  [
+    'spriteTargetSize',
+    (text) => ({ subject: {}, output: { resolutionProfile: 'CUSTOM', spriteTargetSize: text } }),
+  ],
   [
     'custom palette name',
     (text) => ({
@@ -71,12 +77,16 @@ function compiled(typed: Typed, text: string, category: SubjectCategory, targetM
   return [0, last].map((sheetIndex) => generatePrompt(category, whole, { ...stored, sheetIndex }));
 }
 
-/** The prompt with markup typed is the prompt with a word typed, the word exchanged for the markup. */
-function expectTyped(typed: Typed, category: SubjectCategory, targetModel: TargetModelId): void {
+/**
+ * The prompt with markup typed is the prompt with a word typed, the word exchanged for the markup.
+ * Answers whether the word reached the prompt at all, since a field no prompt states proves nothing.
+ */
+function expectTyped(typed: Typed, category: SubjectCategory, targetModel: TargetModelId): boolean {
   const plain = compiled(typed, PLAIN, category, targetModel);
   expect(compiled(typed, MARKUP, category, targetModel), `${category} for ${targetModel}`).toStrictEqual(
     plain.map((prompt) => prompt.replaceAll(PLAIN, () => MARKUP)),
   );
+  return plain.some((prompt) => prompt.includes(PLAIN));
 }
 
 const EVERY_SUBJECT_FIELD: Typed = (text) => ({
@@ -88,13 +98,16 @@ describe('text the reader typed', () => {
   it.each(FIELDS)(
     'reaches the prompt as typed, and is never read as template markup: %s',
     (_field, typed) => {
-      for (const category of SUBJECT_CATEGORIES) {
-        expectTyped(typed, category, DEFAULT_OUTPUT_CONFIG.targetModel);
-      }
+      const reached = SUBJECT_CATEGORIES.filter((category) =>
+        expectTyped(typed, category, DEFAULT_OUTPUT_CONFIG.targetModel),
+      );
+      expect(reached, 'the categories whose prompt states the field').not.toEqual([]);
     },
   );
 
   it.each(TARGET_MODELS.map(({ id }) => id))('reaches the prompt %s is given as typed', (targetModel) => {
-    for (const category of SUBJECT_CATEGORIES) expectTyped(EVERY_SUBJECT_FIELD, category, targetModel);
+    for (const category of SUBJECT_CATEGORIES) {
+      expect(expectTyped(EVERY_SUBJECT_FIELD, category, targetModel), category).toBe(true);
+    }
   });
 });

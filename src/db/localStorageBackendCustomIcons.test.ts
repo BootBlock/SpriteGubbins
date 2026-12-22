@@ -12,7 +12,7 @@ import { createMemoryStorage, type WebStorageLike } from './webStorage.ts';
 
 /**
  * The reader's own icons on the localStorage fallback: through the session, the prompt history, a saved
- * preset and the library pack, and a hand-edited entry the compiler would throw on dropped on the way in.
+ * preset and the library pack, and a hand-edited entry the form would refuse dropped on the way in.
  *
  * `sqliteBackendCustomIcons.test.ts` holds the same on the other backend.
  */

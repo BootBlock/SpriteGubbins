@@ -7,7 +7,7 @@ import { libraryPackSize, parseLibraryPack, serialiseLibraryPack } from './libra
 /**
  * Each project's icon library in the library pack: carried out and read back whole, and every entry
  * read in held to the rules the icon form holds a reader to, so a hand-written or hostile pack can put
- * nothing on a roster the compiler would throw on or cut two sprites to one file.
+ * nothing on a roster that breaks its inventory line or cuts two sprites to one file.
  */
 
 const NOW = 5_000;
