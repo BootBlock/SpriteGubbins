@@ -1843,6 +1843,10 @@ Emit unmodified. Correct for a conversational model, and the only target that ca
 > sheet fails as; it now leads with `CATEGORY_ASSEMBLY`'s terms, as the Stable Diffusion and Qwen
 > blocks do, every word of which is already held clear of what the category's sheets ask for.
 
+> **Corrected again — `cast shadow` comes out of `--no` under a key light** (issue #411). Read word by
+> word the entry is a bare `shadow`, and the key light is what makes §2 ask for shadow bands, graded
+> form shadow or a style's own shading. §0 and §8 state the ban on a cast shadow whatever the light.
+
 ### `STABLE_DIFFUSION` (SD 1.5 / SDXL)
 ```
 [template]

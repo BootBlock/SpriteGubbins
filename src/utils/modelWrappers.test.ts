@@ -14,7 +14,7 @@ import {
   RIG_GEOMETRY_HEADING,
   SCOPE_AND_PRECEDENCE_HEADING,
 } from '../constants/promptTemplate.ts';
-import { TARGET_MODEL_IDS } from '../types/output.ts';
+import { LIGHTING_MODELS, TARGET_MODEL_IDS } from '../types/output.ts';
 import type { IconLook } from '../types/iconRoster.ts';
 import type { OutputConfig, TargetModelId } from '../types/output.ts';
 import { RENDER_STYLES } from '../types/rendering.ts';
@@ -747,14 +747,14 @@ describe('what a wrapper says about the surface', () => {
   it('keeps Midjourney’s two unqualified terms off the style that requires them', () => {
     // `--no shadow` and `--no gradient` are the same defect in the fourth wrapper: bare, they take
     // the form shadow and the material shading `RENDERED_3D` asks for. `shadow` qualifies to the
-    // placement section 0 forbids; `gradient` cannot, because the qualifier it needs is the one word
+    // placement section 0 forbids, and comes out altogether where a key light puts a shadow on the
+    // form, because the entry may be read word by word (issue #411); `gradient` cannot, because the qualifier it needs is the one word
     // this list may never carry — so it becomes the style's own claim or nothing.
     expect(negatedByMidjourney('RENDERED_3D')).toEqual([
       'assembled character',
       'posed figure',
       'text',
       'labels',
-      'cast shadow',
       'frame',
       'border',
     ]);
@@ -772,6 +772,24 @@ describe('what a wrapper says about the surface', () => {
     ]);
   });
 
+  it('has Midjourney negate a shadow only where no key light casts one on the form', () => {
+    // Any style that is offered an unlit or evenly lit sheet, once under each lighting model.
+    for (const renderStyle of ['PIXEL_ART', 'PAINTED_2D', 'VECTOR_FLAT', 'HAND_DRAWN_INK'] as const) {
+      for (const lightingModel of LIGHTING_MODELS) {
+        const prompt = generatePrompt(
+          'CHARACTER',
+          SUBJECT,
+          withOutput({ targetModel: 'MIDJOURNEY', renderStyle, lightingModel }),
+        );
+        expect(/--no [^\n]*shadow/.test(prompt), `${renderStyle} / ${lightingModel}`).toBe(
+          lightingModel !== 'ISOMETRIC_TOP_LEFT',
+        );
+        // The ban itself is stated in the prompt body under every light.
+        expect(prompt, `${renderStyle} / ${lightingModel}`).toContain('All shadows: cast, contact, drop');
+      }
+    }
+  });
+
   it('keeps the background out of Midjourney’s negatives, whole or word by word', () => {
     // **Named for the one thing it asserts**, which is narrower than the rule it enforces. A previous
     // name here said the list was read "as one whole entry, as `--no` is documented to", which is the
@@ -779,7 +797,7 @@ describe('what a wrapper says about the surface', () => {
     // entry is safe read word by word, which the comment below denies in as many words and which
     // nothing here checks. What is actually asserted is that `shadow`, `gradient` and any entry
     // carrying `background` stay out — the unrecoverable case — plus that `cast shadow` survives as
-    // one entry.
+    // one entry on every style that is not lit by a key light of its own.
     //
     // What this pins is the standing rule of the list rather than a reading of the flag. Midjourney's
     // Version chart marks Multi-Prompting unavailable under V8.1 and V8.2, which is the column
@@ -795,12 +813,13 @@ describe('what a wrapper says about the surface', () => {
     // per-configuration sources — the style's surface terms and the frame gate either side of it —
     // and each of the rules below is a claim about the whole configuration space rather than about
     // the default one.
+    const KEY_LIT: readonly RenderStyle[] = ['CEL_SHADED', 'RENDERED_3D', 'LOW_POLY_3D', 'CLAY_RENDER'];
     for (const category of SUBJECT_CATEGORIES) {
       for (const renderStyle of RENDER_STYLES) {
         const entries = negatedByMidjourney(renderStyle, category);
         const where = `${category} / ${renderStyle}`;
 
-        expect(entries, where).toContain('cast shadow');
+        expect(entries.includes('cast shadow'), where).toBe(!KEY_LIT.includes(renderStyle));
         expect(entries, where).not.toContain('shadow');
         expect(entries, where).not.toContain('gradient');
         // The standing rule of this list, which no configuration may reach around: the sheet is

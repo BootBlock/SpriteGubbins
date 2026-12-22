@@ -104,6 +104,12 @@ export function wrapForModel(
      */
     readonly everyComponent: string;
     /**
+     * Whether section 2 gives the sheet a key light, and so a shadow on every form, from `KEY_LIGHT`.
+     *
+     * Read by Midjourney, whose `--no` may read `cast shadow` as a bare `shadow` and so negate it.
+     */
+    readonly keyLight: boolean;
+    /**
      * Whether section 2 emitted its native-grid block, from `nativeGridScale`.
      *
      * Only Sol reads it, and only because Sol is the one target that composes a *second* prompt from
@@ -218,6 +224,7 @@ export function wrapForModel(
         options.surface,
         options.ownBackdrop,
         options.assembly,
+        options.keyLight,
       );
 
     case 'STABLE_DIFFUSION':

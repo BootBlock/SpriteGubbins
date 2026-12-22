@@ -99,6 +99,7 @@ export function generatePrompt(
     oneSidedFeatures: config.ONE_SIDED_FEATURES === 'yes',
     orientation: facts.plan.orientation,
     ownBackdrop: config.OWN_BACKDROP === 'yes',
+    keyLight: config.KEY_LIGHT === 'yes',
     // The optional lines Sol's hand-off protects, read off the values their optionals emit from, so a
     // wrapper never names a line the prompt does not carry (audit finding T3).
     colours: isSet(values.PRIMARY_COLOURS) || isSet(values.ACCENT_COLOURS),
