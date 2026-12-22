@@ -4,6 +4,7 @@ import { resolveAspectRatio } from '../constants/categoryAspectRatios.ts';
 import { NO_COMPONENT_BUDGET } from '../constants/componentBudget.ts';
 import {
   resolveCameraElevation,
+  statesCameraElevation,
   styleSettingsFor,
   validationPassFor,
 } from '../constants/promptText/index.ts';
@@ -231,8 +232,10 @@ export function projectionDigest(
     projection,
     // Resolved through that projection rather than the stored one, which is the same sentence again
     // applied to the elevation: all but the angled-overhead projection fix their elevation, so a
-    // stored figure outside that range is one the prompt does not carry.
-    `${String(resolveCameraElevation(projection, output.cameraElevation))}°`,
+    // stored figure outside that range is one the prompt does not carry. An oblique drawing has none.
+    statesCameraElevation(projection)
+      ? `${String(resolveCameraElevation(projection, output.cameraElevation))}°`
+      : '',
     // The set the sheet is drawn to: the chosen one, narrowed through the category — an INTERFACE
     // draws SINGLE_FRONT whatever a stored THREE_CLASSIC says. The chosen set now steers every
     // mode, so this is a choice being echoed rather than a discarded control being repeated.

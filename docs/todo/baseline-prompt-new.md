@@ -170,13 +170,17 @@ Was hardcoded, and hardcoded *contradictorily* — see §8.2.
 | `PURE_TOPDOWN` | Directly overhead. Only the top of forms is visible | 90° |
 | `TRUE_ISOMETRIC` | True isometric. The two ground axes and the vertical are all foreshortened equally, and each ground axis runs at 30° to the horizontal on screen, so a square of ground is drawn as a diamond 1.73× as wide as it is tall | 35.26° |
 | `DIMETRIC_2_1` | Two-axis dimetric. The two ground axes are foreshortened equally and the vertical is not, and each ground axis runs at 26.57° to the horizontal on screen, so a square of ground is drawn as a diamond 2× as wide as it is tall | 30° |
-| `OBLIQUE_45` | Front face undistorted, depth projected at 45° | 0° |
+| `OBLIQUE_45` | Front face undistorted, depth projected at 45° | none |
 | `ORTHOGRAPHIC_SIDE` | Flat side elevation, no perspective. Platformer convention | 0° |
 | `ORTHOGRAPHIC_FRONT` | Flat front elevation, no perspective | 0° |
 
 `CAMERA_ELEVATION` is a number in degrees, and only the first row leaves it open — every other
 projection above **is** a camera geometry, so its elevation is that geometry's rather than a second
 setting beside it. Both were independent when this shipped, which is R6 in §8.
+
+**`OBLIQUE_45` has no elevation, and §3 states none for it** (issue #409). It draws the front face
+square on and the receding faces beside it, which no one camera position does. It once stated 0°, the
+elevation at which those receding faces cannot be seen.
 
 **The sheet plan decides what the camera governs** (`ORIENTATION`, from `SheetPlan.orientation`). A
 `SHEET_YAW` sheet turns every component to the yaws §3 states. An icon sheet is `OWN_POSE`: §3 states
@@ -759,7 +763,9 @@ the grid above can hold means the component was not drawn on it.
 [IF:ORIENTATION!=PICTURE_PLANE]
 
 - Projection: [DEFINE:PROJECTION_DESCRIPTION]
+[IF:CAMERA_ELEVATION_STATED]
 - Camera elevation: [DEFINE:CAMERA_ELEVATION]° above the horizon
+[/IF]
 [/IF]
 [IF:ORIENTATION=SHEET_YAW]
 - Directions required: [DEFINE:DIRECTIONS_DESCRIPTION]

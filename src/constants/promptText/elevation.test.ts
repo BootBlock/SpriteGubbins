@@ -6,6 +6,7 @@ import {
   isPlanView,
   PLAN_VIEW_ELEVATION,
   resolveCameraElevation,
+  statesCameraElevation,
 } from './elevation.ts';
 
 /**
@@ -74,6 +75,10 @@ describe('the elevations a projection allows', () => {
     // `NaN` fails every comparison, so a clamp written with `Math.min`/`Math.max` alone returns it
     // unchanged — and `NaN°` in section 3 is a camera the reader cannot stand at.
     expect(resolveCameraElevation('THREE_QUARTER_TOPDOWN', Number.NaN)).toBe(1);
+  });
+
+  it('gives every projection an elevation but the oblique one', () => {
+    expect(PROJECTIONS.filter((projection) => !statesCameraElevation(projection))).toEqual(['OBLIQUE_45']);
   });
 
   it('calls only the vertical a plan view', () => {

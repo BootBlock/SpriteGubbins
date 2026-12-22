@@ -1883,6 +1883,21 @@ describe('generatePrompt — camera azimuth versus object yaw', () => {
     expect(flat).not.toContain('90° above the horizon');
   });
 
+  it('states no elevation for an oblique drawing, and one for every other projection', () => {
+    // “Camera elevation: 0° above the horizon” stood beneath “depth projected at 45°”, and a camera at
+    // 0° sees neither of the faces that depth draws (issue #409).
+    for (const projection of PROJECTIONS) {
+      const prompt = generatePrompt(
+        'CHARACTER',
+        SUBJECT,
+        withOutput({ projection, cameraElevation: DEFAULT_CAMERA_ELEVATIONS[projection] }),
+      );
+      expect(prompt, projection).toContain(`- Projection: ${promptText.PROJECTION_TEXT[projection]}`);
+      expect(prompt.includes('- Camera elevation:'), projection).toBe(projection !== 'OBLIQUE_45');
+      expect(prompt.includes('above the horizon'), projection).toBe(projection !== 'OBLIQUE_45');
+    }
+  });
+
   it('never states a camera the category cannot be drawn under', () => {
     // The fourth setting a category can refuse, and the last one nothing narrowed: an INTERFACE
     // holding the studio's opening camera compiled `Angled overhead … the vertical screen axis

@@ -54,7 +54,12 @@ export { describeHardware, describePalette, perComponentLimit } from './hardware
 export { describeStyleReference } from './styleReference.ts';
 export { DEFAULT_CAMERA_ELEVATIONS, DIRECTION_LISTS, describeDirections, PROJECTION_TEXT } from './camera.ts';
 export { depthOrder, depthOrderDescription, DEPTH_ORDER_TEXT, PLAN_DEPTH_ORDER_TEXT } from './depthOrder.ts';
-export { cameraElevationRange, isPlanView, resolveCameraElevation } from './elevation.ts';
+export {
+  cameraElevationRange,
+  isPlanView,
+  resolveCameraElevation,
+  statesCameraElevation,
+} from './elevation.ts';
 export { FACING_TEXT, facingText, OBJECT_YAW } from './rotation.ts';
 export { leadingSide, signedObjectYaw } from './chirality.ts';
 export { ASPECT_TEXT, BACKGROUND_KEY_TEXT } from './sheet.ts';

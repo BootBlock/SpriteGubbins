@@ -6,6 +6,7 @@ import {
   DEFAULT_CAMERA_ELEVATIONS,
   DIRECTION_LISTS,
   resolveCameraElevation,
+  statesCameraElevation,
 } from '../../constants/promptText/index.ts';
 import { useSheetSubject } from '../../hooks/useSheetSubject.ts';
 import { useOutputStore } from '../../stores/useOutputStore.ts';
@@ -26,7 +27,8 @@ const ELEVATION_STEP = 1;
  * of forms is visible` sat one line above `Camera elevation: 0° above the horizon`. A projection
  * other than the angled-overhead one *is* a camera geometry, so its elevation is not a second
  * setting; the angled-overhead one is where a game's own ground read goes, and it takes the span
- * `cameraElevationRange` leaves it.
+ * `cameraElevationRange` leaves it. `OBLIQUE_45` has no elevation, so the prompt states none and the
+ * field is not shown.
  *
  * **The camera is narrowed by the category as well, and for the same reason the set below is.** An
  * interface widget is screen-space art with no top surface and no depth axis, so a
@@ -108,26 +110,28 @@ export function ProjectionFields() {
         }}
       />
 
-      <NumberField
-        label="Camera Elevation (°)"
-        tooltip={OUTPUT_TOOLTIPS.cameraElevation}
-        value={resolveCameraElevation(projection, output.cameraElevation)}
-        min={elevationRange.min}
-        max={elevationRange.max}
-        step={ELEVATION_STEP}
-        disabledReason={
-          elevationIsFixed
-            ? `${projection} is a camera in its own right, and stands at ${String(elevationRange.min)}°.${
-                elevationIsSettable
-                  ? ' Choose THREE_QUARTER_TOPDOWN to set the elevation yourself.'
-                  : ' This subject is drawn under that one camera, so there is no elevation to set.'
-              }`
-            : ''
-        }
-        onChange={(value) => {
-          setOutputField('cameraElevation', value);
-        }}
-      />
+      {statesCameraElevation(projection) && (
+        <NumberField
+          label="Camera Elevation (°)"
+          tooltip={OUTPUT_TOOLTIPS.cameraElevation}
+          value={resolveCameraElevation(projection, output.cameraElevation)}
+          min={elevationRange.min}
+          max={elevationRange.max}
+          step={ELEVATION_STEP}
+          disabledReason={
+            elevationIsFixed
+              ? `${projection} is a camera in its own right, and stands at ${String(elevationRange.min)}°.${
+                  elevationIsSettable
+                    ? ' Choose THREE_QUARTER_TOPDOWN to set the elevation yourself.'
+                    : ' This subject is drawn under that one camera, so there is no elevation to set.'
+                }`
+              : ''
+          }
+          onChange={(value) => {
+            setOutputField('cameraElevation', value);
+          }}
+        />
+      )}
 
       <SelectField
         label="Directions Covered"
