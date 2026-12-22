@@ -46,9 +46,12 @@ export const SPRITE_GUIDANCE = {
    * twelve were requested looked exactly like a sheet returning twelve. It names both directions
    * because they are different faults — short means the generator dropped entries, over means it
    * added one or the key has left two pieces of one component apart.
+   *
+   * It counts pieces, after every join, and says nothing itself about names: a placement sheet is named
+   * by cell, so one with an empty cell is short and still named. `SPRITE_ASSIGNMENT_GUIDANCE` has that.
    */
   miscount:
-    'This sheet holds a different number of sprites from the number the studio’s prompt asked for. A count that is short means the generator dropped entries from the inventory, which mis-maps every component after the gap; a count that is over means it added something, or that two pieces of one component are being read apart. Check the preview’s Sprites mode against the inventory before you take the artwork away — and note that a manifest written from this sheet numbers its sprites rather than naming them, because the positions no longer line up with what was asked for.',
+    'The download would write a different number of pieces from the number the studio’s prompt asked for. A count that is short means the generator dropped entries from the inventory, so a later piece can take the wrong name. A count that is over means that it added something, or that two parts of one component are read apart. Join those parts, or leave the extra sprite out, in the list below. Check the preview’s Sprites mode against the inventory before you take the artwork away. The list below also says whether the pieces are named or numbered.',
 
   /** Nothing opaque survived at all — the tolerance has taken the artwork with the field. */
   empty:

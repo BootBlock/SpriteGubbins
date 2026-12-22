@@ -271,6 +271,15 @@ describe('the library is demonstrated and applied', () => {
     }
   });
 
+  it.each(REFERENCES)(
+    '$name declares a hard alpha exactly where its characteristics state one',
+    (reference) => {
+      // The prompt carries the sentence and a wrapper reads the declaration, so the two must agree.
+      const stated = /no partial transparency|partly see-through/.test(reference.characteristics.join(' '));
+      expect(reference.hardAlpha === true).toBe(stated);
+    },
+  );
+
   it('leaves the naming switch off in every shipped preset', () => {
     // Naming the game is a fact about the target being pasted into, not about the archetype — and
     // several targets refuse a commercial title outright. No built-in decides that for a reader.

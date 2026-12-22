@@ -21,7 +21,7 @@ import { isRecord, pick } from './readers.ts';
  * retired identifier or shape: it is not translated, and the set loses that one icon rather than gaining
  * a blank slot. That covers a catalogue id this build does not hold, a pick written before picks were
  * tagged (a bare id string), and an entry of the reader's own that `checkCustomIcon` refuses — so a
- * hand-edited entry carrying `[SEC:…]` never reaches the compiler, whose citations it would break. A
+ * hand-edited entry carrying a count never adds drawings the inventory does not know of. A
  * custom entry's slot name is derived again from its role rather than trusted from storage.
  *
  * **Each pick is read as the store would add it, in the order it was stored**: a repeat or an entry

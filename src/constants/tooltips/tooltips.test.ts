@@ -20,6 +20,7 @@ import { SPRITE_FIT_UNAVAILABLE } from '../spriteCell.ts';
 import { presetCollectionGuidance } from './presets.ts';
 import { movePresetRefusal, moveQuantiseRefusal } from './projects.ts';
 import { ICON_CAPACITY_NOTICES } from '../iconCatalogue/iconCapacityNotices.ts';
+import { aspectRatioNote } from '../aspectRatioNote.ts';
 import { ASPECT_RATIO_NOTICES } from '../aspectRatioNotices.ts';
 import { iconContentSource } from '../iconContentSource.ts';
 import { SUBJECT_FIELD_GROUPS } from '../subjectGroups.ts';
@@ -237,8 +238,17 @@ const GUIDANCE: readonly (readonly [string, string])[] = [
     backgroundKeyNote(defaultSubjectFor('ICON'), 'MIDJOURNEY', 'MAGENTA_FF00FF'),
   ],
   ['backgroundKeyNote(request)', backgroundKeyNote(defaultSubjectFor('ICON'), 'GPT_IMAGE', 'TRANSPARENT')],
-  ['ASPECT_RATIO_NOTICES.size', ASPECT_RATIO_NOTICES.size('size', 2560, 1440)],
+  [
+    'backgroundKeyNote(auto)',
+    backgroundKeyNote(defaultSubjectFor('ICON'), 'GEMINI_NANO_BANANA', 'TRANSPARENT'),
+  ],
+  [
+    'backgroundKeyNote(keyed)',
+    backgroundKeyNote(defaultSubjectFor('ICON'), 'GEMINI_NANO_BANANA', 'MAGENTA_FF00FF'),
+  ],
+  ['ASPECT_RATIO_NOTICES.size', ASPECT_RATIO_NOTICES.size('size', 3840, 2160)],
   ['ASPECT_RATIO_NOTICES.none', ASPECT_RATIO_NOTICES.none('size')],
+  ['ASPECT_RATIO_NOTICES.ratio', aspectRatioNote('GEMINI_NANO_BANANA', 'WIDE_16_9')],
   // The card behind a row of the reader's own, for one entry of each shape and one written to every
   // limit, under every world, held by the library and on the set alone: the same function, with the
   // reader's words where the catalogue's go.
@@ -264,7 +274,7 @@ const GUIDANCE: readonly (readonly [string, string])[] = [
   ),
   ['CUSTOM_ICON_REFUSALS.stateEmpty', CUSTOM_ICON_REFUSALS.stateEmpty('first')],
   ['CUSTOM_ICON_REFUSALS.tooLong', CUSTOM_ICON_REFUSALS.tooLong('look', 201)],
-  ['CUSTOM_ICON_REFUSALS.brackets', CUSTOM_ICON_REFUSALS.brackets('state')],
+  ['CUSTOM_ICON_REFUSALS.countMarker', CUSTOM_ICON_REFUSALS.countMarker('state')],
   [
     'CUSTOM_ICON_REFUSALS.taken',
     CUSTOM_ICON_REFUSALS.taken('heal-minor', 'the catalogue’s “Minor healing consumable”'),

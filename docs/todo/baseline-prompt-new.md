@@ -373,8 +373,14 @@ Satisfy this section before any aesthetic consideration.
    shade near enough to be taken for it, whatever colour anything below names.
 [/IF]
 [IF:KEY_COLOUR!=yes]
+[IF:PAINTS_NAMED_CHECKERBOARD!=yes]
    Deliver that transparency as the file’s alpha channel. A drawn checkerboard, a grid of grey
    squares or a flat matte in place of it is a painted background and fails this rule.
+[/IF]
+[IF:PAINTS_NAMED_CHECKERBOARD]
+   Deliver that transparency as the file’s alpha channel: every pixel between the components is
+   empty, with nothing painted there.
+[/IF]
 [/IF]
 [IF:OWN_BACKDROP]
    Each component is a square painted edge to edge, its subject and the backdrop behind it together,
@@ -1341,8 +1347,14 @@ still be fixed.
 [N]. No part of any component is in the key colour, or in a shade near enough to be taken for it.
 [/IF]
 [IF:KEY_COLOUR!=yes]
+[IF:PAINTS_NAMED_CHECKERBOARD!=yes]
 [N]. The space between the components is transparent in the file’s alpha channel, not a drawn
    checkerboard or a painted matte.
+[/IF]
+[IF:PAINTS_NAMED_CHECKERBOARD]
+[N]. The space between the components is transparent in the file’s alpha channel, and every pixel of
+   it is empty.
+[/IF]
 [/IF]
 [IF:LETTERING_IS_A_COMPONENT!=yes]
 [N]. No text or labels anywhere.
@@ -1937,6 +1949,17 @@ long rule lists poorly, so consider emitting a **condensed** variant for this ta
 > wrapper: they read the prompt as a specification rather than conditioning on it as a caption,
 > which is what the framing sentence above was compensating for.
 
+> **Corrected on 22 December 2026 — Nano Banana 3 replaced 2.1, and the Gemini models have a wrapper.**
+> Google released `gemini-nano-banana-3` on 8 December 2026, and [the
+> schedule](https://aistudio.google.com/docs/deprecations) now names it against every retired Imagen id.
+> It took over the `GEMINI_NANO_BANANA` entry, which `GEMINI_FLASH_IMAGE` above became. It is the only
+> Gemini image model documented to return an alpha channel, so it alone takes the `TRANSPARENT` key. The
+> [image generation guide](https://aistudio.google.com/docs/image-generation) warns that naming a
+> checkerboard can paint one, so §0 and §9 ask this target for an empty field without the word
+> (`[IF:PAINTS_NAMED_CHECKERBOARD]`). The wrapper both models now take asks for one image, states an
+> order of work and, on a transparent sheet, uses Google's own phrases for it. No sheet was generated to
+> measure any of this.
+
 ### `DALLE_3` / GPT-image
 Prepend a short directive. This family **rewrites prompts before generation**, so terse absolute
 phrasing survives better than elaborate structure — which is part of why section 0 sits at the top.
@@ -1981,6 +2004,12 @@ phrasing survives better than elaborate structure — which is part of why secti
 > Sources: [gpt-image-2](https://developers.openai.com/api/docs/models/gpt-image-2),
 > [image generation guide](https://developers.openai.com/api/docs/guides/image-generation),
 > [ChatGPT release notes](https://help.openai.com/en/articles/6825453-chatgpt-release-notes).
+
+> **Corrected on 22 December 2026 — GPT-Image-2.6 replaced 2.5 in `GPT_IMAGE`.** OpenAI released it on
+> 4 November 2026 as two models, Sunburst and Flare, and `gpt-image-2` above now shuts down on 10 February
+> 2027. The [image generation guide](https://developers.openai.com/api/docs/guides/image-generation) calls
+> sizes above 2560×1440 experimental for 2.5 alone, so the Aspect Ratio note now gives the largest size
+> each shape can have, up to 3840×2160. The prompt text did not change.
 
 ### `CHATGPT_5_6_SOL` — keep the target, slim the wrapper
 
@@ -2105,6 +2134,10 @@ text with the image — as, since the corrections above, are both Gemini image t
 > named "ChatGPT (GPT-6)" (#499). The passage below on the thinking tier records how this inference
 > decayed.
 >
+> **Noted 22 December 2026 — the target is named "ChatGPT", with no version.** The Chat tab moved again on
+> 23 November 2026, to a version of GPT-6.2 Sol, and the renderer is ChatGPT Images 2.6. The wrapper's
+> text is unchanged, and it is still measured on GPT-5.6 Sol alone.
+>
 > **And §8 stays.** OpenAI's guidance for an *image* prompt is "**Repeat any requirement that must
 > stay fixed**" — the exact opposite of the line the paragraph above was weighing, for the exact
 > repetition it was weighing cutting. The two do not contradict: the lean guidance addresses the model
@@ -2160,7 +2193,7 @@ reassuring tick, and why a figure is only ever added with a source beside it.
 | `SEEDREAM` | **600 English words**, as guidance | ByteDance state it on the `prompt` parameter itself, and describe scattered information and overlooked details past it — degradation, not truncation, so the studio words it as a trade-off. |
 | `GPT_IMAGE` | **32,000 characters** | "The maximum length is 32000 characters for the GPT image models" — the Images API's `prompt` parameter. |
 | `GEMINI_PRO_IMAGE` | **65,536 tokens** | Model input token limit. |
-| `GEMINI_FLASH_IMAGE` | **131,072 tokens** | Model input token limit. |
+| `GEMINI_FLASH_IMAGE` | **131,072 tokens** | Model input token limit. *(Now `GEMINI_NANO_BANANA` — see the correction under `GOOGLE_IMAGEN`.)* |
 | `CHATGPT_5_6_SOL` | **922,000 tokens** | Maximum input tokens: the 1,050,000 context window, less the 128,000 output tokens reserved against it. What this field measures is the prompt alone. |
 | `MIDJOURNEY` | none published, `UNPUBLISHED` | No article in Midjourney's public help centre states a prompt length. Its own guidance runs the other way regardless: "short and simple prompts typically generate the best images", and "avoid making long lists or detailed instructions". |
 | `GENERIC` | none published, `NO_VENDOR` | It names no particular model, so there is no vendor to publish a length. |
@@ -2285,6 +2318,12 @@ A pinned third-party version is a claim with an expiry date; it wants re-checkin
 > specific rather than decorative: ByteDance document that overloaded briefs drop instructions, and
 > a model that drops by *choice* can be told what to drop, where a truncating encoder cuts by
 > position and cannot.
+
+> **Corrected on 22 December 2026 — Seedream 5.5 replaced 5.0 in `SEEDREAM`.** The [API
+> reference](https://docs.byteplus.com/en/docs/modelark/image-generation-api) documents a transparent
+> background from a prompt alone, which 5.0 did not have, so the target now takes the `TRANSPARENT` key
+> and the Background Key note names the two request options. The 600-word advice is unchanged. No page
+> found says that 5.5 plans its layout: ByteDance say that of 5.0 Pro, and the self-audit rests on it.
 
 > **Corrected after shipping — Qwen's negative block was emitted through a channel Alibaba do not
 > document, and the emitted text changed** ([issue #153](https://github.com/BootBlock/spriteGubbins/issues/153)).

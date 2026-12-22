@@ -9,15 +9,15 @@ import { useSheetIdentity } from './useSheetIdentity.ts';
 /**
  * Which sprite is which component, read from the stores, in one place.
  *
- * **Three call sites, and they must not be able to disagree.** The preview labels each sprite with
+ * **Four call sites, and they must not be able to disagree.** The preview labels each sprite with
  * the name it will be written as, the Sprites panel lists the same pieces with the controls that
- * change them, and the download writes them — which is the whole point of the feature, since a
- * preview that named a sprite one way and a manifest that named it another would be the defect
- * wearing the fix's clothes. `useSheetIdentity` is a hook for this exact argument, and this is that
- * argument over a second derivation that now sits on top of it.
+ * change them, the atlas modal counts them against its plan, and the download writes them — which is
+ * the whole point of the feature, since a preview that named a sprite one way and a manifest that
+ * named it another would be the defect wearing the fix's clothes. `useSheetIdentity` is a hook for
+ * this exact argument, and this is that argument over a second derivation that now sits on top of it.
  *
  * The derivation itself stays pure in `src/utils/spriteAssignment.ts`; what needs React is the store
- * reads and the memo. A placement sheet's cells are read here too (`useCellLattice`), so all three
+ * reads and the memo. A placement sheet's cells are read here too (`useCellLattice`), so all four
  * group, order and name its pieces by cell alike.
  */
 export function useSpriteAssignment(sprites: SpriteSegmentation | null): SpriteAssignment {

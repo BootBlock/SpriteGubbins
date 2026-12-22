@@ -154,5 +154,10 @@ export interface StyleReference {
    * control, so what the reader is shown and what the generator is told cannot drift apart.
    */
   readonly characteristics: readonly string[];
+  /**
+   * Set where a characteristic states that a pixel is drawn or it is not, so no wrapper asks for a
+   * partly transparent material beside it. `styleReferences.test.ts` holds the two together.
+   */
+  readonly hardAlpha?: true;
   readonly settings: StyleReferenceSettings;
 }

@@ -7,7 +7,7 @@ import { libraryPackSize, parseLibraryPack, serialiseLibraryPack } from './libra
 /**
  * Each project's icon library in the library pack: carried out and read back whole, and every entry
  * read in held to the rules the icon form holds a reader to, so a hand-written or hostile pack can put
- * nothing on a roster the compiler would throw on or cut two sprites to one file.
+ * nothing on a roster that breaks its inventory line or cuts two sprites to one file.
  */
 
 const NOW = 5_000;
@@ -41,8 +41,8 @@ describe('the library pack’s icon libraries', () => {
   });
 
   it.each([
-    ['a square bracket', { ...RELIC, look: 'a relic [SEC:X]' }],
-    ['a count', { ...RELIC, role: 'Arrow ×5' }],
+    ['a count in its look', { ...RELIC, look: 'a relic x5' }],
+    ['a count in its role', { ...RELIC, role: 'Arrow ×5' }],
     ['a long dash in a role', { ...RELIC, role: 'Relic — of the deep' }],
     ['a slot the catalogue answers to', { ...RELIC, role: 'Heal minor' }],
     ['a slot the overlay sheet answers to', { ...RELIC, role: 'Cooldown sweep' }],

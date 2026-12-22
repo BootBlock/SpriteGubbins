@@ -6,6 +6,7 @@ import { useSheetIdentity } from '../../hooks/useSheetIdentity.ts';
 import { useSpriteAssignment } from '../../hooks/useSpriteAssignment.ts';
 import { useQuantiseStore } from '../../stores/useQuantiseStore.ts';
 import type { SpriteSegmentation } from '../../types/quantiser.ts';
+import { spriteCountLabel } from '../../utils/spriteCountLabel.ts';
 import { widestSprite } from '../../utils/spriteSegments.ts';
 import { Badge } from '../common/Badge.tsx';
 import { RangeField } from '../common/RangeField.tsx';
@@ -68,8 +69,15 @@ export function SpriteControls({ sprites, busy }: SpriteControlsProps) {
   const assignment = useSpriteAssignment(sprites);
   const identity = useSheetIdentity();
 
+  // **The pieces the download writes, never the boxes the segmentation drew.** An overlay sheet's
+  // tier marks come back as separate pips, which their cell joins into one piece, and a reader may
+  // join two halves of an arm by hand. Holding the boxes against the inventory reported a miscount
+  // in both cases, beside a list and a manifest that named every piece.
+  const pieces = assignment.pieces.length;
+
   const boxes = sprites?.kind === 'SEGMENTED' ? sprites.boxes : null;
-  const largest = boxes === null ? null : widestSprite(boxes);
+  // A component is a piece, so the size it was asked for is held against the pieces too.
+  const largest = widestSprite(assignment.pieces.map((piece) => piece.box));
 
   return (
     <section className="glass-panel rounded-2xl border border-foundry-700 p-4 shadow-lg transition-colors duration-585 hover:border-tab/40">
@@ -81,13 +89,13 @@ export function SpriteControls({ sprites, busy }: SpriteControlsProps) {
           </Badge>
         ) : (
           <>
-            <Badge tone={countTone(sprites)}>{countLabel(sprites)}</Badge>
+            <Badge tone={countTone(sprites)}>{countLabel(sprites, pieces)}</Badge>
             {/* Only where there is a count to compare with one: a solid or scattered sheet has no
                 number of its own, and saying "12 asked for" beside "nothing transparent to separate"
                 would read as a judgement on a reading nobody made. */}
             {sprites.kind === 'SEGMENTED' && sprites.boxes.length > 0 && (
-              <Badge tone={sprites.boxes.length === expected ? 'valid' : 'attention'}>
-                {expectedLabel(sprites.boxes.length, expected)}
+              <Badge tone={pieces === expected ? 'valid' : 'attention'}>
+                {expectedLabel(pieces, expected)}
               </Badge>
             )}
             {sprites.kind !== 'SOLID' && sprites.specks > 0 && (
@@ -130,7 +138,7 @@ export function SpriteControls({ sprites, busy }: SpriteControlsProps) {
         />
       </div>
 
-      <p className="mt-3 text-xs leading-relaxed text-ink-muted">{guidanceFor(sprites, expected)}</p>
+      <p className="mt-3 text-xs leading-relaxed text-ink-muted">{guidanceFor(sprites, pieces, expected)}</p>
 
       {/* Only where the sheet actually came apart into things a reader can point at. A solid or
           scattered sheet has no sprites to name, and the paragraph above is already explaining why —
@@ -145,12 +153,11 @@ export function SpriteControls({ sprites, busy }: SpriteControlsProps) {
   );
 }
 
-/** `1 sprite`, `12 sprites`, or what was found instead of sprites. */
-function countLabel(sprites: SpriteSegmentation): string {
+/** The count of sprites and pieces (`spriteCountLabel`), or what was found instead of sprites. */
+function countLabel(sprites: SpriteSegmentation, pieces: number): string {
   if (sprites.kind === 'SOLID') return 'Nothing transparent to separate';
   if (sprites.kind === 'SCATTERED') return `${sprites.pieces} pieces — not read as sprites`;
-  const { length } = sprites.boxes;
-  return `${length} ${length === 1 ? 'sprite' : 'sprites'}`;
+  return spriteCountLabel(sprites.boxes.length, pieces);
 }
 
 /**
@@ -185,7 +192,7 @@ function expectedLabel(found: number, expected: number): string {
 }
 
 /** Which paragraph the state calls for — see `SPRITE_GUIDANCE`, which holds all six. */
-function guidanceFor(sprites: SpriteSegmentation | null, expected: number): string {
+function guidanceFor(sprites: SpriteSegmentation | null, pieces: number, expected: number): string {
   // With nothing quantised yet the general paragraph is the right one: it says what this panel
   // does, which is what a reader waiting on a first result needs — where naming a state the sheet
   // is not in would be describing a finding nobody has made.
@@ -196,6 +203,6 @@ function guidanceFor(sprites: SpriteSegmentation | null, expected: number): stri
   if (sprites.boxes.length === 1) return SPRITE_GUIDANCE.single;
   // The mismatch outranks the ordinary paragraph: both describe a sheet that came apart, and only
   // one of them names something the reader has to act on before the artwork is any use.
-  if (sprites.boxes.length !== expected) return SPRITE_GUIDANCE.miscount;
+  if (pieces !== expected) return SPRITE_GUIDANCE.miscount;
   return SPRITE_GUIDANCE.found;
 }

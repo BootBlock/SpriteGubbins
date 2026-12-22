@@ -11,9 +11,9 @@ import { PRESETS } from './index.ts';
  * Stretch`, which is the string section 1 carries verbatim, so the sheet was a three-slice one
  * whatever the card said.
  *
- * **A claim a machine can hold is one a field either satisfies or does not**, and two qualify: a
- * pooled term, which the field carries verbatim, and the identity lock, which is either written or
- * empty. This file checks those two and stops. The other half of the same report was a watchtower
+ * **A claim a machine can hold is one a field either satisfies or does not**, and three qualify: a
+ * pooled term, which the field carries verbatim, the identity lock, which is either written or
+ * empty, and the background key. This file checks those three and stops. The other half of the same report was a watchtower
  * whose *comments* said three facings while its inherited direction set drew five — untestable,
  * because a comment is not data. And a facing count written in prose is not the safe
  * generalisation it looks like: the `Five-View Turnaround Rig` says “reach all eight facings”
@@ -36,6 +36,14 @@ import { PRESETS } from './index.ts';
  * sentence that happens to contain it.
  */
 const SLICE_TERMS = ['nine-slice', 'three-slice', 'fixed-size'] as const;
+
+/** How a card names a background, beside the key that delivers it. */
+const BACKGROUND_CLAIMS = [
+  ['magenta key', 'MAGENTA_FF00FF'],
+  ['white key', 'PURE_WHITE'],
+  ['black key', 'PURE_BLACK'],
+  ['transparent background', 'TRANSPARENT'],
+] as const;
 
 describe('a preset’s card', () => {
   it.each(PRESETS)('$name states the slice assembly it actually pins', (preset) => {
@@ -76,5 +84,15 @@ describe('a preset’s card', () => {
       preset.output.identityLock.trim(),
       `${preset.name} names an identity lock on its card, but pins none`,
     ).not.toBe('');
+  });
+
+  // A card names its key in prose while `backgroundKey` sets it, so a preset that moves to another key
+  // goes on promising the old one until somebody rereads the card.
+  it.each(PRESETS)('$name names the background it actually pins', (preset) => {
+    const card = `${preset.name} — ${preset.description}`.toLowerCase();
+
+    for (const [claim, key] of BACKGROUND_CLAIMS) {
+      if (card.includes(claim)) expect(preset.output.backgroundKey, claim).toBe(key);
+    }
   });
 });

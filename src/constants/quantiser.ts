@@ -888,10 +888,10 @@ export const VOTE_METHOD_CHOICES = [
  * column rather than their size.
  *
  * ```
- * budget 64      flat 12.1 / 3.66 / 2.31   BAYER_4 15.0 / 4.22 / 2.94   BAYER_8 15.0 / 4.23 / 2.94   BLUE_NOISE 15.0 / 4.24 / 2.94
- * budget 32      flat 13.2 / 4.39 / 3.02   BAYER_4 15.3 / 4.39 / 3.07   BAYER_8 15.5 / 4.56 / 3.15   BLUE_NOISE 15.5 / 4.50 / 3.08
- * budget 16      flat 13.8 / 4.71 / 3.34   BAYER_4 15.9 / 4.44 / 3.12   BAYER_8 16.0 / 4.50 / 3.17   BLUE_NOISE 16.0 / 4.48 / 3.10
- * budget 8       flat 15.9 / 6.55 / 5.15   BAYER_4 17.3 / 4.76 / 3.29   BAYER_8 17.3 / 4.81 / 3.35   BLUE_NOISE 17.2 / 4.73 / 3.26
+ * budget 64      flat 12.1 / 3.66 / 2.31   BAYER_4 15.0 / 4.21 / 2.93   BAYER_8 15.0 / 4.23 / 2.93   BLUE_NOISE 15.0 / 4.23 / 2.95
+ * budget 32      flat 13.2 / 4.39 / 3.02   BAYER_4 15.2 / 4.35 / 3.05   BAYER_8 15.5 / 4.48 / 3.05   BLUE_NOISE 15.5 / 4.49 / 3.10
+ * budget 16      flat 13.8 / 4.71 / 3.34   BAYER_4 16.0 / 4.43 / 3.09   BAYER_8 16.0 / 4.49 / 3.11   BLUE_NOISE 16.0 / 4.45 / 3.08
+ * budget 8       flat 15.9 / 6.55 / 5.15   BAYER_4 17.2 / 4.69 / 3.25   BAYER_8 17.3 / 4.76 / 3.29   BLUE_NOISE 17.3 / 4.72 / 3.30
  * Game Boy       flat 92.2 / 90.2 / 92.0   BAYER_4 91.6 / 85.7 / 87.9   BAYER_8 91.6 / 85.7 / 87.9   BLUE_NOISE 91.6 / 85.8 / 87.9
  * Mega Drive     flat 20.2 / 8.02 / 6.36   BAYER_4 22.2 / 4.65 / 3.29   BAYER_8 22.2 / 4.71 / 3.26   BLUE_NOISE 22.3 / 4.88 / 3.20
  * Master System  flat 24.0 / 9.56 / 7.10   BAYER_4 27.5 / 5.52 / 3.72   BAYER_8 27.8 / 5.65 / 3.59   BLUE_NOISE 27.7 / 5.91 / 3.57
@@ -899,19 +899,19 @@ export const VOTE_METHOD_CHOICES = [
  *
  * Three things to read out of that. **The per-pixel figure rises in six of the seven cases**,
  * because a pattern moves pixels off their nearest colour on purpose. The Game Boy is the seventh,
- * and by 0.6 of 92 — under 1%, on a palette whose four greens sit outside the sheet's colours
+ * and by 0.5 of 92 — under 1%, on a palette whose four greens sit outside the sheet's colours
  * altogether, so that every pixel lies far from its cell's mean whatever it takes.
  *
  * **The block figures fall wherever the palette is short of the sheet**: at budgets of 16 and 8 and
  * on all three machines, and by most on the two channel-depth machines — about half the flat step's
  * error over 8 × 8 blocks — which is unsurprising, since a lattice is what ordered dithering was
  * invented for, and those two take its classic per-channel form. At 8 the pattern takes about a
- * third off the 8 × 8 figure, and at 16 about a twentieth.
+ * third off the 8 × 8 figure, and at 16 about 7%.
  *
  * **The two longest budgets are the exception, and they are one fact.** A budget's colours are
  * chosen *from this sheet*, and at 32 or more they sit close enough to every colour it holds that
  * a mixture rarely lands nearer a cell's mean than the nearest single colour does. At 64 the pattern
- * is cost on all three figures; at 32 it draws level with the flat step over 4 × 4 blocks at best
+ * is cost on all three figures; at 32 it beats the flat step by 1% over 4 × 4 blocks at best
  * and is still worse over 8 × 8. The machine spaces never reach that point however many colours
  * they hold, because their entries are stated rather than chosen.
  *
@@ -934,9 +934,9 @@ export const DITHER_CHOICES = [
  * Where the dither opens — off, as every pass that changes the artwork on this tab opens.
  *
  * A dither is a *style*, and the figures above say so: it costs per-pixel accuracy on every palette
- * measured but the Game Boy's, where it saves under 1%, and buys a better local average only where
- * the palette is short of the sheet — at budgets of 16 and 8 and on the three machines, never at 32
- * or 64.
+ * measured but the Game Boy's, where it saves under 1%, and buys a better local average over both
+ * block sizes only where the palette is short of the sheet — at budgets of 16 and 8 and on the three
+ * machines. At 32 the most it gains is 1% over 4 × 4 blocks, and at 64 it gains nothing.
  * Nothing here can tell which sheet arrived, and the reader is the one who knows whether they want a
  * visible pattern in their artwork at all — the same argument the outline expansion and the
  * background keying open off on.
@@ -1014,10 +1014,10 @@ export const BLUE_NOISE_MINORITY = 0.1;
  *
  * ```
  *                       2                      3                      4                      6                      8                 unrestricted
- * budget 64     1.66 / 0.60 / 0.34     2.11 / 0.68 / 0.38     2.63 / 0.76 / 0.41     3.21 / 0.89 / 0.48     3.74 / 1.05 / 0.57     7.47 / 2.11 / 1.13
- * budget 16     3.34 / 1.26 / 0.78     4.33 / 1.45 / 0.87     5.12 / 1.60 / 0.93     6.46 / 1.97 / 1.11     7.40 / 2.21 / 1.22     9.13 / 2.59 / 1.35
- * budget 8      4.91 / 1.94 / 1.19     6.71 / 2.35 / 1.34     7.70 / 2.55 / 1.42     8.97 / 2.84 / 1.59    10.91 / 3.11 / 1.74    10.91 / 3.11 / 1.74
- * Game Boy    92.00 / 85.20 / 87.90  93.93 / 84.98 / 87.52  94.36 / 85.03 / 87.54            —                      —            94.36 / 85.03 / 87.54
+ * budget 64     1.66 / 0.58 / 0.33     2.12 / 0.63 / 0.35     2.63 / 0.69 / 0.37     3.23 / 0.85 / 0.45     3.76 / 0.98 / 0.53     7.50 / 1.96 / 1.03
+ * budget 16     3.33 / 1.25 / 0.78     4.32 / 1.41 / 0.82     5.09 / 1.54 / 0.87     6.41 / 1.88 / 1.03     7.36 / 2.14 / 1.12     9.18 / 2.59 / 1.35
+ * budget 8      4.95 / 1.91 / 1.19     6.68 / 2.25 / 1.28     7.67 / 2.45 / 1.36     8.98 / 2.71 / 1.47    10.85 / 2.96 / 1.65    10.85 / 2.96 / 1.65
+ * Game Boy    92.00 / 85.15 / 87.90  93.92 / 84.92 / 87.50  94.33 / 84.98 / 87.52            —                      —            94.33 / 84.98 / 87.52
  * ```
  *
  * The unrestricted column is the search with every palette entry a candidate; the Game Boy's four
@@ -1025,8 +1025,8 @@ export const BLUE_NOISE_MINORITY = 0.1;
  * rather than restated.
  *
  * **The unrestricted search is the worst column wherever the palette is large enough for it to
- * matter** — 3.3× to 4.5× worse than the shipped shortlist of 2 on the 64-colour budget, 1.7× to
- * 2.7× at 16, and 1.5× to 2.2× at 8, where a shortlist of 8 is already the whole palette. On the
+ * matter** — 3.1× to 4.5× worse than the shipped shortlist of 2 on the 64-colour budget, 1.7× to
+ * 2.8× at 16, and 1.4× to 2.2× at 8, where a shortlist of 8 is already the whole palette. On the
  * Game Boy's four the columns sit within 3% of one another, since four entries leave no far end to
  * reach for. The reason is worth stating because it is not obvious: a plan is optimal for the
  * *whole tile*, and a flat region a few pixels across samples only a few of the tile's positions.
@@ -1036,9 +1036,9 @@ export const BLUE_NOISE_MINORITY = 0.1;
  * that, whatever ratio it takes.
  *
  * **2 is what the figures choose, and it is the floor.** Every budget row worsens from each column
- * to the next on all three figures, and 2 beats 3 over 8 × 8 blocks by 10% at 64 and at 16 and by
- * 12% at 8, and by 21% to 27% per pixel. The Game Boy is the one row where 3 is the better block
- * figure, by 0.2% over 4 × 4 and 0.4% over 8 × 8, and 2 is still 2% better per pixel there. Nothing
+ * to the next on all three figures, and 2 beats 3 over 8 × 8 blocks by 7% at 64, 5% at 16 and
+ * 8% at 8, and by 22% to 26% per pixel. The Game Boy is the one row where 3 is the better block
+ * figure, by 0.3% over 4 × 4 and 0.4% over 8 × 8, and 2 is still 2% better per pixel there. Nothing
  * shorter exists: one candidate is no pair, and so no dither.
  *
  * **What 2 gives up is structural, and it is counted here rather than argued away.** With two
@@ -1856,10 +1856,10 @@ export const DEFAULT_SILHOUETTE_THRESHOLD = 0;
  * `outlineExpansion` and `outlinePolarity`, `mergeColors`, `despeckle`, the anti-aliasing snap, and
  * the palette readers through `flattenOpacity` and `paletteEntriesFrom`. A pass asking only whether
  * a pixel has any coverage at all — segmentation, symmetry, keying's own count — still tests for
- * zero, because that is a question about the silhouette rather than about colour. So does the
- * budget palette's histogram: a faint colour stays a candidate there so that `applyPalette` can
- * give a faint pixel an entry at its own coverage, where leaving it out would draw it with an opaque
- * one.
+ * zero, because that is a question about the silhouette rather than about colour, and
+ * `clearTraceAlpha` has already emptied the haze a sheet arrived with. So does the budget palette's
+ * histogram: a faint colour stays a candidate there so that `applyPalette` can give a faint pixel an
+ * entry at its own coverage, where leaving it out would draw it with an opaque one.
  */
 export const COVERAGE_FLOOR = 26;
 

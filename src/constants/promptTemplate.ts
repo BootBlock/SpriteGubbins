@@ -206,11 +206,17 @@ export const ONE_SIDED_FEATURES_HEADING = 'The one-sided features this subject c
  * reservation above protects a colour the keying pass will remove; the `[IF:KEY_COLOUR!=yes]`
  * clause beside it protects the *absence* of one, because "fully transparent alpha" is a phrase a
  * generator can satisfy by painting a picture of transparency. OpenAI name that outcome in their
- * GPT Image 2.5 prompting guide — "A drawn checkerboard is not transparency" — and give the check
+ * image prompting guide — "A drawn checkerboard is not transparency" — and give the check
  * the self-audit's own clause restates: "does the file contain an alpha channel rather than a
  * painted background?". A drawn field defeats the Quantise tab exactly as a component in the key
  * colour does, so the two clauses are the same guard on the two states the field can be in, and one
  * of them is always emitted. https://developers.openai.com/api/docs/guides/image-prompting
+ *
+ * **Google advise the opposite wording for the same outcome, so `[IF:PAINTS_NAMED_CHECKERBOARD]` states
+ * the clause without the word.** Their transparency tips say to "Avoid mentioning" a checkerboard,
+ * because "The model can paint gray-and-white squares into the RGB pixels." On a target that declares
+ * it, both clauses describe the empty space and name nothing that could be drawn there.
+ * https://aistudio.google.com/docs/image-generation
  *
  * **A full-bleed icon square carries its own backdrop, and the background item says whose it is.**
  * Read over a square painted edge to edge, "uniform", "no gradient, texture, vignette" forbids the very
@@ -406,8 +412,14 @@ Satisfy this section before any aesthetic consideration.
    shade near enough to be taken for it, whatever colour anything below names.
 [/IF]
 [IF:KEY_COLOUR!=yes]
+[IF:PAINTS_NAMED_CHECKERBOARD!=yes]
    Deliver that transparency as the file’s alpha channel. A drawn checkerboard, a grid of grey
    squares or a flat matte in place of it is a painted background and fails this rule.
+[/IF]
+[IF:PAINTS_NAMED_CHECKERBOARD]
+   Deliver that transparency as the file’s alpha channel: every pixel between the components is
+   empty, with nothing painted there.
+[/IF]
 [/IF]
 [IF:OWN_BACKDROP]
    Each component is a square painted edge to edge, its subject and the backdrop behind it together,
@@ -1374,8 +1386,14 @@ still be fixed.
 [N]. No part of any component is in the key colour, or in a shade near enough to be taken for it.
 [/IF]
 [IF:KEY_COLOUR!=yes]
+[IF:PAINTS_NAMED_CHECKERBOARD!=yes]
 [N]. The space between the components is transparent in the file’s alpha channel, not a drawn
    checkerboard or a painted matte.
+[/IF]
+[IF:PAINTS_NAMED_CHECKERBOARD]
+[N]. The space between the components is transparent in the file’s alpha channel, and every pixel of
+   it is empty.
+[/IF]
 [/IF]
 [IF:LETTERING_IS_A_COMPONENT!=yes]
 [N]. No text or labels anywhere.

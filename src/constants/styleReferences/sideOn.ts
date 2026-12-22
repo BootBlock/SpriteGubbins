@@ -85,6 +85,7 @@ const CAVE_STORY: StyleReference = {
     'Black may not appear as a visible colour anywhere in the artwork. The original engine keyed transparency on it, so anything drawn in black was punched out of the sprite, and every dark accent is a very dark shade of its own area instead.',
     'Transparency is all or nothing — a pixel is drawn or it is not — so no edge is softened or partly see-through.',
   ],
+  hardAlpha: true,
   settings: {
     renderStyle: 'PIXEL_ART',
     surfaceDetail: 'MINIMAL',
@@ -165,6 +166,7 @@ const BLASPHEMOUS: StyleReference = {
     'Colour is organised as short ramps per material rather than one set shared across the figure: four or five steps for a piece of armour, eight for leather, four for a blade.',
     'A bright material carries its own boundary: a blade edge separates by being lighter than what is behind it, rather than by gaining a dark line of its own.',
   ],
+  hardAlpha: true,
   settings: {
     renderStyle: 'PIXEL_ART',
     surfaceDetail: 'DETAILED_PRODUCTION',

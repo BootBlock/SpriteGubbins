@@ -130,8 +130,8 @@ export function parseImportedQuantisePreset(value: unknown): QuantisePreset | nu
  *
  * **The entry itself is never repaired.** It is held to `checkCustomIcon` through
  * `parseCustomIconEntry` exactly as the form and storage hold it, so a hand-written pack carrying a
- * bracket, a count, a long dash in a role or a slot the catalogue answers to loses that entry rather
- * than reaching a roster the compiler would throw on. Rejected too for want of an id, which is what an
+ * count, a long dash in a role or a slot the catalogue answers to loses that entry rather than putting
+ * a broken inventory line on a roster. Rejected too for want of an id, which is what an
  * edit overwrites and a delete addresses.
  */
 export function parseImportedCustomIcon(value: unknown): SavedCustomIcon | null {

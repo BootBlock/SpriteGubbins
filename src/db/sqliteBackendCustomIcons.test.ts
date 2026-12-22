@@ -18,7 +18,7 @@ import type { WorkerRequest } from './workerProtocol.ts';
  * The reader's own icons on the SQLite backend: what the backend sends the worker for the session, a
  * history entry, a saved preset, a project's icon library and an imported library pack, read back as
  * the worker's row — written by the row builders the localStorage fallback stores the same table rows
- * with — and a hand-edited entry the compiler would throw on dropped on the way in. What the worker
+ * with — and a hand-edited entry the form would refuse dropped on the way in. What the worker
  * does with each library request is `sqliteRequestsCustomIcons.test.ts`'s.
  *
  * `localStorageBackendCustomIcons.test.ts` holds the same on the other backend.
@@ -163,7 +163,7 @@ describe('SqliteBackend — icons of the reader’s own', () => {
       toCustomIconRow(savedIcon(RELIC)),
       {
         ...toCustomIconRow(savedIcon(SPELL)),
-        entry_json: JSON.stringify({ ...SPELL, look: 'a grid [SEC:X]' }),
+        entry_json: JSON.stringify({ ...SPELL, look: 'a grid x5' }),
       },
       { ...toCustomIconRow(savedIcon(SPELL)), project_id: null },
     ]);
@@ -193,7 +193,7 @@ describe('SqliteBackend — icons of the reader’s own', () => {
     expect(request.pack.customIcons).toEqual([savedIcon(RELIC), savedIcon(SPELL, HARBOUR.id)]);
   });
 
-  it('drops a stored entry citing a section from a preset row, so the preset compiles', async () => {
+  it('drops a stored entry the form would refuse from a preset row, and keeps the rest', async () => {
     const backend = await open();
     const listing = backend.listPresets();
     reply('listPresets', [
@@ -205,7 +205,7 @@ describe('SqliteBackend — icons of the reader’s own', () => {
     if (subject === undefined) throw new Error('the preset did not load');
     // The first icon sheet, which opens the series and draws the reader's own entries.
     const prompt = generatePrompt('ICON', subject, { ...DEFAULT_OUTPUT_CONFIG, sheetIndex: 0 });
-    expect(prompt).not.toContain('[SEC:');
+    expect(prompt).not.toContain('Hostile relic');
     expect(prompt).toContain('Nightcity Keycard Relic ×1');
   });
 });

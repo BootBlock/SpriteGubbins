@@ -98,6 +98,20 @@ describe('useImageFile', () => {
     expect(useUIStore.getState().toastMessage).toBeNull();
   });
 
+  it('hands over a sheet whose trace alpha is already cleared, so every reading of it agrees', async () => {
+    fakeBitmap(2, 1);
+    const image = new ImageData(2, 1);
+    image.data.set([255, 0, 255, 3, 40, 90, 60, 255]);
+    stubContext(() => image);
+
+    const onImport = accept(SHEET);
+
+    await waitFor(() => {
+      expect(onImport).toHaveBeenCalledOnce();
+    });
+    expect([...(onImport.mock.lastCall?.[0].image.data ?? [])]).toEqual([0, 0, 0, 0, 40, 90, 60, 255]);
+  });
+
   it('says so when the browser will not read the file as an image', async () => {
     vi.stubGlobal(
       'createImageBitmap',

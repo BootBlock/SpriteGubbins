@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { MAX_IMAGE_PIXELS } from '../constants/quantiser.ts';
 import type { ImportedImage } from '../types/quantiser.ts';
+import { clearTraceAlpha } from '../utils/clearTraceAlpha.ts';
 import type { RequestSequence } from '../utils/requestSequence.ts';
 import { useShowToast } from './useShowToast.ts';
 
@@ -68,6 +69,10 @@ type Decoded =
  * `createImageBitmap` does the decoding, so every format the browser can display arrives the same
  * way, including one pasted from another application. The canvas is a scratch surface that is never
  * inserted into the document — it exists only to be read back.
+ *
+ * The haze of trace alpha some models leave in a sheet's empty areas is cleared here, because this is
+ * the one place a sheet arrives: every reading of it then agrees about which pixels are empty. See
+ * `clearTraceAlpha`.
  */
 async function decodeImage(file: File): Promise<Decoded> {
   let bitmap: ImageBitmap;
@@ -95,7 +100,8 @@ async function decodeImage(file: File): Promise<Decoded> {
     if (context === null) return { ok: false, reason: 'This browser would not provide a 2D canvas' };
 
     context.drawImage(bitmap, 0, 0);
-    return { ok: true, image: context.getImageData(0, 0, canvas.width, canvas.height) };
+    const image = clearTraceAlpha(context.getImageData(0, 0, canvas.width, canvas.height));
+    return { ok: true, image };
   } catch {
     // The canvas is where a sheet this app has agreed to admit can still fail. `getImageData` on a
     // sheet near `MAX_IMAGE_PIXELS` asks for 67 MB in one allocation, and a canvas past the engine’s

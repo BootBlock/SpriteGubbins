@@ -40,12 +40,21 @@ import type { MutableCones, MutableOklab } from './oklab.ts';
  * because the eye averages light and light is what the cube root is taken of. A window around that
  * seed would have missed the answer by two thirds of the ladder on a four-colour palette.
  *
+ * **A pair stands in one order whichever of the two the target is nearer**, darker first — see
+ * {@link precedes}. The tile turns `steps` into a set of positions, and an ordered dither relies on
+ * those sets being nested: a target a little lighter adds positions to the ones already light. Taken
+ * in nearness order, the two colours changed places at the midpoint between them, so the light
+ * positions jumped to the other end of the tile there, which drew a seam across a gradient.
+ *
  * Pure, and called once per *distinct* colour of the sheet rather than once per pixel:
  * `ditherImage` owns that memo, as `remapColors` owns the equivalent one for the transforms that
  * need no position.
  */
 export interface MixingPlan {
-  /** The colour a position takes when its rank is at or above {@link steps}. */
+  /**
+   * The colour a position takes when its rank is at or above {@link steps}: the darker of the two in
+   * a mixture, and the nearest entry in a flat plan.
+   */
   readonly first: Rgba;
   /** The colour a position takes when its rank is below {@link steps}. */
   readonly second: Rgba;
@@ -117,8 +126,11 @@ export function mixingPlan(target: Rgba, candidates: DitherCandidates, levels: n
 
   for (let a = 0; a < shortlisted; a += 1) {
     for (let b = a + 1; b < shortlisted; b += 1) {
-      const from = SHORTLIST[a] ?? 0;
-      const to = SHORTLIST[b] ?? 0;
+      const nearer = SHORTLIST[a] ?? 0;
+      const further = SHORTLIST[b] ?? 0;
+      const inOrder = precedes(candidates, nearer, further);
+      const from = inOrder ? nearer : further;
+      const to = inOrder ? further : nearer;
 
       // From 1 rather than 0, and short of `levels`: both ends are flat colours, and the baseline
       // above already holds the best flat colour there is.
@@ -178,6 +190,20 @@ function shortlist(
     if (held < wanted) held += 1;
   }
   return held;
+}
+
+/**
+ * Whether one entry comes before another in a pair: the darker first, then the fainter, then the
+ * earlier in the palette.
+ *
+ * Lightness leads because it is a fact about the colours, where a budget's palette order is a fact
+ * about how often one sheet uses them. So a pair keeps its order on every sheet that holds it.
+ */
+function precedes(candidates: DitherCandidates, one: number, other: number): boolean {
+  const lightness = (candidates.lab[one * 4] ?? 0) - (candidates.lab[other * 4] ?? 0);
+  if (lightness !== 0) return lightness < 0;
+  const coverage = (candidates.lab[one * 4 + 3] ?? 0) - (candidates.lab[other * 4 + 3] ?? 0);
+  return coverage === 0 ? one < other : coverage < 0;
 }
 
 /** How far one entry sits from the target, squared, across colour and coverage. */

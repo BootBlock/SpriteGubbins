@@ -141,15 +141,25 @@ export function promptBudgetFigureFor(target: TargetModelId): PromptBudgetFigure
 /**
  * How this target returns a transparent background, if it can — see {@link AlphaDelivery}. Read by
  * `backgroundKeysFor`, which withdraws `TRANSPARENT` where the vendor documents none, by the Background
- * Key control's note, and by Sol's wrapper, which tells Sol to set the image tool's option.
+ * Key control's note, and by {@link paintsNamedCheckerboard}.
  */
 export function alphaDeliveryFor(target: TargetModelId): AlphaDelivery {
   return capabilitiesFor(target).alpha;
 }
 
 /**
+ * Whether this target's vendor warns that a prompt naming a checkerboard can paint one, even to forbid
+ * it — see {@link AlphaDelivery}. It decides how the template asks for a transparent field: most targets
+ * are told what not to draw there, as OpenAI advise, and these are told only that the space is empty.
+ */
+export function paintsNamedCheckerboard(target: TargetModelId): boolean {
+  const alpha = alphaDeliveryFor(target);
+  return alpha.kind === 'REQUEST_PARAMETER' && alpha.paintsNamedCheckerboard;
+}
+
+/**
  * What decides the shape of the canvas this target returns — see {@link CanvasDelivery}. Read by the
- * Aspect Ratio control's note, which states the size to request where the request decides it.
+ * Aspect Ratio control's note, which states the size or the ratio to request where the request decides it.
  */
 export function canvasDeliveryFor(target: TargetModelId): CanvasDelivery {
   return capabilitiesFor(target).canvas;

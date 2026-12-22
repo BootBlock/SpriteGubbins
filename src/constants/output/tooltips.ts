@@ -77,7 +77,7 @@ export const OUTPUT_TOOLTIPS = {
     '- `TALL_9_16` suits one tall figure with its variants stacked.\n' +
     '- `SQUARE_1_1` is the safest choice on targets that quietly re-frame anything else.\n\n' +
     'An icon set offers `SQUARE_1_1` alone, because each of its sheets is a grid of square cells four across and four down, which only a square canvas holds without stretching a cell or leaving a band empty.\n\n' +
-    'A target whose request sets the image size draws whatever size that request asks for, so the line under this control gives the size to set there.',
+    'Some targets draw the shape and size that your request asks for. For those, the line under this control gives the values to set.',
   componentBudget:
     `The most components you want one generation asked for. It starts at ${String(PRACTICAL_COMPONENT_CEILING)}, about as many as current models deliver before they start merging or dropping pieces. Set \`${String(NO_COMPONENT_BUDGET)}\` for no cap.\n\n` +
     'Going over it is reported against this sheet, and on each row of the split drawer where a batch’s sheets differ in weight. It never changes the prompt: the sheet is not trimmed behind your back.',
@@ -137,7 +137,7 @@ export const OUTPUT_TOOLTIPS = {
     'It sets the assembly direction and the depth order, since which side renders in front of the body changes with the way the subject turns. Split the sheet to work through every facing in one pass.',
   backgroundKey:
     'What the components sit on, so they can be cut out afterwards. Magenta is the default because white bleeds into light-coloured edges: white armour on a white field has no recoverable boundary.\n\n' +
-    '`TRANSPARENT` is offered only to a target that documents an alpha channel. The prompt then asks for the file’s own alpha channel and rules out a drawn checkerboard or matte.\n\n' +
+    '`TRANSPARENT` is offered only to a target that documents an alpha channel. The prompt then asks for the file’s own alpha channel.\n\n' +
     'Any other choice is reserved for the background: the prompt keeps that colour, and any shade near enough to be keyed out with it, off every component and out of a pinned palette’s colours.\n\nOn an icon set of full-bleed squares the key fills only the gutters, and each backdrop is kept clear of it. No colour the icon fields offer comes near `PURE_WHITE` or `MAGENTA_FF00FF`, even shaded.',
   spriteTargetSize:
     'Sets an exact pixel size for one component, such as “48 × 96 px”. Leave it empty and the prompt omits the line. Only the `CUSTOM` resolution profile offers it.\n\n' +

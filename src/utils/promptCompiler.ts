@@ -1,3 +1,4 @@
+import { allowsPartialAlpha } from './allowsPartialAlpha.ts';
 import { PROMPT_TEMPLATE } from '../constants/promptTemplate.ts';
 import {
   CATEGORY_ASSEMBLY,
@@ -12,11 +13,11 @@ import {
 import type { OutputConfig } from '../types/output.ts';
 import type { SubjectCategory, SubjectDefinition } from '../types/subject.ts';
 import { wrapForModel } from './modelWrappers.ts';
-import { alphaDeliveryFor } from './targetCapabilities.ts';
 import { promptConditions } from './promptConditions.ts';
 import { statesTileShare } from '../constants/promptText/statesTileShare.ts';
 import { sheetFacts } from './promptFacts.ts';
 import { promptValues } from './promptValues.ts';
+import { holdTypedText, releaseTypedText } from './typedText.ts';
 import {
   applyConditionals,
   applyNumbering,
@@ -45,9 +46,13 @@ import {
  */
 export function generatePrompt(
   category: SubjectCategory,
-  subject: SubjectDefinition,
-  output: OutputConfig,
+  typedSubject: SubjectDefinition,
+  typedOutput: OutputConfig,
 ): string {
+  // Everything the reader typed, held clear of the markers every phase below reads — see `typedText.ts`.
+  const subject = holdTypedText(typedSubject);
+  const output = holdTypedText(typedOutput);
+
   // What this configuration is a sheet of, resolved once — see `promptFacts.ts` for why almost
   // nothing below reads a stored field directly.
   const facts = sheetFacts(category, subject, output);
@@ -80,7 +85,7 @@ export function generatePrompt(
   assertBlocksResolved(resolved);
   const prompt = substitute(resolved, values);
 
-  return wrapForModel(prompt, output.targetModel, {
+  const wrapped = wrapForModel(prompt, output.targetModel, {
     aspectRatio: facts.aspectRatio,
     backgroundKeyDescription: BACKGROUND_KEY_TEXT[facts.backgroundKey],
     // A category whose every sheet draws a frame, or this sheet's own declaration (audit finding T2).
@@ -106,11 +111,12 @@ export function generatePrompt(
     targetSize: isSet(values.SPRITE_TARGET_SIZE),
     displaySize: isSet(values.DISPLAY_REDUCTION),
     tileShare: statesTileShare(facts.plan.fit, facts.plan.cellGrid),
-    // A target that draws through a tool whose call can ask for alpha (`AlphaDelivery`'s `TOOL_CALL`).
-    transparent:
-      facts.backgroundKey === 'TRANSPARENT' && alphaDeliveryFor(output.targetModel).kind === 'TOOL_CALL',
+    // The resolved key, which is never `TRANSPARENT` on a target that documents no alpha.
+    transparent: facts.backgroundKey === 'TRANSPARENT',
+    partialAlpha: allowsPartialAlpha(facts, RENDER_STYLE_SURFACE[output.renderStyle]),
     // The headings' own numbers, from the same walk that resolved the prompt body's citations — so a
     // wrapper naming a section cannot come to name a different one than the prose does.
     sectionNumbers: numbers,
   });
+  return releaseTypedText(wrapped);
 }

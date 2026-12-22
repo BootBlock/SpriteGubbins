@@ -1,11 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, renderHook, screen } from '@testing-library/react';
+import { sheetSeriesFor } from '../../constants/sheetPlans/index.ts';
+import { SPRITE_ASSIGNMENT_GUIDANCE } from '../../constants/spriteAssignment.ts';
 import { SPRITE_GUIDANCE } from '../../constants/spriteSegmentation.ts';
 import { useExpectedComponents } from '../../hooks/useExpectedComponents.ts';
 import { useOutputStore } from '../../stores/useOutputStore.ts';
 import { useQuantiseStore } from '../../stores/useQuantiseStore.ts';
 import { useSpriteAssignmentStore } from '../../stores/useSpriteAssignmentStore.ts';
 import { useSubjectStore } from '../../stores/useSubjectStore.ts';
+import { FULL_BLEED_OVERLAY } from '../../test/fullBleedOverlay.ts';
 import type { SpriteBox, SpriteSegmentation } from '../../types/quantiser.ts';
 import { spritePin } from '../../utils/spritePin.ts';
 import { SpriteControls } from './SpriteControls.tsx';
@@ -80,6 +83,46 @@ describe('SpriteControls', () => {
     show({ sprites: segmented(expected + 1) });
 
     expect(screen.getByText(`1 over the ${String(expected)} asked for`)).toBeInTheDocument();
+  });
+
+  it('counts the pieces of an overlay sheet, not the pips a tier mark came back in', () => {
+    // A real sheet: its cells join the pips, so the list named every piece under a panel that
+    // reported four sprites too many.
+    useSubjectStore.getState().setCategory('ICON');
+    const { category, subject } = useSubjectStore.getState();
+    const { directionalMode, directions } = useOutputStore.getState().output;
+    // The overlay sheet closes the series.
+    const { length } = sheetSeriesFor(category, subject, directionalMode, directions);
+    useOutputStore.getState().setOutputField('sheetIndex', length - 1);
+    show({ sprites: FULL_BLEED_OVERLAY });
+
+    expect(screen.getByText('18 sprites in 14 pieces')).toBeInTheDocument();
+    expect(screen.getByText('matches the 14 asked for')).toBeInTheDocument();
+    expect(screen.getByText(SPRITE_GUIDANCE.found)).toBeInTheDocument();
+    expect(screen.getByText(SPRITE_ASSIGNMENT_GUIDANCE.byCell)).toBeInTheDocument();
+  });
+
+  it('counts a join and a sprite left out as the download does', () => {
+    // One sprite too many until the reader joins it to its neighbour, and one too few again once
+    // another is left out. The boxes never change, so a panel reading those would report neither.
+    const expected = asked();
+    show({ sprites: segmented(expected + 1) });
+    const { decide } = useSpriteAssignmentStore.getState();
+
+    act(() => {
+      decide(spritePin(boxAt(8)), { kind: 'JOIN', to: spritePin(boxAt(0)) });
+    });
+    expect(
+      screen.getByText(`${String(expected + 1)} sprites in ${String(expected)} pieces`),
+    ).toBeInTheDocument();
+    expect(screen.getByText(`matches the ${String(expected)} asked for`)).toBeInTheDocument();
+    expect(screen.queryByText(SPRITE_GUIDANCE.miscount)).not.toBeInTheDocument();
+
+    act(() => {
+      decide(spritePin(boxAt(16)), { kind: 'LEAVE_OUT' });
+    });
+    expect(screen.getByText(`1 short of the ${String(expected)} asked for`)).toBeInTheDocument();
+    expect(screen.getByText(SPRITE_GUIDANCE.miscount)).toBeInTheDocument();
   });
 
   it('holds the sprites against the studio’s own target size, read where the panel stands', () => {
