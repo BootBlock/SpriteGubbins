@@ -21,18 +21,12 @@ const COINED = 'A phrase the comment defines, or weighs and rejects, in its own 
 
 export const QUOTED_FROM_ELSEWHERE: Readonly<Record<string, string>> = {
   // Sentences the cited pages used to carry.
-  'is always a GPT Image model': GONE,
-  'the tool handles GPT Image model selection': GONE,
-  'The model used for the image generation process is always a GPT Image model, including `gpt-image-2`, `gpt-image-1.5`, `gpt-image-1`, and `gpt-image-1-mini`':
-    GONE,
   'repeated statements of the same rule': GONE,
   'process instructions for behavior the model already performs reliably': GONE,
   'GPT-5-class models follow prompt contracts closely': GONE,
 
   // This repository's earlier comments, descriptions, prompt lines and wrappers.
   'is `--raw` on the V8 line and `--style raw` on V7': EARLIER,
-  'puts you on a thinking tier': EARLIER,
-  'raise the reasoning level': EARLIER,
   'released 21 July 2026': EARLIER,
   'carried no weights and no API pricing, so this is the only place a reader can use it at all': EARLIER,
   '*not* on the API reference, which states no length for either `text` or `negative_prompt`': EARLIER,
@@ -111,6 +105,7 @@ export const QUOTED_FROM_ELSEWHERE: Readonly<Record<string, string>> = {
   'already overruled': COINED,
   'resolves to ink': COINED,
   'act on': COINED,
+  settle: COINED,
   'redraw rather than delivering': COINED,
   'every check below': COINED,
 };

@@ -2005,6 +2005,12 @@ phrasing survives better than elaborate structure — which is part of why secti
 > [image generation guide](https://developers.openai.com/api/docs/guides/image-generation),
 > [ChatGPT release notes](https://help.openai.com/en/articles/6825453-chatgpt-release-notes).
 
+> **Corrected on 22 December 2026 — GPT-Image-2.6 replaced 2.5 in `GPT_IMAGE`.** OpenAI released it on
+> 4 November 2026 as two models, Sunburst and Flare, and `gpt-image-2` above now shuts down on 10 February
+> 2027. The [image generation guide](https://developers.openai.com/api/docs/guides/image-generation) calls
+> sizes above 2560×1440 experimental for 2.5 alone, so the Aspect Ratio note now gives the largest size
+> each shape can have, up to 3840×2160. The prompt text did not change.
+
 ### `CHATGPT_5_6_SOL` — keep the target, slim the wrapper
 
 ChatGPT 5.6 Sol is a current OpenAI frontier model (confirmed by the maintainer 2026-08-07; it
@@ -2127,6 +2133,10 @@ text with the image — as, since the corrections above, are both Gemini image t
 > selected, GPT-6 Sol powers Instant, Medium, High, and Extra High". The target is `CHATGPT` now,
 > named "ChatGPT (GPT-6)" (#499). The passage below on the thinking tier records how this inference
 > decayed.
+>
+> **Noted 22 December 2026 — the target is named "ChatGPT", with no version.** The Chat tab moved again on
+> 23 November 2026, to a version of GPT-6.2 Sol, and the renderer is ChatGPT Images 2.6. The wrapper's
+> text is unchanged, and it is still measured on GPT-5.6 Sol alone.
 >
 > **And §8 stays.** OpenAI's guidance for an *image* prompt is "**Repeat any requirement that must
 > stay fixed**" — the exact opposite of the line the paragraph above was weighing, for the exact
@@ -2308,6 +2318,12 @@ A pinned third-party version is a claim with an expiry date; it wants re-checkin
 > specific rather than decorative: ByteDance document that overloaded briefs drop instructions, and
 > a model that drops by *choice* can be told what to drop, where a truncating encoder cuts by
 > position and cannot.
+
+> **Corrected on 22 December 2026 — Seedream 5.5 replaced 5.0 in `SEEDREAM`.** The [API
+> reference](https://docs.byteplus.com/en/docs/modelark/image-generation-api) documents a transparent
+> background from a prompt alone, which 5.0 did not have, so the target now takes the `TRANSPARENT` key
+> and the Background Key note names the two request options. The 600-word advice is unchanged. No page
+> found says that 5.5 plans its layout: ByteDance say that of 5.0 Pro, and the self-audit rests on it.
 
 > **Corrected after shipping — Qwen's negative block was emitted through a channel Alibaba do not
 > document, and the emitted text changed** ([issue #153](https://github.com/BootBlock/spriteGubbins/issues/153)).

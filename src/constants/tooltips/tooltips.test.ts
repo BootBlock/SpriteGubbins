@@ -246,7 +246,7 @@ const GUIDANCE: readonly (readonly [string, string])[] = [
     'backgroundKeyNote(keyed)',
     backgroundKeyNote(defaultSubjectFor('ICON'), 'GEMINI_NANO_BANANA', 'MAGENTA_FF00FF'),
   ],
-  ['ASPECT_RATIO_NOTICES.size', ASPECT_RATIO_NOTICES.size('size', 2560, 1440)],
+  ['ASPECT_RATIO_NOTICES.size', ASPECT_RATIO_NOTICES.size('size', 3840, 2160)],
   ['ASPECT_RATIO_NOTICES.none', ASPECT_RATIO_NOTICES.none('size')],
   ['ASPECT_RATIO_NOTICES.ratio', aspectRatioNote('GEMINI_NANO_BANANA', 'WIDE_16_9')],
   // The card behind a row of the reader's own, for one entry of each shape and one written to every

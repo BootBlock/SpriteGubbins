@@ -30,8 +30,8 @@ describe('aspectRatioNote', () => {
   });
 
   it('tells a GPT Image reader the size for the chosen canvas', () => {
-    expect(aspectRatioNote('GPT_IMAGE', 'WIDE_16_9')).toContain('Set size to “2560x1440”');
-    expect(aspectRatioNote('GPT_IMAGE', 'ULTRAWIDE_21_9')).toContain('Set size to “2464x1056”');
+    expect(aspectRatioNote('GPT_IMAGE', 'WIDE_16_9')).toContain('Set size to “3840x2160”');
+    expect(aspectRatioNote('GPT_IMAGE', 'ULTRAWIDE_21_9')).toContain('Set size to “3808x1632”');
   });
 
   it.each(GEMINI)('tells a %s reader the ratio and the size tier for every canvas', (target) => {

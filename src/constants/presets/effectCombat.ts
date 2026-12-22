@@ -152,9 +152,8 @@ export const EFFECT_COMBAT_PRESETS: readonly PresetArchetype[] = [
       paletteLimit: 'EXPANDED_ALBEDO',
       surfaceDetail: 'MINIMAL',
       outlineStyle: 'PURE_BLACK_OUTLINE',
-      // Cel shapes have a hard contour by definition, so the key comes away cleanly. Magenta rather than
-      // `TRANSPARENT`, because Seedream documents no alpha output for a prompt (audit finding T1).
-      backgroundKey: 'MAGENTA_FF00FF',
+      // Seedream 5.5 draws the alpha channel itself, so no key colour has to be cut from the arc's edge.
+      backgroundKey: 'TRANSPARENT',
       aspectRatio: 'ULTRAWIDE_21_9',
       targetModel: 'SEEDREAM',
     },

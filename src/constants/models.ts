@@ -66,8 +66,8 @@ const GEMINI_CANVAS: CanvasDelivery = {
  * once checked rather than left to rot, and both retirements are on a vendor deprecation table:
  * Google Imagen (`imagen-3.0-generate-002` shut down 10 November 2025; the three
  * `imagen-4.0-*-001` endpoints shut down 17 August 2026, replacement `gemini-nano-banana-3`)
- * and DALL·E 3 (`dall-e-2` and `dall-e-3` removed from the API on 12 May 2026, replacements
- * `gpt-image-2` / `gpt-image-1` / `gpt-image-1-mini`). Both had been dead or dying while the app
+ * and DALL·E 3 (`dall-e-2` and `dall-e-3` removed from the API on 12 May 2026, with the GPT
+ * image models as their replacement). Both had been dead or dying while the app
  * went on offering them. https://aistudio.google.com/docs/deprecations and
  * https://developers.openai.com/api/docs/deprecations
  */
@@ -106,131 +106,48 @@ export const TARGET_MODELS: readonly TargetModel[] = [
     },
   },
   {
-    // **The only target here that cannot draw.** Its model page gives `text` as the sole output
-    // modality and lists `image_generation` under *tools*, so a sheet arrives by Sol calling that
-    // tool, and the tool guide names what is on the far side of it: "It uses GPT Image models,
-    // including `gpt-image-2.5-sunburst`, `gpt-image-2.5-flare`, `gpt-image-2`, `gpt-image-1.5`,
-    // `gpt-image-1`, and `gpt-image-1-mini`, and automatically optimizes text inputs for improved
-    // performance." https://developers.openai.com/api/docs/guides/tools-image-generation
+    // **The only target here that cannot draw.** The models behind ChatGPT's Chat tab give text as
+    // their sole output modality and list image generation under *tools*, so a sheet arrives by a tool
+    // call, and the tool guide names what is on the far side of it: "It automatically optimizes your
+    // prompt and supports GPT Image models including `gpt-image-2.5-sunburst`, `gpt-image-2.5-flare`,
+    // and `gpt-image-2`." So the *picture* comes from a second model, which is what the wrapper in
+    // `utils/modelWrapperText/sol.ts` says.
+    // https://developers.openai.com/api/docs/guides/tools-image-generation
     //
-    // **Both sentences this entry used to quote are gone from those pages, and one of them was
-    // reversed rather than reworded.** The tool guide said the renderer "is always a GPT Image
-    // model" over a shorter list, and the image generation guide said "the tool handles GPT Image
-    // model selection" — the sentence this entry cited to the tool guide's URL until the two were
-    // checked apart. Neither page carries either sentence now — the image generation guide is the
-    // second of them: https://developers.openai.com/api/docs/guides/image-generation
+    // **In ChatGPT that second model is ChatGPT Images 2.6, and no page gives its API model id.** The
+    // announcement of 4 November 2026 says "Images 2.6 is available globally today in ChatGPT and Codex
+    // across all subscription tiers". So this entry names the product and stops.
+    // https://openai.com/index/introducing-images-2-6/
     //
-    // The **tool** guide tells a caller to choose instead: "Set the `image_generation` tool's `model`
-    // to `gpt-image-2.5-sunburst` for precise editing, or `gpt-image-2.5-flare` for fast,
-    // high-quality image generation." That sentence is on the tool guide's URL above, beside the one
-    // this entry opens with. Model selection moved from the tool to the caller, which is a capability
-    // change rather than a copy-edit — and on the ChatGPT path the caller is Sol, not this app's
-    // reader.
-    //
-    // **In ChatGPT the renderer is ChatGPT Images 2.5, and it can no longer be pinned to a model
-    // id.** OpenAI announce it on 8 September 2026: "Images 2.5 is rolling out today to ChatGPT,
-    // ChatGPT Work, and Codex users across all tiers on desktop, mobile, and web", and the release
-    // notes carry an entry of the same date. What stood here named `gpt-image-2` for ChatGPT Images
-    // 2.0 on a date match — one model shipped as `gpt-image-2-2026-04-21`, the day the 2.0 release
-    // note went up — and marked that an inference. **The match is what the 2.5 release breaks**: two
-    // models ship as `-2026-09-08`, `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`, and no page
-    // says which of them ChatGPT calls or whether it calls either. So this entry names the product
-    // and stops. https://openai.com/index/introducing-chatgpt-images-2-5/ and
+    // **The entry is named for the surface and never for a version, because the model behind it moves.**
+    // It ran GPT-5.6 Sol, then GPT-6 Sol from 7 October 2026, and since 23 November 2026 "GPT-6.2 in
+    // ChatGPT is powered by a version of GPT-6.2 Sol for Plus, Pro, Business, and Enterprise tiers". The
+    // description names today's models, so this paragraph and that sentence are what to re-check.
     // https://help.openai.com/en/articles/6825453-chatgpt-release-notes
     //
-    // **OpenAI do publish a name for ChatGPT's renderer, and it resolves to nothing a reader can
-    // pin.** `chatgpt-image-latest` is in the `model` enum of both image *edit* requests in their
-    // OpenAPI file, described as "The GPT image model to use for image editing" and said to follow
-    // "the same input constraints as GPT image models". It is absent from the generations enum. So
-    // it is an alias whose whole point is not naming a version, which is the vendor's own way of
-    // saying what the paragraph above says — and it is about editing an image rather than drawing
-    // one, which is not the call this target makes.
-    // https://github.com/openai/openai-openapi/blob/master/openapi.yaml
+    // The other plans have a model of their own: "Free and Go use GPT-6 Luna by default in Chat." Where
+    // ChatGPT shows Chat and Work as one, "the slider starts at Instant and can show both GPT-6.2 Sol
+    // and GPT-6.3 Astra", so a reader can reach that model too. All of them are text models that call
+    // the same image tool, which is the one fact this entry's flags and wrapper rest on.
+    // https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt
     //
-    // **The description does not say "is rolling out", and the page it takes its footing from is the
-    // help centre's rather than the announcement's.** "Rolling out today" is a sentence about one
-    // day, and a description repeating it would be stating a schedule the reader cannot check. The
-    // Images in ChatGPT page carries the settled form — "ChatGPT Images is available on all tiers" —
-    // and is the page the availability sentence below cites.
+    // The plans in the description are the help centre's: "All ChatGPT plans include image creation in
+    // supported countries and territories", and "Images with thinking is available on ChatGPT Plus,
+    // Pro, and Business." It names plans and no control, so nothing here may say that a position of the
+    // reasoning slider switches that feature on.
     // https://help.openai.com/en/articles/11084440-images-in-chatgpt
     //
-    // **The third page that does name a model is now in tension with the announcement as well as
-    // out of scope.** "Built-in image generation uses `gpt-image-2`" is on OpenAI's ChatGPT
-    // documentation, inside a surface switch covering the app, the CLI and the IDE, and the sentence
-    // ends "and counts toward your general Codex usage limits" — so it is evidence for the Codex
-    // surfaces rather than for the web one a reader pastes into, which is why it was kept out of
-    // this entry. The 2.5 announcement lists Codex among the surfaces it reaches. Both cannot be
-    // current, and neither page says which is stale, so the older one is still no use here.
-    // https://learn.chatgpt.com/docs/image-generation
-    //
-    // Both capability flags below are still about Sol and still true: it reasons over the brief, and
-    // it answers in text. What they do not say is that the *picture* comes from a second model on
-    // the far side of a tool call, which is what its wrapper in `utils/modelWrapperText/sol.ts`
-    // says.
-    //
-    // **The images-with-thinking condition is a plan list now, and it is a reader's own account they
-    // can check it against.** OpenAI's Images in ChatGPT page says "ChatGPT Images is available on
-    // all tiers. Images with thinking is available on Plus, Pro, and Business. It is coming to
-    // Enterprise and Edu soon." The description states that and nothing around it.
-    // https://help.openai.com/en/articles/11084440-images-in-chatgpt
-    //
-    // For a while this description read that choosing Sol "puts you on a thinking tier", and **that
-    // was true when it was written and is not true now** — which is the more useful failure of the
-    // two, because nothing about it decayed visibly. It rested on OpenAI's GPT-5.6 help page, which
-    // then said Sol powered the Medium, High and Extra High reasoning options while Instant was
-    // GPT-5.5 Instant. The same page, now titled "GPT-6 and other models in ChatGPT", says "When
-    // GPT-6 is selected, GPT-6 Sol powers Instant, Medium, High, and Extra High", and describes
-    // Instant as "Fast responses for everyday questions". Sol reaches the picker's *non*-thinking
-    // option, so picking Sol settles nothing about the tier. The API side agrees: `reasoning.effort`
-    // on `gpt-6-sol` accepts `none`, as it did on `gpt-5.6-sol`.
-    // https://help.openai.com/en/articles/20001354-gpt-56-in-chatgpt and
-    // https://developers.openai.com/api/docs/models/gpt-6-sol
-    //
-    // **What the plan list replaces is a long correction, and its lesson outlives the sentence.**
-    // The release notes' 21 April 2026 entry words the same feature as "available on all paid
-    // ChatGPT plans … when you select Thinking and Pro models", and the description quoted that
-    // verbatim because OpenAI's current picker has no Thinking on it: the help page describes a
-    // reasoning slider reading Instant, Medium, High, Extra High and Pro, and its one Think-named
-    // option runs GPT-5.6 Luna on the Free and Go plans that have no Sol at all. A reader following
-    // the release note found either no such option or one that took them off the target they picked.
-    // Two drafts before that had put "raise the reasoning level" to the reader as OpenAI's own
-    // condition, when mapping "Thinking and Pro models" onto any rung above Instant was this app's
-    // reading — stating a reading as a vendor's is the defect this passage is a record of.
-    //
-    // **The newer page settles the reader's question without settling the picker's, and nothing here
-    // may put the picker back.** It names plans and no control at all. No OpenAI page says a slider
-    // position switches the feature on, so a sentence pointing at one would be the same reading
-    // wearing a fresher citation.
-    //
-    // **The entry is named for the surface rather than for one model, because the model moved under
-    // it.** On 7 October 2026 OpenAI moved ChatGPT's Chat tab to GPT-6, and the release notes say
-    // "Plus, Pro, Business, and Enterprise use GPT-6 Sol; Free and Go use GPT-6 Luna." The help page
-    // says "In the model menu, GPT-6 replaces Latest. Existing Latest selections move to GPT-6 at the
-    // same effort; explicit GPT-5.6 Sol selections stay on GPT-5.6", and "The GPT-6 rollout does not
-    // retire older selectable models". The entry's id named GPT-5.6 Sol until then, and a reader who
-    // pastes into ChatGPT reaches GPT-6 unless they pick GPT-5.6 Sol by hand.
-    // https://openai.com/index/gpt-6-for-everyone/ and
-    // https://help.openai.com/en/articles/6825453-chatgpt-release-notes
-    //
-    // **OpenAI's pages disagree about Free and Go, so the description names no model for them.** The
-    // announcement and the release notes give those plans GPT-6 Luna, while the help page still says
-    // "Instant — Fast responses for everyday questions. Free and Go use GPT-5.6 Luna." Either way the
-    // reader reaches a text model that calls the same image tool, which is the one fact this entry's
-    // flags and wrapper rest on. GPT-6 Luna's model page gives the same modalities, tool row and
-    // token figures as GPT-6 Sol's. https://developers.openai.com/api/docs/models/gpt-6-luna
-    //
-    // **The wrapper's protections were measured on GPT-5.6 Sol, and nothing yet shows how GPT-6 Sol
+    // **The wrapper's protections were measured on GPT-5.6 Sol, and nothing yet shows how GPT-6.2 Sol
     // handles the hand-off.** Every docblock that reports a figure "across 27 real GPT-5.6 Sol
-    // sheets" names the model the runs were made on, and keeps it. A re-run of the adherence pack on
-    // GPT-6 Sol is what would say whether those protections still hold, and the description says
-    // what the reader can do in the meantime.
+    // sheets" names the model the runs were made on, and keeps it. A re-run of the adherence pack is
+    // what would say whether those protections still hold, so the description tells the reader to check
+    // the sheet in the meantime.
     id: 'CHATGPT',
-    name: 'ChatGPT (GPT-6)',
+    name: 'ChatGPT',
     description:
-      'ChatGPT’s Chat tab runs GPT-6 Sol on Plus, Pro, Business and Enterprise, and a Luna model on Free and Go. Neither returns an image: each calls an image tool, and ChatGPT Images 2.5 renders whatever that call carries — which is where adherence is lost. Its wrapper names each part the call must carry unshortened. That wrapper was measured on GPT-5.6 Sol, which you can still pick by hand in the model menu. OpenAI say ChatGPT Images is on every tier, and images with thinking on Plus, Pro and Business. The model reasons over the brief, so it gets the self-audit and can return a companion component map.',
+      'ChatGPT’s Chat tab runs a version of GPT-6.2 Sol on Plus, Pro, Business and Enterprise, and GPT-6 Luna on Free and Go. Neither returns an image: each calls an image tool, and ChatGPT Images 2.6 renders whatever that call carries, which is where adherence is lost. Its wrapper names each part the call must carry unshortened. That wrapper was measured on GPT-5.6 Sol, so check the first sheet against the inventory. OpenAI say every ChatGPT plan can create images, and that images with thinking is on Plus, Pro and Business. The model reasons over the brief, so it gets the self-audit and can return a companion component map.',
     // ChatGPT's own image surface, which is where a person rather than an API client reaches this
-    // model. OpenAI announce it as “ChatGPT Images 2.5” and the page is indexed under that name.
-    // https://openai.com/index/introducing-chatgpt-images-2-5/
+    // model. https://openai.com/index/introducing-images-2-6/
     generatorSite: { kind: 'PUBLIC', url: 'https://chatgpt.com/images' },
     capabilities: {
       deliberates: true,
@@ -239,20 +156,23 @@ export const TARGET_MODELS: readonly TargetModel[] = [
       // first — two images, or one that no longer matches the composition it was written to.
       seesCanvasBeforeDelivery: false,
       emitsText: true,
-      // The image tool Sol calls takes the option: “Transparent backgrounds are available in preview;
+      // The image tool takes the option: “Transparent backgrounds are available in preview;
       // set `background: "transparent"` to request one. Use `png` (the default) or `webp`; `jpeg`
-      // isn't supported with transparent backgrounds.” Sol composes that call, so its wrapper tells it to
-      // set the option (audit finding T1). https://developers.openai.com/api/docs/guides/tools-image-generation
+      // isn't supported with transparent backgrounds.” The model composes that call, so its wrapper tells
+      // it to set the option (audit finding T1). https://developers.openai.com/api/docs/guides/tools-image-generation
       //
       // The ChatGPT side says the same of its own image surface: "ChatGPT Images can follow
       // instructions to add text, add details within the image, or make the background transparent."
       // https://help.openai.com/en/articles/11084440-images-in-chatgpt
       alpha: { kind: 'TOOL_CALL' },
+      // "You can choose an aspect ratio from the menu or describe the shape you want in your prompt."
+      // https://help.openai.com/en/articles/11084440-images-in-chatgpt
       canvas: { kind: 'PROMPT' },
       // The *input* ceiling, not the 1,050,000 context window: the window is input plus the
       // 128,000 output tokens reserved against it, and what this field is measured against is the
-      // prompt alone. GPT-6 Sol's model page gives the same two figures `gpt-5.6-sol` did, and so
-      // does GPT-6 Luna's. https://developers.openai.com/api/docs/models/gpt-6-sol
+      // prompt alone. The model pages of GPT-6.2 Sol and GPT-6 Luna give the same figure.
+      // https://developers.openai.com/api/docs/models/gpt-6.2-sol and
+      // https://developers.openai.com/api/docs/models/gpt-6-luna
       //
       // It is also not the ceiling that binds on this target, and the one that does cannot honestly
       // be recorded here: what reaches the renderer is whatever Sol's tool call carries, which this
@@ -379,51 +299,49 @@ export const TARGET_MODELS: readonly TargetModel[] = [
     },
   },
   {
-    // ByteDance's current flagship, and a *reasoning* image model — which is the same shape as
-    // Gemini's thinking models, and the reason this one gets the self-audit while Midjourney and Flux
-    // do not. It returns images only, so there is no channel for a component map.
+    // ByteDance's current image model, `dola-seedream-5-5-261028` on BytePlus ModelArk, and the version
+    // that replaced Seedream 5.0 here: it is the first of the line to draw a transparent sheet from a
+    // prompt alone. It returns images only, so there is no channel for a component map.
+    // https://docs.byteplus.com/en/docs/modelark/seedream-5-5
     //
-    // **`deliberates: true` here rests on weaker evidence than it does for Gemini, and that is worth
-    // knowing rather than smoothing over.** Google state the reasoning pass on their own model page;
-    // for Seedream the equivalent wording — that it "thinks the brief through and plans the layout
-    // first, then renders" — is fal's, in the guide for the model they host, and an earlier draft of
-    // this comment quoted it as though ByteDance had said it. A reasoning step before generation is
-    // reported consistently across the launch coverage and the hosts' documentation, which is enough
-    // to send the self-audit and not enough to quote a vendor. If a ByteDance page ever states it
-    // outright, cite that instead; if the pass turns out to be marketing, this flag is what to
-    // revisit. https://fal.ai/learn/tools/how-to-use-seedream-5-0-pro-v2
-    //
-    // Deliberately **5.0**, not the 4.5 this app was first going to carry: adding 4.5 would have
-    // repeated the Flux mistake below in the same change that fixed it. BytePlus date the Lite
-    // release themselves — "On February 24, Seedream 5.0 Lite, the latest generation of BytePlus'
-    // image creation model, became available via API on ModelArk" — so that half is quoted rather
-    // than inferred. https://www.byteplus.com/en/blog/seedream5-0-lite
-    //
-    // **Pro's date is an inference and is recorded as one.** No BytePlus page announces a release
-    // day for it; what their Seedream 5.0 Pro page carries is the model id
-    // `dola-seedream-5-0-pro-260628` — a 2026-06-28 date code — and the line "From July 8,
-    // Seedream 5.0 Pro images work seamlessly across Seedance 2.5, 2.0, Fast, and Mini". Late June
-    // to early July 2026 is what those two support; a stated launch date is not.
-    // https://ai.byteplus.com/en/activity/seedream5-0
+    // **`deliberates: true` rests on ByteDance's account of the version before this one.** Of Seedream 5.0
+    // Pro they say that it "independently handles logical reasoning and layout planning", and no page
+    // found says so of 5.5. That is enough to send the self-audit, which asks for a check of the plan,
+    // and not enough to tell the reader that 5.5 is documented to plan. A ByteDance page that says it of
+    // 5.5, or that says otherwise, is what to revisit this flag on.
+    // https://seed.bytedance.com/en/blog/beyond-generation-it-understands-design-introducing-seedream-5-0-pro
     id: 'SEEDREAM',
-    name: 'Seedream 5.0 (ByteDance)',
+    name: 'Seedream 5.5 (ByteDance)',
     description:
-      'ByteDance’s reasoning image model — it plans the layout before rendering, so it receives the full specification including the self-audit. Returns images only, so it cannot return a component map. Its prompt is led by a planning directive, because long briefs here are documented to lose instructions — ByteDance advise 600 English words, and the notice under the prompt says how far past that yours is.',
+      'ByteDance’s current image model, and the first Seedream that can draw a transparent sheet from a prompt. ByteDance say the version before it reasons about the layout by itself, so this target receives the full specification including the self-audit. It returns images only, so it cannot return a component map. Its prompt is led by a planning directive, because long briefs here are documented to lose details: ByteDance advise 600 English words, and the notice under the prompt says how far past that yours is. On Dreamina, choose Seedream 5.5 in the model picker first.',
     // Dreamina is ByteDance's own consumer surface for these models, and its feature page states which
-    // Seedream versions it runs. The path below is where the older `/ai-tool/image/generate` now
-    // redirects. https://dreamina.capcut.com/tools/seedream
+    // versions it runs: "The Seedream lineup includes 5.5 for transparent assets and repeated edits",
+    // and "Check the model picker in AI Image to see the versions available to you." The path below is
+    // where the older `/ai-tool/image/generate` now redirects. https://dreamina.capcut.com/tools/seedream
     generatorSite: { kind: 'PUBLIC', url: 'https://dreamina.capcut.com/ai-tool/generate/?type=image' },
     capabilities: {
       deliberates: true,
-      // What is reported of it is a plan made before the render — "plans the layout first, then
-      // renders" — and nothing about looking at the result, so its audit is of the plan.
+      // What ByteDance describe is planning before the render, and nothing about looking at the result,
+      // so its audit is of the plan.
       seesCanvasBeforeDelivery: false,
       emitsText: false,
-      // **ByteDance document alpha, and not for a prompt.** Their `background` parameter “Controls whether
-      // to generate an image with an alpha channel”, and “is supported only for image-to-image generation
-      // with exactly one input image that has an alpha channel”. A sheet this app composes is text to
-      // image, so for it the answer is none (audit finding T1). https://docs.byteplus.com/en/docs/ModelArk/1541523
-      alpha: { kind: 'UNDOCUMENTED' },
+      // "Native RGBA images: Supports directly generating RGBA images with alpha channels from text or
+      // reference images", which 5.0 did from an image alone. The tutorial has the request set
+      // `background` to `transparent` and `output_format` to `png`, and "Describe the subject and
+      // transparent-background requirement in the prompt", which this app's prompt does. The response
+      // reports "The actual transparency type of the generated image, which can differ from the requested"
+      // value, so the note says to check the file. PNG is the default format, so a colour key needs no
+      // option of its own. https://docs.byteplus.com/en/docs/modelark/image-generation-api and
+      // https://docs.byteplus.com/en/docs/modelark/seedream-5-5
+      alpha: {
+        kind: 'REQUEST_PARAMETER',
+        note: 'Seedream 5.5 reads the prompt to choose a transparent or an opaque background unless you choose for it. Set background to “transparent” and output_format to “png” in your request, or turn on the transparent background option of the tool you use. Then check the file, because ByteDance say the result can differ from the request.',
+        keyedNote: null,
+        paintsNamedCheckerboard: false,
+      },
+      // The first of the two ways to set a size is the one ByteDance recommend, and it leaves the shape to
+      // the prompt: "Specify a resolution tier and describe the image aspect ratio, shape, or intended use
+      // in the prompt." https://docs.byteplus.com/en/docs/modelark/image-generation-api
       canvas: { kind: 'PROMPT' },
       // **Guidance, and it is published — which is why it is no longer silence.** ByteDance state
       // it on the `prompt` parameter itself: “Use no more than 300 Chinese characters or 600 English
@@ -431,7 +349,7 @@ export const TARGET_MODELS: readonly TargetModel[] = [
       // details and focus only on major elements, which can result in missing details in the
       // generated image.” That is degradation rather than truncation, so it is `GUIDANCE` and not a
       // `CEILING`, and the studio words it as a trade-off rather than as a prompt that will not
-      // arrive. https://docs.byteplus.com/en/docs/ModelArk/1541523
+      // arrive. https://docs.byteplus.com/en/docs/modelark/image-generation-api
       //
       // **This entry is why the four states exist.** Carrying `null` made the one target whose own
       // description says long briefs lose instructions the one target that could never tell a reader
@@ -439,9 +357,8 @@ export const TARGET_MODELS: readonly TargetModel[] = [
       //
       // The English half of the pair is what is recorded, because that is the language this app
       // composes in; the 300-character figure is the same advice for Chinese and would measure a
-      // prompt the app never writes. Hosts impose hard caps of their own — Runware 3,000 characters,
-      // EvoLink 2,000 tokens on 5.0 Lite — and none is recorded here: a reseller's cap is not the
-      // model's, and it would be attributed to ByteDance by anyone reading this field.
+      // prompt the app never writes. A host's own cap on length is not recorded, because it is not the
+      // model's and would read here as ByteDance's.
       promptBudget: {
         kind: 'GUIDANCE',
         limit: 600,
@@ -516,13 +433,9 @@ export const TARGET_MODELS: readonly TargetModel[] = [
       // prompt merely degrades.
       // https://help.aliyun.com/en/model-studio/qwen-image-generation-and-editing-api-reference
       //
-      // **The 800-token sentence on the `qwen-image-api` reference does not reach this entry**, which
-      // is the contradiction it looks like and is not. That page states "The `qwen-image-2.0` series
-      // accept up to 1,300 tokens. Other models accept up to 800 tokens" — and its own model overview
-      // sends the 3.0 series away: "For 3.0 series API calls, see Qwen Image Generation and Editing
-      // 3.0". So it documents the 2.0 and legacy series, and its figures are not this model's. This
-      // paragraph quoted that page without citing it, so a re-check read its sentences against the
-      // two pages above and found neither; both are on the page below, as read on 16 October 2026.
+      // **The 800-token sentence on the `qwen-image-api` reference does not reach this entry.** That page
+      // says "For qwen-image-2.0 series models, the maximum length is 1300 tokens; for other models, it
+      // is 800 tokens", and it documents the 2.0 and older series: the 3.0 series is not on it.
       // https://help.aliyun.com/en/model-studio/qwen-image-api
       //
       // No multiplier is claimed against 2.0 here, because Alibaba's own figure for the 2.0 series is
@@ -772,49 +685,34 @@ export const TARGET_MODELS: readonly TargetModel[] = [
   {
     // Replaces the DALL·E 3 entry, which OpenAI shut down on 12 May 2026. **This entry is the Images
     // API endpoint, not ChatGPT** — a distinction it spent its first release blurring, by declaring
-    // the capabilities of `gpt-image-2` called directly while sending the reader to chatgpt.com,
+    // the capabilities of an image model called directly while sending the reader to chatgpt.com,
     // where the prompt is read by a thinking chat model and the picture arrives from a tool call.
     // That arrangement already has an entry: it is `CHATGPT` above. So the two are split the
     // way `FLUX` and `FLUX_API` are, by the surface a reader reaches the weights through.
     //
-    // **The version this entry names moved on 8 September 2026, and the entry moved with it rather
-    // than being split.** The image generation guide opens "The API lets you generate and edit
-    // images from text prompts using `gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`", and the
-    // prompting guide calls Sunburst "the base model, optimized for quality" and Flare "the small
-    // model, optimized for speed, with image quality comparable to GPT Image 2". They take the same
-    // prompt text and declare the same two capability flags, so a second entry would offer the
-    // reader a choice this app's output does not vary on — the `model` parameter is the caller's,
-    // and this app composes text and sends no request.
-    // https://developers.openai.com/api/docs/guides/image-generation and
+    // **It names GPT-Image-2.6, which OpenAI released on 4 November 2026, as one entry for two models.**
+    // The prompting guide says "GPT-Image-2.6 Flare is the smaller model for workflows where speed matters
+    // most. GPT-Image-2.6 Sunburst is the base model for workflows that need more detail or precise
+    // edits." They take the same prompt text and declare the same capability flags, so a second entry
+    // would offer the reader a choice this app's output does not vary on: the `model` parameter is the
+    // caller's. The description recommends Sunburst because the guide does "if the image must meet
+    // demanding requirements for detail, layout, or edit accuracy", which a sheet does.
     // https://developers.openai.com/api/docs/guides/image-prompting
     //
-    // `gpt-image-2` is on no deprecation table and its model page still stands, so what changed is
-    // which model the guide serves as the endpoint's, not which models exist. That entry replaced
-    // DALL·E 3 in turn, which OpenAI shut down on 12 May 2026. Its page is still cited here, because
-    // two claims below are about it rather than about the pair that replaced it.
-    // https://developers.openai.com/api/docs/models/gpt-image-2
+    // **`complexity` is a request option too, and its default is the one a sheet wants.** It controls
+    // "how much the image model plans before rendering", OpenAI say that "Higher complexity can help with
+    // dense text, complex layouts, and relationships between objects", and "If you omit `complexity`,
+    // both models use `high`." That planning is not the pass `deliberates` declares: no page says that it
+    // carries out a check written into the prompt.
+    // https://developers.openai.com/api/docs/guides/image-generation
     //
-    // Both model pages settle both capability flags below. Their *Modalities* table reads "Text
-    // Input only" and "Image Input and output", so there is no channel a component map could come
-    // back through — the pages used to put the same fact as one line of output modalities, and the
-    // table is the form they carry now; and the only endpoints either marks
-    // supported are `v1/images/generations` and `v1/images/edits`, with Chat Completions, Responses
-    // and Batch all marked unsupported — so there is no conversational pass in which it could check
-    // its own work. **Batch is the one that moved**: `gpt-image-2` marks it supported and neither
-    // 2.5 model does, which is a narrowing rather than a widening and worth not inheriting silently.
-    //
-    // **Each 2.5 page also says "Select it directly in the Image API or as the model of the Responses
-    // API image generation tool", and that is not the contradiction of the table it looks like.** The
-    // table answers whether this model can be a *mainline* model on `v1/responses`, which it cannot;
-    // the sentence is about being the model the `image_generation` tool renders with, which is the
-    // far side of the hand-off `CHATGPT` above describes. The two are different seats, and
-    // only the first is a conversational pass. Reading the sentence as the table's answer would give
-    // this entry Sol's capabilities, which is the blur the split above exists to undo.
-    //
-    // The deprecations page was cited here for the modality claim and does not carry it: that page
-    // is notice periods and shutdown tables, and describes no model's behaviour.
-    // https://developers.openai.com/api/docs/models/gpt-image-2.5-sunburst and
-    // https://developers.openai.com/api/docs/models/gpt-image-2.5-flare
+    // Both model pages settle both capability flags below. They give the output modalities as image
+    // alone, so there is no channel a component map could come back through, and the only endpoints they
+    // mark supported are `v1/images/generations` and `v1/images/edits`, so there is no conversational
+    // pass in which it could check its own work. Being the model that the Responses API's *image tool*
+    // renders with is the far side of the hand-off `CHATGPT` above describes, and is not that pass.
+    // https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst and
+    // https://developers.openai.com/api/docs/models/gpt-image-2.6-flare
     //
     // **OpenAI document a limitation that is precisely this app's brief**, and the description says
     // so because a reader choosing a target deserves it: "Despite improved instruction following,
@@ -823,35 +721,30 @@ export const TARGET_MODELS: readonly TargetModel[] = [
     // thing to a vendor's account of the adherence this app keeps measuring.
     // https://developers.openai.com/api/docs/guides/image-generation
     id: 'GPT_IMAGE',
-    name: 'GPT Image 2.5 (OpenAI Images API)',
+    name: 'GPT Image 2.6 (OpenAI Images API)',
     description:
-      'OpenAI’s image models as the Images API serves them: Sunburst for quality, Flare for speed. Both return an image and nothing else, so this target gets the specification without the self-audit or the component map. OpenAI say both models may struggle to place elements precisely in a layout-sensitive composition, which is what a component grid is. Pasting into ChatGPT is a different path with an entry of its own, and that entry is ChatGPT (GPT-6) above.',
+      'OpenAI’s image models as the Images API serves them: Sunburst for detail and layout, Flare for speed. Choose Sunburst for a sheet, and leave its complexity option at the default, high, which OpenAI say can help with complex layouts. Both return an image and nothing else, so this target gets the specification without the self-audit or the component map. OpenAI also say the model may struggle to place elements precisely in a layout-sensitive composition, which is what a component grid is. Pasting into ChatGPT is a different path with an entry of its own, and that entry is ChatGPT above.',
     // **Checked, and there is none.** Every endpoint the model page marks supported takes a request
     // rather than a person, and OpenAI publish no playground in front of them — the API reference is
     // documentation rather than a place to paste a prompt. ChatGPT Images is not this endpoint and
     // cannot stand in for it: OpenAI's release notes give that surface *images with thinking*, where
     // "When given more time to think, it can plan and refine image outputs before generating them"
     // — which is a deliberating pass, the opposite of what the flags below declare, and the hand-off
-    // `CHATGPT` exists to describe. Where it is available is a plan list on OpenAI's Images
-    // in ChatGPT page rather than a picker setting: "Images with thinking is available on Plus, Pro,
-    // and Business. It is coming to Enterprise and Edu soon." This note stated a reasoning-effort
-    // condition instead, which was that entry's own reading rather than OpenAI's and is recorded
-    // there as the defect it was.
-    // https://help.openai.com/en/articles/6825453-chatgpt-release-notes and
-    // https://help.openai.com/en/articles/11084440-images-in-chatgpt
+    // `CHATGPT` exists to describe.
+    // https://help.openai.com/en/articles/6825453-chatgpt-release-notes
     generatorSite: {
       kind: 'NONE',
-      note: 'OpenAI run no page that generates through the Images API. ChatGPT’s own image surface is the _ChatGPT (GPT-6)_ target.',
+      note: 'OpenAI run no page that generates through the Images API. ChatGPT’s own image surface is the _ChatGPT_ target.',
     },
     capabilities: {
       deliberates: false,
       seesCanvasBeforeDelivery: false,
       emitsText: false,
-      // “`gpt-image-2.5-sunburst` and `gpt-image-2.5-flare`, including their `2026-09-08` snapshots,
-      // support `opaque` and `transparent` backgrounds”, on the `background` property of the OpenAPI
-      // file, and for `gpt-image-2` “this support is in preview”. A request option rather than prompt
-      // text, so the Background Key control tells the reader to set it (audit finding T1).
-      // https://github.com/openai/openai-openapi/blob/master/openapi.yaml
+      // "For transparent backgrounds, set `background: "transparent"` and use `output_format: "png"` or
+      // `"webp"`." A request option rather than prompt text, so the Background Key control tells the
+      // reader to set it (audit finding T1). OpenAI's own check is "For transparent PNG or WebP, check the
+      // decoded alpha channel." https://developers.openai.com/api/docs/guides/image-generation and
+      // https://developers.openai.com/api/docs/guides/image-prompting
       alpha: {
         kind: 'REQUEST_PARAMETER',
         note: 'GPT Image returns an alpha channel only when your request sets background to “transparent” and output_format to “png” or “webp”.',
@@ -861,11 +754,10 @@ export const TARGET_MODELS: readonly TargetModel[] = [
       },
       // The image generation guide: “Width and height must be multiples of 16, the aspect ratio must be
       // between 1:3 and 3:1, and neither edge may exceed 3840 pixels. The total pixel count must be
-      // between 655,360 and 8,294,400 (4K). Resolutions above 2560x1440 are experimental.” The GPT
-      // Image 2.5 prompting guide states the same limits. The prompt's own canvas line cannot move the
-      // dimensions this request option sets, so the Aspect Ratio control states the size to ask for.
-      // https://developers.openai.com/api/docs/guides/image-generation
-      // https://developers.openai.com/api/docs/guides/image-prompting
+      // between 655,360 and 8,294,400 (4K). For GPT-Image-2.5, resolutions above `2560x1440` are
+      // experimental.” The last sentence names 2.5 alone, so 2.6 takes the whole range. The prompt's own
+      // canvas line cannot move the dimensions this request option sets, so the Aspect Ratio control
+      // states the size to ask for. https://developers.openai.com/api/docs/guides/image-generation
       canvas: {
         kind: 'REQUEST_SIZE',
         parameter: 'size',
@@ -875,27 +767,13 @@ export const TARGET_MODELS: readonly TargetModel[] = [
           minPixels: 655_360,
           maxPixels: 8_294_400,
           maxRatio: 3,
-          stable: { width: 2560, height: 1440 },
         },
       },
       // "The maximum length is 32000 characters for the GPT image models." Recorded in characters
-      // because that is the unit OpenAI states it in, and taken from OpenAI's own published OpenAPI
-      // description of the `prompt` field rather than from the rendered reference page, which draws
-      // from it. The same reference's `model` enum now lists `gpt-image-2.5-sunburst`,
-      // `gpt-image-2.5-flare` and both their `-2026-09-08` snapshots beside `gpt-image-2` and
-      // `gpt-image-1.5`, so the family the ceiling is stated for and the family the enum offers are
-      // still the same one — the sentence names the family rather than a version, and it did not
-      // move when the version did. The two OpenAI surfaces agreed when this was last checked, which
-      // they had not always done.
-      //
-      // **Cited to the OpenAPI file, which is where the comment already said the figure came from.**
-      // The URL here was `api/docs/api-reference/images/create`, which redirects to the resource
-      // landing page — and that page carries neither the sentence nor the figure. So the citation
-      // named the surface the comment explicitly disclaims, and pointed at a page one level above
-      // the one that would have carried it: the method page under `images/methods/generate` is where
-      // the rendered reference states it. The file is public, so cite the file.
+      // because that is the unit OpenAI states it in, and cited to OpenAI's own OpenAPI file, whose
+      // sentence names the family rather than a version and whose `model` enum lists both 2.6 models. The
+      // rendered reference draws from the same file.
       // https://github.com/openai/openai-openapi/blob/master/openapi.yaml
-      // https://developers.openai.com/api/reference/resources/images/methods/generate
       promptBudget: {
         kind: 'CEILING',
         limit: 32_000,

@@ -206,7 +206,7 @@ export const ONE_SIDED_FEATURES_HEADING = 'The one-sided features this subject c
  * reservation above protects a colour the keying pass will remove; the `[IF:KEY_COLOUR!=yes]`
  * clause beside it protects the *absence* of one, because "fully transparent alpha" is a phrase a
  * generator can satisfy by painting a picture of transparency. OpenAI name that outcome in their
- * GPT Image 2.5 prompting guide — "A drawn checkerboard is not transparency" — and give the check
+ * image prompting guide — "A drawn checkerboard is not transparency" — and give the check
  * the self-audit's own clause restates: "does the file contain an alpha channel rather than a
  * painted background?". A drawn field defeats the Quantise tab exactly as a component in the key
  * colour does, so the two clauses are the same guard on the two states the field can be in, and one
