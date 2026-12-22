@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { keepPlace, readOverlaySheet, type OverlayReading } from './overlaySheetReading.ts';
 import { PLACE_OVERSHOOT } from '../src/constants/cellLattice.ts';
+import { FULL_BLEED_OVERLAY } from '../src/test/fullBleedOverlay.ts';
 import { measureSheetScale } from '../src/utils/pixelGrid.ts';
 import { cellPlacements, oversizedSprites } from '../src/utils/spriteCell.ts';
 
@@ -26,6 +27,11 @@ describe('the second full-bleed overlay sheet', () => {
     // The two pips of the second tier mark and the four of the fourth are drawn apart.
     expect(reading.lattice.cellOf).toEqual([0, 1, 2, 3, 4, 5, 6, 6, 7, 8, 8, 8, 8, 9, 10, 11, 12, 13]);
     expect(reading.pieces).toHaveLength(14);
+  });
+
+  it('segments into the sprites the panel’s own test renders', () => {
+    expect(reading.boxes).toEqual(FULL_BLEED_OVERLAY.boxes);
+    expect(reading.sheet.width).toBe(FULL_BLEED_OVERLAY.width);
   });
 
   it('measures the tile square from the veil, 11% over the share the prompt states', () => {

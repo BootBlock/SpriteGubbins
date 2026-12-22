@@ -9,7 +9,7 @@ import { useSheetSubject } from './useSheetSubject.ts';
  * How many components the prompt for the sheet the studio is showing contracts for.
  *
  * The figure the studio's budget notice warns against, the atlas calculator lays a grid out for, the
- * Quantise tab's Sprites panel holds the segmentation against, and the grid suggestion seats. One
+ * Quantise tab's Sprites panel holds the sheet's pieces against, and the grid suggestion seats. One
  * derivation for all of them, because two would be two answers to "what did the prompt ask for" —
  * see `useSuggestedGrid`, which reads it through this hook rather than again. The arithmetic itself
  * is `componentCountFor`'s, which the prompt's own figures are read through too — see `promptFacts.ts`.

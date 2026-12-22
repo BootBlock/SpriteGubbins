@@ -61,6 +61,40 @@ describe('mixingPlan', () => {
     expect(chosen).toBeLessThan(distance(srgbToOklab(0, 0, 0), want));
   });
 
+  it('keeps the positions of the lighter colour nested as the target crosses a pair', () => {
+    // An ordered dither relies on it: ordered by nearness, the pair changed places at the midpoint
+    // between the two, and a quarter of the tile changed colour between two neighbouring greys.
+    // Both palette orders, so the order of a pair is not the order the palette states it in.
+    for (const palette of [
+      [BLACK, WHITE],
+      [WHITE, BLACK],
+    ]) {
+      const candidates = ditherCandidates(palette);
+      let before = 0;
+      for (let grey = 0; grey <= 255; grey += 1) {
+        const plan = mixingPlan({ r: grey, g: grey, b: grey, a: 255 }, candidates, 64);
+        if (plan.steps > 0) expect([plan.first, plan.second], String(grey)).toEqual([BLACK, WHITE]);
+        const flat = plan.first === WHITE ? 64 : 0;
+        const light = plan.steps > 0 ? plan.steps : flat;
+        expect(light, String(grey)).toBeGreaterThanOrEqual(before);
+        before = light;
+      }
+      expect(before).toBe(64);
+    }
+  });
+
+  it('orders two colours of one lightness by coverage, whichever the palette states first', () => {
+    const faint: Rgba = { ...WHITE, a: 100 };
+    const target: Rgba = { ...WHITE, a: 180 };
+    for (const palette of [
+      [WHITE, faint],
+      [faint, WHITE],
+    ]) {
+      const plan = mixingPlan(target, ditherCandidates(palette), 64);
+      expect([plan.first, plan.second]).toEqual([faint, WHITE]);
+    }
+  });
+
   it('is a pure function of the colour it is handed', () => {
     // The scratch objects the search reuses are module state, so a plan that depended on the order
     // colours were asked about would be a memo returning different answers for one key.
