@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { defaultSubjectFor } from '../constants/categories/index.ts';
-import { MIDJOURNEY_VERSION } from '../constants/models.ts';
+import { MIDJOURNEY_VERSION, TARGET_MODELS } from '../constants/models.ts';
 import { DEFAULT_OUTPUT_CONFIG } from '../constants/output/index.ts';
 import { DEFAULT_PRESET, PRESETS } from '../constants/presets/index.ts';
 import {
@@ -969,6 +969,25 @@ describe('what a wrapper says about the assembled whole', () => {
         category,
       ).toEqual([...CATEGORY_ASSEMBLY[category].negatives]);
     }
+  });
+
+  it('has each target’s description name the list its wrapper appends', () => {
+    // Stable Diffusion's said the weight went to an assembled figure and to shadows, and Midjourney's
+    // listed every flag but `--no` (issue #404).
+    const describes = (id: TargetModelId): string =>
+      TARGET_MODELS.find((model) => model.id === id)?.description ?? '';
+    const [weighted, plain = ''] = describes('STABLE_DIFFUSION').split(', and lists ');
+    const terms = SUBJECT_CATEGORIES.flatMap((category) => CATEGORY_ASSEMBLY[category].negatives);
+    const examples = /such as an? (.+) or an? (.+)$/.exec(weighted ?? '')?.slice(1) ?? [];
+
+    expect(examples).toHaveLength(2);
+    for (const example of examples) expect(terms).toContain(example);
+    expect(weighted).not.toContain('shadow');
+    expect(plain).toMatch(/^shadows .*at normal weight/);
+
+    const midjourney = generatePrompt('CHARACTER', SUBJECT, withOutput({ targetModel: 'MIDJOURNEY' }));
+    expect(midjourney).toContain(' --no ');
+    expect(describes('MIDJOURNEY')).toContain('--no list');
   });
 
   it('keeps the figure vocabulary on the two categories that have a figure', () => {

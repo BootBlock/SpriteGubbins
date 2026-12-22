@@ -517,7 +517,7 @@ export const TARGET_MODELS: readonly TargetModel[] = [
     id: 'MIDJOURNEY',
     name: 'Midjourney',
     description:
-      'Appends Midjourney flags: aspect ratio, version, --raw, and a low stylisation value, because high stylisation fights a technical layout brief. The background is deliberately not excluded — the sheet needs a keyable one.',
+      'Appends Midjourney flags: aspect ratio, version, --raw, a low stylisation value, because high stylisation fights a technical layout brief, and a --no list of what the sheet must not contain. The background is deliberately not on that list — the sheet needs a keyable one.',
     // The Create page, whose URL is `/imagine` rather than `/create`: the docs call it the Create page
     // in prose and link it as `/imagine`, and no `/create` URL appears anywhere in them.
     // https://docs.midjourney.com/hc/en-us/articles/33329460426765-Website-Overview
@@ -541,7 +541,7 @@ export const TARGET_MODELS: readonly TargetModel[] = [
     id: 'STABLE_DIFFUSION',
     name: 'Stable Diffusion (SD 1.5 / SDXL)',
     description:
-      'Appends a weighted negative-prompt block aimed at the two failures that actually recur: assembling the figure instead of exploding it, and adding shadows. Nothing this app composes fits CLIP’s 77-token window, so a base pipeline reads the opening and discards the rest — which is why no built-in preset targets it.',
+      'Appends a negative-prompt block. It gives extra weight to the finished whole your sheet can come back as, such as a posed figure or a scenic vista, and lists shadows and other faults at normal weight. Nothing this app composes fits CLIP’s 77-token window, so a base pipeline reads the opening and discards the rest — which is why no built-in preset targets it.',
     // **Checked, and there is none.** These are weights people run themselves, and Stability's own web
     // generator is gone: `stability.ai/dreamstudio` now answers 301 to `stability.ai/brandstudio`, a
     // brand-asset tool that does not offer SD 1.5 or SDXL. A third-party front end would be a

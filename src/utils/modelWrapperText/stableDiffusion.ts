@@ -9,8 +9,8 @@ import type { CategoryAssembly, SettingComponents } from '../../types/subject.ts
 export const STABLE_DIFFUSION_NEGATIVE_BLOCK = 'Negative prompt: ';
 
 /**
- * Stable Diffusion's negative block, weighted on the two failures that actually recur: assembling
- * the figure instead of exploding it, and adding shadows.
+ * Stable Diffusion's negative block. The extra weight goes to one failure, the category's own finished
+ * whole drawn in place of its components; the shadows and every other term are listed at normal weight.
  *
  * **Neither thing this block emits is Stability's, and saying so is the correction rather than
  * adding a URL.** This file carried no source at all, which reads as an oversight; the honest

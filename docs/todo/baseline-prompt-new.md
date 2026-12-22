@@ -1868,6 +1868,9 @@ and adding shadows.
 > #407). `gradient background` and `scene background` named a BACKGROUND sheet's own sky, Qwen's
 > `ground plane` named the tiles of a TERRAIN or BUILDING sheet, and `cropped` named the crop every
 > PORTRAIT drawing shares. `SETTING_COMPONENTS` answers per category, for this block and Qwen's.
+>
+> The sentence above has the weight wrong as well (issue #404): it goes to the category's own finished
+> whole alone, and the shadow terms carry none.
 
 ### `FLUX` — **NEW, split from `STABLE_DIFFUSION`**
 Currently grouped with SD, but one wrapper cannot serve both: **Flux has no negative prompt** in
