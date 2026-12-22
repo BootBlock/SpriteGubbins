@@ -1,7 +1,7 @@
 {
   "name": "spritegubbins",
   "private": true,
-  "version": "0.15.0",
+  "version": "0.16.0",
   "releaseDate": "2026-12-22",
   "type": "module",
   "description": "spriteGubbins — an offline-capable PWA that composes precise, model-targeted prompts for generating game sprite sheets and texture atlases.",
