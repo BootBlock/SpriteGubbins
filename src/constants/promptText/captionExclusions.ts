@@ -7,7 +7,7 @@ import { listsRepeatingPieces } from './exclusions.ts';
  *
  * Ideogram takes no negative prompt and advises "Say what you want, not what you don't", so a rider is
  * kept off a mount by calling it riderless rather than by naming a rider to avoid. Each sentence follows
- * the one that describes the background, which is what “that background” refers to.
+ * the one that describes the background, which is the background it refers to.
  * https://docs.ideogram.ai/prompting/prompting
  */
 export const CAPTION_EXCLUSION_TEXT: Readonly<Record<SubjectCategory, (plan: SheetPlan) => string>> = {
