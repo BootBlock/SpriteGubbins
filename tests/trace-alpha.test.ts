@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { loadCorpusSheet } from './sheetCorpus.ts';
 import { calibrationSettings } from './calibrationSettings.ts';
 import { DEFAULT_KEY_TOLERANCE } from '../src/constants/quantiser.ts';
-import { TRACE_ALPHA_CEILING } from '../src/constants/traceAlpha.ts';
+import { ARTWORK_ALPHA_FLOOR, TRACE_ALPHA_CEILING } from '../src/constants/traceAlpha.ts';
 import { borderKeyShare } from '../src/utils/borderKeyShare.ts';
 import { clearTraceAlpha } from '../src/utils/clearTraceAlpha.ts';
 import { CHANNELS_PER_PIXEL, createImage } from '../src/utils/imageData.ts';
@@ -12,11 +12,12 @@ import { quantiseImage } from '../src/utils/quantiseImage.ts';
 
 /**
  * What a haze of trace alpha does to the readings of a real sheet, and that `clearTraceAlpha` undoes
- * all of it.
+ * it.
  *
- * No sheet in `test_sprites/` carries an alpha channel, so this makes one: the reference sheet keyed to
- * transparent, with alpha 1 to 5 put into its empty areas and each channel rounded as a browser rounds
- * it on the way through a premultiplied canvas. The damaged readings are pinned beside the repaired
+ * `glyph_sprite_sheet.png` arrived with one: 148,610 of its pixels stand at an alpha of 1 to 5. It has
+ * no clean version to compare with, so the second suite makes a haze of its own: the reference sheet
+ * keyed to transparent, with alpha 1 to 5 put into its empty areas and each channel rounded as a
+ * browser rounds it on the way through a premultiplied canvas. The damaged readings are pinned beside the repaired
  * ones because they are why the pass exists; one that stops being damaged is a reading that learnt to
  * ignore the haze by itself.
  */
@@ -43,6 +44,47 @@ function hazed(clean: ImageData, tint: readonly [number, number, number] | null)
   return image;
 }
 
+/** The settings the colour budget is read at: few enough colours for a haze to crowd the artwork out. */
+const budgetAt = (grid: number) =>
+  calibrationSettings({ grid, reduction: { kind: 'MAX_COLORS', maxColors: 16 } });
+
+describe('the haze a generated sheet arrived with', () => {
+  let arrived: ImageData;
+  let cleaned: ImageData;
+
+  beforeAll(async () => {
+    arrived = await loadCorpusSheet('glyph_sprite_sheet.png');
+    cleaned = clearTraceAlpha(arrived);
+  }, 120_000);
+
+  /** How many pixels stand at an alpha from `low` to `high`. */
+  const countAlpha = (image: ImageData, low: number, high: number): number => {
+    let count = 0;
+    for (let at = 3; at < image.data.length; at += CHANNELS_PER_PIXEL) {
+      const alpha = image.data[at] ?? 0;
+      if (alpha >= low && alpha <= high) count += 1;
+    }
+    return count;
+  };
+
+  it('goes, and leaves the soft glow of the artwork', () => {
+    expect(countAlpha(arrived, 1, TRACE_ALPHA_CEILING)).toBe(148_610);
+    expect(countAlpha(cleaned, 1, TRACE_ALPHA_CEILING)).toBe(0);
+    // Of the faint pixels between, the 1,305 that no run joins to a glyph go with it.
+    expect(countAlpha(arrived, TRACE_ALPHA_CEILING + 1, ARTWORK_ALPHA_FLOOR - 1)).toBe(22_236);
+    expect(countAlpha(cleaned, TRACE_ALPHA_CEILING + 1, ARTWORK_ALPHA_FLOOR - 1)).toBe(20_931);
+    expect(countAlpha(cleaned, ARTWORK_ALPHA_FLOOR, 255)).toBe(countAlpha(arrived, ARTWORK_ALPHA_FLOOR, 255));
+  });
+
+  it('hides the pixel scale, and takes colours from the budget, until it goes', () => {
+    expect(measureSheetScale(arrived)).toBeNull();
+    expect(measureSheetScale(cleaned)).toEqual({ grid: 6, measurement: 'REPEAT_DISTANCE' });
+
+    expect(quantiseImage(arrived, budgetAt(4)).colors).toBe(6);
+    expect(quantiseImage(cleaned, budgetAt(4)).colors).toBe(10);
+  }, 120_000);
+});
+
 describe('a haze of trace alpha on the reference sheet', () => {
   let clean: ImageData;
   let noisy: ImageData;
@@ -63,10 +105,8 @@ describe('a haze of trace alpha on the reference sheet', () => {
   }, 120_000);
 
   it('takes the colour budget from the artwork until it is taken out', () => {
-    const settings = calibrationSettings({ grid: 3, reduction: { kind: 'MAX_COLORS', maxColors: 16 } });
-
-    expect(quantiseImage(noisy, settings).colors).toBe(2);
-    expect(quantiseImage(clearTraceAlpha(noisy), settings).colors).toBe(16);
+    expect(quantiseImage(noisy, budgetAt(3)).colors).toBe(2);
+    expect(quantiseImage(clearTraceAlpha(noisy), budgetAt(3)).colors).toBe(16);
   }, 120_000);
 
   it('makes a transparent border read as the key colour until it is taken out', () => {

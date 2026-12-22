@@ -51,6 +51,13 @@ export type CorpusSheetName =
 export type PlacementSheetName = 'game_overlay_test.png' | 'icons_fullbleed.png' | 'icons_isolated.png';
 
 /**
+ * A sheet in `test_sprites/` that arrived with an alpha channel: a glowing font sheet on transparency,
+ * with a haze of trace alpha over its empty areas, which `trace-alpha.test.ts` reads. Kept out of
+ * {@link CorpusSheetName} for the reason the placement sheets are.
+ */
+export type AlphaSheetName = 'glyph_sprite_sheet.png';
+
+/**
  * Every sheet: the reference first, then the seven it is checked against.
  */
 export const CORPUS_SHEETS: readonly CorpusSheetName[] = [
@@ -77,13 +84,16 @@ export const CORPUS_HALVES: readonly [readonly CorpusSheetName[], readonly Corpu
 ];
 
 /**
- * One sheet, decoded. Truecolour, so every pixel comes back opaque — see `decodePng`.
+ * One sheet, decoded. All but the {@link AlphaSheetName} are truecolour, so every pixel of them comes
+ * back opaque — see `decodePng`.
  *
  * Resolved from `process.cwd()`, which Vitest sets to the project root, rather than from
  * `import.meta.url` — Vitest rewrites module URLs, so they are not `file:` URLs the filesystem can
  * be asked about. `tests/design-tokens.test.ts` records the same trap.
  */
-export async function loadCorpusSheet(name: CorpusSheetName | PlacementSheetName): Promise<ImageData> {
+export async function loadCorpusSheet(
+  name: CorpusSheetName | PlacementSheetName | AlphaSheetName,
+): Promise<ImageData> {
   const path = resolve(process.cwd(), 'test_sprites', name);
   const decoded = await decodePng(new Uint8Array(await readFile(path)));
   const image = createImage(decoded.width, decoded.height);
