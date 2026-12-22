@@ -39,6 +39,7 @@ describe('aspectRatioNote', () => {
       const note = aspectRatioNote(target, aspectRatio);
       expect(note).toContain(`Set response_format.aspect_ratio to “${SPELLED[aspectRatio]}”`);
       expect(note).toContain('response_format.image_size to “2K”');
+      expect(note).toContain('more pixels than the API’s 1K default');
     }
   });
 
@@ -47,6 +48,9 @@ describe('aspectRatioNote', () => {
       const note = aspectRatioNote('FLUX_API', aspectRatio);
       expect(note).toContain(`Set aspect_ratio to “${SPELLED[aspectRatio]}”`);
       expect(note).toContain('resolution to “2k”');
+      // Its request has no 1K default: an unset resolution is chosen from the prompt.
+      expect(note).toContain('where the model otherwise chooses a size');
+      expect(note).not.toContain('1K default');
     }
   });
 

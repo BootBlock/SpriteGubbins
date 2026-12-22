@@ -260,6 +260,8 @@ export type AlphaDelivery =
  * - `REQUEST_RATIO` — the reader's own request names a ratio from a published list through
  *   `ratioParameter` and a size tier through `sizeParameter`, rather than a width and a height. The
  *   ratio is the shape's own terms, as `16:9`, and `size` is the tier this app recommends.
+ *   `sizeGain` is what that tier gives the reader over a request that names none, as the clause that
+ *   follows “That” in the control's note, because each vendor's request does something different then.
  */
 export type CanvasDelivery =
   | { readonly kind: 'PROMPT' }
@@ -269,6 +271,7 @@ export type CanvasDelivery =
       readonly ratioParameter: string;
       readonly sizeParameter: string;
       readonly size: string;
+      readonly sizeGain: string;
     };
 
 /** The sizes a target's request option accepts, as its vendor documents them. */

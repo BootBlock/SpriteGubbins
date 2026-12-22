@@ -50,6 +50,7 @@ const GEMINI_CANVAS: CanvasDelivery = {
   ratioParameter: 'response_format.aspect_ratio',
   sizeParameter: 'response_format.image_size',
   size: '2K',
+  sizeGain: 'gives each component more pixels than the API’s 1K default',
 };
 
 /**
@@ -490,7 +491,12 @@ export const TARGET_MODELS: readonly TargetModel[] = [
     // of SDXL base and 1,346,552 of SD 1.5 that day, against 122,067 of SD 3.5 Medium and 31,303 of SD
     // 3.5 Large, and the pixel-art adapters found are for SDXL. SD 3.5 also reads T5 beside CLIP, so it
     // would need a different prompt rather than a new name on this one.
-    // https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0 and
+    // The counts are each model page's own, and the adapter is the most downloaded one found.
+    // https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0
+    // https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5
+    // https://huggingface.co/stabilityai/stable-diffusion-3.5-medium
+    // https://huggingface.co/stabilityai/stable-diffusion-3.5-large
+    // https://huggingface.co/nerijs/pixel-art-xl
     // https://github.com/Stability-AI/sd3.5
     id: 'STABLE_DIFFUSION',
     name: 'Stable Diffusion (SD 1.5 / SDXL)',
@@ -602,12 +608,14 @@ export const TARGET_MODELS: readonly TargetModel[] = [
       alpha: { kind: 'UNDOCUMENTED' },
       // `aspect_ratio` names all four of this app's shapes, and left at `auto` it is "chosen from the
       // prompt". `2k` is the pixel area of a 2048 square, the tier `GEMINI_CANVAS` recommends for its
-      // reasons. https://docs.bfl.ai/api-reference/utility/generate-an-image-with-flux-3-1
+      // reasons. `resolution` has no fixed default either: left at `auto` it too is "chosen from the
+      // prompt". https://docs.bfl.ai/api-reference/utility/generate-an-image-with-flux-3-1
       canvas: {
         kind: 'REQUEST_RATIO',
         ratioParameter: 'aspect_ratio',
         sizeParameter: 'resolution',
         size: '2k',
+        sizeGain: 'gives the sheet the pixels of a 2048 square, where the model otherwise chooses a size',
       },
       promptBudget: {
         kind: 'UNPUBLISHED',
