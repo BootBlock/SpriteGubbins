@@ -1,8 +1,8 @@
-import { SAVED_WORK_SURVIVES_A_RELOAD } from '../guidanceSentences.ts';
+import { RELOAD_CLEARS_THE_SCREEN, SAVED_WORK_SURVIVES_A_RELOAD } from '../guidanceSentences.ts';
 
 /**
- * Guidance for the shell’s own controls: the header’s four actions, the install offer and the update
- * notice.
+ * Guidance for the shell’s own controls: the header’s four actions, the install offer, the update
+ * notice and the failure notices.
  *
  * These are the controls reachable from every view, so each entry says what the control opens or
  * does, what it touches, and — for the three that touch nothing the generator ever sees — that it
@@ -33,17 +33,25 @@ export const CHROME_TOOLTIPS = {
     'Installs spriteGubbins as an application on this device, using the browser’s own install flow. You get a window of its own, a launcher entry and offline use, since the app has no server; the studio is the same either way.\n\n' +
     'Your prompt history and saved presets stay in this browser’s storage, where they already are.',
 
-  reloadApp:
-    'Fetches the app again from the beginning. This view’s code is fetched separately from the rest of the app and could not be loaded, and a failed fetch is remembered for the session, so pressing the tab again will not help.\n\n' +
-    `Nothing you have saved is affected. ${SAVED_WORK_SURVIVES_A_RELOAD}`,
+  reloadAfterLoadFailure:
+    'Fetches the app again from the beginning. The code for this part did not load, and the app remembers that until it reloads, so opening it again will not help.\n\n' +
+    `${SAVED_WORK_SURVIVES_A_RELOAD}\n\n${RELOAD_CLEARS_THE_SCREEN}`,
+
+  reloadAfterDrawFailure:
+    'Starts the app again from what this browser has stored. That is enough where the fault is in something only on screen. A fault in something stored comes back with it.\n\n' +
+    `${SAVED_WORK_SURVIVES_A_RELOAD}\n\n${RELOAD_CLEARS_THE_SCREEN}`,
+
+  resetStudio:
+    'Puts the studio back to the settings a first visit opens on: the category, every subject answer, the icon set and all of Output Configuration, Target Model included. It then draws this part again.\n\n' +
+    'Your presets, projects, prompt history, icon libraries and app settings stay as they are. The studio you have now goes into the undo history first, so Undo in the Studio tab brings it back until you reload. The failure can come back with it.',
 
   startUpdate:
     `Starts the new version of spriteGubbins and reloads this tab onto it. ${SAVED_WORK_SURVIVES_A_RELOAD}\n\n` +
-    'What is only on screen is cleared: a sheet in the Quantise tab, with its palette lock and sprite names, and every undo history. Other tabs keep the version they are running until you reload them.',
+    `${RELOAD_CLEARS_THE_SCREEN} Other tabs keep the version they are running until you reload them.`,
 
   reloadOntoUpdate:
     `Reloads this tab onto the version another tab started. ${SAVED_WORK_SURVIVES_A_RELOAD}\n\n` +
-    'What is only on screen in this tab is cleared: a sheet in the Quantise tab, with its palette lock and sprite names, and every undo history. Until you reload, this tab goes on working on the version it started with.',
+    `${RELOAD_CLEARS_THE_SCREEN} Until you reload, this tab goes on working on the version it started with.`,
 
   dismissUpdate:
     'Takes this notice down, and this tab keeps the version it is running. The new version starts when you reload from this notice in any tab, or once every tab of spriteGubbins is closed and you open it again.',

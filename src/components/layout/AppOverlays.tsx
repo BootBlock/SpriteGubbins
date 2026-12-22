@@ -1,6 +1,7 @@
-import { lazy, Suspense } from 'react';
+import { Suspense } from 'react';
 import type { ReactNode } from 'react';
 import { ErrorBoundary } from '../common/ErrorBoundary.tsx';
+import { lazyChunk } from '../common/lazyChunk.ts';
 import { LoadingPlaceholder } from '../common/LoadingPlaceholder.tsx';
 import { Modal } from '../common/Modal.tsx';
 import { Toast } from '../common/Toast.tsx';
@@ -9,29 +10,29 @@ import { useUIStore } from '../../stores/useUIStore.ts';
 /*
   The five overlays, each in a chunk of its own.
 
-  `lazy` wants a module whose default export is the component and every module here exports a named
+  `lazyChunk` wants a module whose default export is the component and every module here exports a named
   one, so each import is mapped rather than re-exported: a default added to the content file for the
   loader's convenience would be a second way to import the same component.
 */
-const AtlasCalculatorContents = lazy(() =>
+const AtlasCalculatorContents = lazyChunk(() =>
   import('../modals/AtlasCalculatorContents.tsx').then((module) => ({
     default: module.AtlasCalculatorContents,
   })),
 );
-const PromptHistoryContents = lazy(() =>
+const PromptHistoryContents = lazyChunk(() =>
   import('../modals/PromptHistoryContents.tsx').then((module) => ({
     default: module.PromptHistoryContents,
   })),
 );
-const SheetSplitContents = lazy(() =>
+const SheetSplitContents = lazyChunk(() =>
   import('../modals/SheetSplitContents.tsx').then((module) => ({
     default: module.SheetSplitContents,
   })),
 );
-const SettingsContents = lazy(() =>
+const SettingsContents = lazyChunk(() =>
   import('../modals/SettingsContents.tsx').then((module) => ({ default: module.SettingsContents })),
 );
-const IconCatalogueContents = lazy(() =>
+const IconCatalogueContents = lazyChunk(() =>
   import('../modals/IconCatalogueContents.tsx').then((module) => ({
     default: module.IconCatalogueContents,
   })),
@@ -62,17 +63,20 @@ function LazyOverlay({
   icon,
   onClose,
   panelClassName,
+  readsStudio,
   children,
 }: {
   readonly title: string;
   readonly icon: string;
   readonly onClose: () => void;
   readonly panelClassName: string;
+  /** Whether the contents draw from the studio's settings — see `constants/readsStudioSettings.ts`. */
+  readonly readsStudio: boolean;
   readonly children: ReactNode;
 }) {
   return (
     <Modal title={title} icon={icon} onClose={onClose} panelClassName={panelClassName}>
-      <ErrorBoundary what={title}>
+      <ErrorBoundary what={title} readsStudio={readsStudio}>
         <Suspense fallback={<OverlayFallback label={`Loading ${title}`} />}>{children}</Suspense>
       </ErrorBoundary>
     </Modal>
@@ -107,6 +111,7 @@ export function AppOverlays() {
         icon="📊"
         onClose={toggleAtlasModal}
         panelClassName="glass-panel max-h-full w-full max-w-xl overflow-y-auto rounded-2xl border border-foundry-700 shadow-2xl"
+        readsStudio={true}
       >
         <AtlasCalculatorContents />
       </LazyOverlay>
@@ -120,6 +125,7 @@ export function AppOverlays() {
         icon="🕓"
         onClose={toggleHistoryModal}
         panelClassName="glass-panel ml-auto flex h-full w-full max-w-md flex-col self-stretch overflow-hidden rounded-2xl border border-foundry-700 shadow-2xl"
+        readsStudio={false}
       >
         <PromptHistoryContents />
       </LazyOverlay>
@@ -133,6 +139,7 @@ export function AppOverlays() {
         icon="🧩"
         onClose={toggleSplitModal}
         panelClassName="glass-panel flex max-h-full w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-foundry-700 shadow-2xl"
+        readsStudio={true}
       >
         <SheetSplitContents />
       </LazyOverlay>
@@ -146,6 +153,7 @@ export function AppOverlays() {
         icon="⚙️"
         onClose={toggleSettingsModal}
         panelClassName="glass-panel max-h-full w-full max-w-lg overflow-y-auto rounded-2xl border border-foundry-700 shadow-2xl"
+        readsStudio={false}
       >
         <SettingsContents />
       </LazyOverlay>
@@ -159,6 +167,7 @@ export function AppOverlays() {
         icon="🗂️"
         onClose={toggleIconCatalogueModal}
         panelClassName="glass-panel flex max-h-full w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-foundry-700 shadow-2xl"
+        readsStudio={true}
       >
         <IconCatalogueContents />
       </LazyOverlay>

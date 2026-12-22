@@ -1,12 +1,14 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import type { ComponentType } from 'react';
 import { ErrorBoundary } from './components/common/ErrorBoundary.tsx';
+import { lazyChunk } from './components/common/lazyChunk.ts';
 import { LoadingPlaceholder } from './components/common/LoadingPlaceholder.tsx';
 import { AppOverlays } from './components/layout/AppOverlays.tsx';
 import { AppUpdateBanner } from './components/layout/AppUpdateBanner.tsx';
 import { Header } from './components/layout/Header.tsx';
 import { PWAInstallBanner } from './components/layout/PWAInstallBanner.tsx';
 import { SkipLink } from './components/layout/SkipLink.tsx';
+import { READS_STUDIO_SETTINGS } from './constants/readsStudioSettings.ts';
 import { APP_TAB_CHOICE_BY_ID } from './constants/ui.ts';
 import { useFileDropGuard } from './hooks/useFileDropGuard.ts';
 import { useCustomIconLibraryStore } from './stores/useCustomIconLibraryStore.ts';
@@ -26,22 +28,28 @@ import type { AppTab } from './types/ui.ts';
  * exhaustive: adding a view to `AppTab` without a component here is a compile error, rather than a
  * tab that navigates to nothing.
  *
- * `lazy` is what splits them. The shell mounts exactly one of these at a time, so a reader opening
- * the app to compose one prompt was parsing every view before the studio painted — the quantiser's
- * whole image pipeline included, which the studio never calls. Each `lazy` here is a dynamic import,
- * which is the seam the bundler splits on, and the service worker precaches every chunk it emits —
- * so the split costs a network request on a first visit and nothing at all after it.
+ * `lazyChunk` is what splits them, through `React.lazy`. The shell mounts exactly one of these at a
+ * time, so a reader opening the app to compose one prompt was parsing every view before the studio
+ * painted — the quantiser's whole image pipeline included, which the studio never calls. Each one here
+ * is a dynamic import, which is the seam the bundler splits on, and the service worker precaches every
+ * chunk it emits — so the split costs a network request on a first visit and nothing at all after it.
  *
  * The mapping is written out rather than built from a template literal: a bundler can only follow
  * an `import()` whose specifier it can read, and `import(`./components/tabs/${id}Tab.tsx`)` emits a
  * chunk per matching file with no way to tell which one a tab wants.
  */
 const VIEWS = {
-  studio: lazy(() => import('./components/tabs/StudioTab.tsx').then((m) => ({ default: m.StudioTab }))),
-  quantise: lazy(() => import('./components/tabs/QuantiseTab.tsx').then((m) => ({ default: m.QuantiseTab }))),
-  presets: lazy(() => import('./components/tabs/PresetsTab.tsx').then((m) => ({ default: m.PresetsTab }))),
-  projects: lazy(() => import('./components/tabs/ProjectsTab.tsx').then((m) => ({ default: m.ProjectsTab }))),
-  spec: lazy(() => import('./components/tabs/SpecTab.tsx').then((m) => ({ default: m.SpecTab }))),
+  studio: lazyChunk(() => import('./components/tabs/StudioTab.tsx').then((m) => ({ default: m.StudioTab }))),
+  quantise: lazyChunk(() =>
+    import('./components/tabs/QuantiseTab.tsx').then((m) => ({ default: m.QuantiseTab })),
+  ),
+  presets: lazyChunk(() =>
+    import('./components/tabs/PresetsTab.tsx').then((m) => ({ default: m.PresetsTab })),
+  ),
+  projects: lazyChunk(() =>
+    import('./components/tabs/ProjectsTab.tsx').then((m) => ({ default: m.ProjectsTab })),
+  ),
+  spec: lazyChunk(() => import('./components/tabs/SpecTab.tsx').then((m) => ({ default: m.SpecTab }))),
 } satisfies Record<AppTab, ComponentType>;
 
 /**
@@ -240,7 +248,11 @@ export function App() {
             the boundary is replaced, so an unkeyed one would answer the next tab's press with the
             failure notice for the tab before it.
           */}
-          <ErrorBoundary key={activeTab} what={`the ${APP_TAB_CHOICE_BY_ID[activeTab].label} view`}>
+          <ErrorBoundary
+            key={activeTab}
+            what={`the ${APP_TAB_CHOICE_BY_ID[activeTab].label} view`}
+            readsStudio={READS_STUDIO_SETTINGS[activeTab]}
+          >
             <Suspense
               fallback={
                 <LoadingPlaceholder

@@ -123,6 +123,14 @@
  *
  * **`projects` arrived with vite 8.4.4 and is no new code.** The newer bundler cuts a shared `projects`
  * module out of the chunks that read it, into a chunk of its own.
+ *
+ * **`react-dom` came back with the failure notice's studio reset, and is no new code either.** The
+ * notice has to be in the entry chunk, because it is what the app shows when another chunk did not
+ * load, and its reset hands the keyboard on through `keepFocusThrough`, which calls `flushSync`. The
+ * entry chunk now imports the `react-dom` module the views import, so the bundler cuts that module out
+ * of `index` into a chunk the entry loads with it (3.90 kB). Measured against the build immediately
+ * before, from the same `node_modules`, the build's summary line goes from 56 entries at 3138.44 KiB
+ * to 57 at 3141.54 KiB: one more request on a first visit, and 3.10 KiB more in all.
  */
 export const PRECACHE_SHAPES: readonly string[] = [
   '404.html',
@@ -149,6 +157,7 @@ export const PRECACHE_SHAPES: readonly string[] = [
   'assets/presets-*.js',
   'assets/projects-*.js',
   'assets/quantiseDials-*.js',
+  'assets/react-dom-*.js',
   'assets/rolldown-runtime-*.js',
   'assets/spriteSegments-*.js',
   'assets/storageFailure-*.js',

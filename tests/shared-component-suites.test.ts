@@ -44,6 +44,15 @@ const PARTS: Readonly<Record<string, { readonly parents: readonly string[]; read
     parents: ['src/components/common/ComboBox.tsx'],
     reason: 'One row of the list, which has no highlight or selection outside the combo box that owns them.',
   },
+  'src/components/common/FailureNotice.tsx': {
+    parents: ['src/components/common/DrawFailureNotice.tsx', 'src/components/common/LoadFailureNotice.tsx'],
+    reason: 'The frame both failure notices fill, which states no cause and no way back of its own.',
+  },
+  'src/components/common/StudioResetButton.tsx': {
+    parents: ['src/components/common/DrawFailureNotice.tsx'],
+    reason:
+      'The one act a drawing failure adds. Its redraw, its toast and its Undo are observable only under the boundary, whose suite holds them.',
+  },
   'src/components/common/ToastCard.tsx': {
     parents: ['src/components/common/Toast.tsx'],
     reason:
