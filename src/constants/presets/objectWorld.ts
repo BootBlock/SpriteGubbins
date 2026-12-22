@@ -189,7 +189,9 @@ export const OBJECT_WORLD_PRESETS: readonly PresetArchetype[] = [
       setting: 'Village Square',
       build: 'Low Wide Plinth Block',
       silhouette: 'Coiled Rope & Hook',
-      face_head: 'Rope Drum & Hand Crank',
+      // Carved in the middle rather than cranked at one end: a feature on one side alone brings in the
+      // section that says which side it is on, and this sheet is here to be short.
+      face_head: 'Carved Stone Face & Offering Bowl',
       anatomy: 'Single Rigid Object',
       clothing: 'Buried Foundation Plinth',
       worn_details: 'Moss & Vines',
