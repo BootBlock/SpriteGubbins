@@ -1854,6 +1854,11 @@ edges, smooth gradients, motion blur, jpeg artifacts, extra limbs, merged limbs,
 Weighted on the two failures that actually recur: assembling the figure instead of exploding it,
 and adding shadows.
 
+> **Corrected after shipping — the setting terms come out where the setting is the subject** (issue
+> #407). `gradient background` and `scene background` named a BACKGROUND sheet's own sky, Qwen's
+> `ground plane` named the tiles of a TERRAIN or BUILDING sheet, and `cropped` named the crop every
+> PORTRAIT drawing shares. `SETTING_COMPONENTS` answers per category, for this block and Qwen's.
+
 ### `FLUX` — **NEW, split from `STABLE_DIFFUSION`**
 Currently grouped with SD, but one wrapper cannot serve both: **Flux has no negative prompt** in
 normal use, so the entire negative block above is silently discarded, and it responds better to

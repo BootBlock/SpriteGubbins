@@ -5,6 +5,7 @@ import {
   LETTERING_IS_A_COMPONENT,
   LIMBS_ARE_COMPONENTS,
   RENDER_STYLE_SURFACE,
+  SETTING_COMPONENTS,
   BACKGROUND_KEY_TEXT,
 } from '../constants/promptText/index.ts';
 import type { OutputConfig } from '../types/output.ts';
@@ -87,6 +88,7 @@ export function generatePrompt(
     surface: RENDER_STYLE_SURFACE[output.renderStyle],
     limbsAreComponents: LIMBS_ARE_COMPONENTS[category],
     assembly: CATEGORY_ASSEMBLY[category],
+    setting: SETTING_COMPONENTS[category],
     // The same answers `promptConditions` gave the template's own gates, so a wrapper can never
     // name a block the prompt it wraps does not carry.
     nativeGrid: facts.sizing.nativeScale !== null,

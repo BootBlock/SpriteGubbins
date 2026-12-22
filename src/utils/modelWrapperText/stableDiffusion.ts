@@ -1,5 +1,5 @@
 import type { RenderStyleSurface } from '../../types/rendering.ts';
-import type { CategoryAssembly } from '../../types/subject.ts';
+import type { CategoryAssembly, SettingComponents } from '../../types/subject.ts';
 
 /**
  * What opens the block a front end takes in its own negative-prompt field, which the budget notice
@@ -78,6 +78,9 @@ export const STABLE_DIFFUSION_NEGATIVE_BLOCK = 'Negative prompt: ';
  * `wrapForModel`'s option gives: the term would be read over the backdrop each square carries. **So
  * does `floor shadow`**, which on that sheet names the contact shadow a subject casts on the backdrop
  * inside its square — a shadow the sheet asks for. `drop shadow`, cast outside the square, stays.
+ *
+ * **The two backgrounds come out on a BACKGROUND sheet and `cropped` on a PORTRAIT**
+ * (`SETTING_COMPONENTS`, issue #407), because there each names what the sheet is asked to draw.
  */
 export function wrapForStableDiffusion(
   prompt: string,
@@ -86,6 +89,7 @@ export function wrapForStableDiffusion(
   letteringIsAComponent: boolean,
   assembly: CategoryAssembly,
   ownBackdrop: boolean,
+  setting: SettingComponents,
 ): string {
   const negatives = [
     ...assembly.negatives.map((term) => `(${term}:1.3)`),
@@ -95,13 +99,13 @@ export function wrapForStableDiffusion(
     ...(letteringIsAComponent ? [] : ['labels']),
     ...(ownBackdrop ? [] : ['floor shadow']),
     'drop shadow',
-    ...(ownBackdrop ? [] : ['gradient background']),
-    'scene background',
+    ...(ownBackdrop || setting.backdrop ? [] : ['gradient background']),
+    ...(setting.backdrop ? [] : ['scene background']),
     ...surface.negatives,
     'motion blur',
     'jpeg artifacts',
     ...(limbsAreComponents ? ['extra limbs', 'merged limbs'] : []),
-    'cropped',
+    ...(setting.crop ? [] : ['cropped']),
   ];
   return `${prompt}\n\n${STABLE_DIFFUSION_NEGATIVE_BLOCK}${negatives.join(', ')}`;
 }

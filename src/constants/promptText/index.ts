@@ -41,6 +41,7 @@ export {
   styleSettingsFor,
 } from './styleSettings.ts';
 export { RENDER_STYLE_SURFACE } from './renderStyleSurface.ts';
+export { SETTING_COMPONENTS } from './settingComponents.ts';
 export { smallScaleDiscipline } from './smallScale.ts';
 export { describeDisplayReduction } from './displayReduction.ts';
 export { VALIDATION_PASS_TEXT, validationPassFor } from './validationPass.ts';

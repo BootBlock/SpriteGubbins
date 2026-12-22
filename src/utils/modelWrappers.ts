@@ -1,7 +1,7 @@
 import type { ComponentOrientation } from '../types/components.ts';
 import type { AspectRatio, TargetModelId } from '../types/output.ts';
 import type { RenderStyleSurface } from '../types/rendering.ts';
-import type { CategoryAssembly } from '../types/subject.ts';
+import type { CategoryAssembly, SettingComponents } from '../types/subject.ts';
 import {
   wrapForFlux,
   wrapForMidjourney,
@@ -91,6 +91,13 @@ export function wrapForModel(
      * highest-weighted term on a terrain sheet named a subject that sheet cannot contain.
      */
     readonly assembly: CategoryAssembly;
+    /**
+     * Which parts of a picture's setting this category's sheets draw, from `SETTING_COMPONENTS`.
+     *
+     * The two negative blocks read it, because each names a scene, a ground plane or a crop as a thing
+     * to avoid, and on BACKGROUND, TERRAIN, BUILDING and PORTRAIT one of those is the subject.
+     */
+    readonly setting: SettingComponents;
     /**
      * Whether section 2 emitted its native-grid block, from `nativeGridScale`.
      *
@@ -216,6 +223,7 @@ export function wrapForModel(
         options.letteringIsAComponent,
         options.assembly,
         options.ownBackdrop,
+        options.setting,
       );
 
     // One wrapper for both Flux tiers. They differ only in how much of the prompt is read, which is
@@ -245,6 +253,7 @@ export function wrapForModel(
         options.letteringIsAComponent,
         options.assembly,
         options.ownBackdrop,
+        options.setting,
       );
 
     case 'SEEDREAM':

@@ -1037,6 +1037,46 @@ describe('what a wrapper says about text', () => {
   });
 });
 
+/**
+ * The setting terms against the sheets whose components are the setting (issue #407). The expected
+ * categories are written out rather than read from `SETTING_COMPONENTS`, so a wrong record fails here.
+ */
+describe('what a negative block says about the setting', () => {
+  const BACKDROP = ['gradient background', 'scene background'];
+  const TERMS = {
+    QWEN_IMAGE: { backdrop: BACKDROP, ground: ['ground plane'], crop: ['cropped components'] },
+    STABLE_DIFFUSION: { backdrop: BACKDROP, ground: [], crop: ['cropped'] },
+  } as const;
+  const DRAWN_BY: Readonly<Record<'backdrop' | 'ground' | 'crop', readonly SubjectCategory[]>> = {
+    backdrop: ['BACKGROUND'],
+    ground: ['BUILDING', 'TERRAIN', 'BACKGROUND'],
+    crop: ['PORTRAIT'],
+  };
+
+  it.each(SUBJECT_CATEGORIES)(
+    'negates no part of the setting that %s draws, and every other part',
+    (category) => {
+      for (const targetModel of ['QWEN_IMAGE', 'STABLE_DIFFUSION'] as const) {
+        const prompt = generatePrompt(
+          category,
+          defaultSubjectFor(category),
+          withOutput({ targetModel, sheetIndex: sweptSheetOf(category) }),
+        );
+        const block = /^(?:Negative prompt|negative_prompt): (.+)$/m.exec(prompt)?.[1] ?? '';
+        const entries = block.replace(/\.$/, '').split(', ');
+
+        for (const part of ['backdrop', 'ground', 'crop'] as const) {
+          for (const term of TERMS[targetModel][part]) {
+            expect(entries.includes(term), `${targetModel} / ${category} / ${term}`).toBe(
+              !DRAWN_BY[part].includes(category),
+            );
+          }
+        }
+      }
+    },
+  );
+});
+
 describe('what a wrapper says about a shadow on a full-bleed square', () => {
   /**
    * A full-bleed icon square asks for the contact shadow its subject casts on the backdrop inside it
