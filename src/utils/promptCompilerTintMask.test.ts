@@ -5,7 +5,7 @@ import { sheetSeriesFor } from '../constants/sheetPlans/index.ts';
 import { sectionOf } from '../test/promptSections.ts';
 import { ICON_LOOKS } from '../types/iconRoster.ts';
 import type { IconColourMode, IconLook } from '../types/iconRoster.ts';
-import { TARGET_MODEL_IDS } from '../types/output.ts';
+import { SPECIFICATION_TARGET_IDS } from '../test/specificationTargets.ts';
 import type { OutputConfig } from '../types/output.ts';
 import type { SubjectDefinition } from '../types/subject.ts';
 import { generatePrompt } from './promptCompiler.ts';
@@ -90,7 +90,7 @@ describe('a tint-masked icon set in the compiled prompt', () => {
     );
   });
 
-  it.each(TARGET_MODEL_IDS)('keeps the mask through the %s wrapper', (targetModel) => {
+  it.each(SPECIFICATION_TARGET_IDS)('keeps the mask through the %s wrapper', (targetModel) => {
     const prompt = flat(
       generatePrompt('ICON', iconSet('ISOLATED_MARK', 'TINT_MASK'), {
         ...OUTPUT,

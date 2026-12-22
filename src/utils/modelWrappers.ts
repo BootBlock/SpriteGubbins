@@ -13,6 +13,9 @@ import {
 } from './modelWrapperText/index.ts';
 import type { SectionNumbers } from './templateEngine.ts';
 
+/** The targets handed the specification. Ideogram's prompt is a caption of its own, built by `ideogramCaption`. */
+type WrappedTargetId = Exclude<TargetModelId, 'IDEOGRAM'>;
+
 /**
  * Which wrapper each generator gets.
  *
@@ -32,13 +35,13 @@ import type { SectionNumbers } from './templateEngine.ts';
  * survive, and a directive with nothing behind it is the "repeated statement of the same rule"
  * section 0 already makes. See `constants/models.ts`.
  *
- * The switch is exhaustive over `TargetModelId` with no `default`, so adding an id to the union is a
+ * The switch is exhaustive over `WrappedTargetId` with no `default`, so adding an id to the union is a
  * compile error here until it is answered. That is deliberate: the failure this pairing is most
  * prone to is a model offered in the dropdown whose prompt is silently unwrapped.
  */
 export function wrapForModel(
   prompt: string,
-  target: TargetModelId,
+  target: WrappedTargetId,
   options: {
     readonly aspectRatio: AspectRatio;
     readonly backgroundKeyDescription: string;

@@ -11,7 +11,7 @@ import { captionLayout } from './captionLayout.ts';
 
 const [first] = LIBRARY_CONFIGURATIONS;
 if (first === undefined) throw new Error('The library has no configuration.');
-const BASE = sheetFacts(first.category, first.subject, { ...first.output, targetModel: 'GPT_IMAGE' });
+const BASE = sheetFacts(first.category, first.subject, { ...first.output, targetModel: 'IDEOGRAM' });
 
 function facts(count: number, aspectRatio: AspectRatio, over: Partial<SheetFacts> = {}): SheetFacts {
   return { ...BASE, componentCount: count, aspectRatio, rig: null, ...over };

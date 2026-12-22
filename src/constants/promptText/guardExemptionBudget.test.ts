@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { everySheetOf } from '../../test/categoryProse.ts';
 import { LIBRARY_CONFIGURATIONS } from '../../test/libraryConfigurations.ts';
 import { measurePromptFit } from '../../test/promptFit.ts';
-import { TARGET_MODEL_IDS } from '../../types/output.ts';
+import { SPECIFICATION_TARGET_IDS } from '../../test/specificationTargets.ts';
 import { SUBJECT_CATEGORIES } from '../../types/subject.ts';
 import type { SubjectCategory } from '../../types/subject.ts';
 import { readPromptBudget } from '../../utils/promptBudget.ts';
@@ -91,7 +91,7 @@ function additionsFor(category: SubjectCategory, own: string): readonly string[]
  * target and the cases below would otherwise compile it a second time to learn the allowance.
  */
 const MEASURED_FITS = new Map(
-  TARGET_MODEL_IDS.flatMap((target) => {
+  SPECIFICATION_TARGET_IDS.flatMap((target) => {
     const fit = measurePromptFit(target);
     return fit !== null && fit.fit !== 'NONE' ? [[target, fit] as const] : [];
   }),

@@ -30,6 +30,7 @@ import { sectionOf } from '../test/promptSections.ts';
 import { cataloguePicks } from '../constants/iconCatalogue/cataloguePicks.ts';
 import { sheetSeriesFor } from '../constants/sheetPlans/index.ts';
 import type { SubjectDefinition } from '../types/subject.ts';
+import { SPECIFICATION_TARGET_IDS } from '../test/specificationTargets.ts';
 
 /**
  * The wrappers differ in *kind*, not in wording — a reasoning contract, command flags, a negative
@@ -122,7 +123,7 @@ function negatedByMidjourney(
 }
 
 describe('wrapForModel', () => {
-  it.each(TARGET_MODEL_IDS)('%s still carries the template', (targetModel) => {
+  it.each(SPECIFICATION_TARGET_IDS)('%s still carries the template', (targetModel) => {
     const prompt = generatePrompt('CHARACTER', SUBJECT, withOutput({ targetModel }));
     expect(prompt).toContain('## 0. NON-NEGOTIABLE OUTPUT CONTRACT');
   });
@@ -684,7 +685,7 @@ describe('what a wrapper says about the surface', () => {
     const permitted = RENDER_STYLE_SURFACE[renderStyle].negatives;
     const forbidden = EVERY_SURFACE_TERM.filter((term) => !permitted.includes(term));
 
-    for (const targetModel of TARGET_MODEL_IDS) {
+    for (const targetModel of SPECIFICATION_TARGET_IDS) {
       const wrapper = wrapperOnly(
         generatePrompt('CHARACTER', SUBJECT, withOutput({ targetModel, renderStyle })),
       );

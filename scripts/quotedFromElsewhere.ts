@@ -30,7 +30,6 @@ export const QUOTED_FROM_ELSEWHERE: Readonly<Record<string, string>> = {
   'released 21 July 2026': EARLIER,
   'carried no weights and no API pricing, so this is the only place a reader can use it at all': EARLIER,
   '*not* on the API reference, which states no length for either `text` or `negative_prompt`': EARLIER,
-  'generally available': EARLIER,
   'in limited early access': EARLIER,
   'is written for the hosted tier, and this entry is not it': EARLIER,
   'addresses no open weight in any of its advice': EARLIER,

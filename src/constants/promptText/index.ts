@@ -26,6 +26,7 @@ export {
   LETTERING_IS_A_COMPONENT,
   LIMBS_ARE_COMPONENTS,
 } from './exclusions.ts';
+export { CAPTION_EXCLUSION_TEXT } from './captionExclusions.ts';
 export {
   minFeatureSize,
   RENDER_STYLE_TEXT,

@@ -12,11 +12,13 @@ import {
 } from '../constants/promptText/index.ts';
 import type { OutputConfig } from '../types/output.ts';
 import type { SubjectCategory, SubjectDefinition } from '../types/subject.ts';
+import { ideogramCaption } from './ideogramCaption/ideogramCaption.ts';
 import { wrapForModel } from './modelWrappers.ts';
 import { promptConditions } from './promptConditions.ts';
 import { statesTileShare } from '../constants/promptText/statesTileShare.ts';
 import { sheetFacts } from './promptFacts.ts';
 import { promptValues } from './promptValues.ts';
+import { promptBudgetFigureFor } from './targetCapabilities.ts';
 import { holdTypedText, releaseTypedText } from './typedText.ts';
 import {
   applyConditionals,
@@ -56,6 +58,13 @@ export function generatePrompt(
   // What this configuration is a sheet of, resolved once — see `promptFacts.ts` for why almost
   // nothing below reads a stored field directly.
   const facts = sheetFacts(category, subject, output);
+
+  // Ideogram takes a caption rather than the specification, so none of the template below applies. The
+  // JSON is already written when the brackets are released, and a bracket needs no escape in a string.
+  if (output.targetModel === 'IDEOGRAM') {
+    const limit = promptBudgetFigureFor(output.targetModel)?.limit ?? Number.POSITIVE_INFINITY;
+    return releaseTypedText(ideogramCaption(category, subject, output, facts, limit));
+  }
 
   // Which of the template's blocks survive, which is what the numbering and every citation are
   // then resolved against.

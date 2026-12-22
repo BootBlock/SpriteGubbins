@@ -21,17 +21,23 @@ describe('aspectRatioNote', () => {
     ).toEqual(GEMINI);
   });
 
-  it('declares a request size on GPT Image alone', () => {
+  it('declares a request size on Ideogram and GPT Image alone', () => {
     expect(
       TARGET_MODELS.filter((model) => model.capabilities.canvas.kind === 'REQUEST_SIZE').map(
         (model) => model.id,
       ),
-    ).toEqual(['GPT_IMAGE']);
+    ).toEqual(['IDEOGRAM', 'GPT_IMAGE']);
   });
 
   it('tells a GPT Image reader the size for the chosen canvas', () => {
     expect(aspectRatioNote('GPT_IMAGE', 'WIDE_16_9')).toContain('Set size to “3840x2160”');
     expect(aspectRatioNote('GPT_IMAGE', 'ULTRAWIDE_21_9')).toContain('Set size to “3808x1632”');
+  });
+
+  it('tells an Ideogram reader the size for the chosen canvas', () => {
+    expect(aspectRatioNote('IDEOGRAM', 'WIDE_16_9')).toContain('Set size to “5120x2880”');
+    expect(aspectRatioNote('IDEOGRAM', 'SQUARE_1_1')).toContain('Set size to “4096x4096”');
+    expect(aspectRatioNote('IDEOGRAM', 'ULTRAWIDE_21_9')).toContain('Set size to “6048x2592”');
   });
 
   it.each(GEMINI)('tells a %s reader the ratio and the size tier for every canvas', (target) => {

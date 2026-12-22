@@ -30,7 +30,7 @@ const MODEL_DESCRIPTIONS = new Map(TARGET_MODELS.map((model) => [model.id, model
  * **The selected target's own explanation sits under the control, always visible**, rather than
  * behind the ⓘ beside it — the same arrangement `CheckboxField` uses for the reason an option is
  * unavailable, and for the same reason. The ⓘ here explains what a target model *is*, which is one
- * sentence for all eleven; the part that actually differs — which flags Midjourney gets, why Flux
+ * sentence for all twelve; the part that actually differs — which flags Midjourney gets, why Flux
  * takes prose instead of a negative block, what Seedream is told to sacrifice — can only be written
  * per target. Guidance that answers "what did the thing I just picked change?" is worth the four
  * lines it costs, and putting it behind a hover would leave it about as findable as it was when

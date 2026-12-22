@@ -449,6 +449,65 @@ export const TARGET_MODELS: readonly TargetModel[] = [
     },
   },
   {
+    // Ideogram's current image model, and the one target whose prompt is not the specification. A prompt
+    // here may be "Natural language or a structured Ideogram 4.0 JSON prompt", and the specification is
+    // several times the length the prompt field takes, so `generatePrompt` writes the structured form
+    // instead. `utils/ideogramCaption/` builds it, and the description lists what it leaves out.
+    // https://developer.ideogram.ai/v2/api-reference/images/generate/ideogram-4-6
+    //
+    // **Magic Prompt has to be off.** Its default and `on` settings "rewrite and expand the prompt before
+    // generation", and "A valid structured JSON prompt skips magic prompt unless `magic_prompt` is `on`."
+    // https://developer.ideogram.ai/v2/api-reference/images/generate/ideogram-4-6
+    id: 'IDEOGRAM',
+    name: 'Ideogram 4.6',
+    description:
+      'Ideogram’s current image model. The prompt for it is JSON, with one entry and one position for each component. Paste the JSON whole, and turn Magic Prompt off so that Ideogram does not rewrite it. The JSON is much shorter than the full specification. It does not state which component is in front, where each rig piece attaches, or what the other sheets in a series contain, so check those yourself. If the text is too long, the detail of each component is cut, but no component is left out. Ideogram returns only an image, so there is no self-audit or component map.',
+    // The Image app is the page a person generates on: "Click Image in the sidebar to open the Image app."
+    // https://docs.ideogram.ai/create/transparent-backgrounds
+    generatorSite: { kind: 'PUBLIC', url: 'https://ideogram.ai/' },
+    capabilities: {
+      // No Ideogram page describes a pass that checks the drawing, and the response is images.
+      deliberates: false,
+      seesCanvasBeforeDelivery: false,
+      emitsText: false,
+      // "`transparent` returns images with an alpha channel, `opaque` returns a solid one, and `auto`
+      // decides for you." The app has the same choice: "Open Advanced settings." and then "Set Background
+      // to Transparent." https://developer.ideogram.ai/v2/api-reference/images/generate/ideogram-4-6 and
+      // https://docs.ideogram.ai/create/transparent-backgrounds
+      alpha: {
+        kind: 'REQUEST_PARAMETER',
+        note: 'Ideogram chooses the background itself unless you set it. In the Image app, open Advanced settings and set Background to Transparent. In a request, set background to “transparent”. The Image app lets you download the result as a PNG only with a subscription.',
+        keyedNote: null,
+        paintsNamedCheckerboard: false,
+      },
+      // "An exact size must have both sides a multiple of 32 and at least 256px, no side longer than 8192px,
+      // a total of at most 4096x4096 pixels, and an aspect ratio of at most 6:1." The pixel floor is that
+      // shortest side squared. The prompt cannot set it: "Writing **16:9**, **four images** or **transparent
+      // PNG** in a description doesn't replace the corresponding app control."
+      // https://developer.ideogram.ai/v2/api-reference/images/generate/ideogram-4-6 and
+      // https://docs.ideogram.ai/prompting/prompting
+      canvas: {
+        kind: 'REQUEST_SIZE',
+        parameter: 'size',
+        limits: {
+          edgeMultiple: 32,
+          maxEdge: 8192,
+          minPixels: 65_536,
+          maxPixels: 16_777_216,
+          maxRatio: 6,
+        },
+      },
+      // "What to generate, up to 10,000 characters."
+      // https://developer.ideogram.ai/v2/api-reference/images/generate
+      promptBudget: {
+        kind: 'CEILING',
+        limit: 10_000,
+        unit: 'characters',
+        note: 'Ideogram prompt-length limit.',
+      },
+    },
+  },
+  {
     // **No figure, and how far that goes is worth stating.** Midjourney's public help centre carries
     // no prompt length in any of its 105 articles, and the only lengths it publishes anywhere are a
     // 21-second video and a 1,000-character profile bio. The widely-repeated “6,000 characters”

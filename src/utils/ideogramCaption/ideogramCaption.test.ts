@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_OUTPUT_CONFIG } from '../../constants/output/index.ts';
+import { CAPTION_EXCLUSION_TEXT } from '../../constants/promptText/index.ts';
 import { defaultSubjectFor } from '../../constants/categories/index.ts';
 import { UNSUNG_SAVIOUR_HUMANOID_RIG } from '../../constants/presets/unsungSaviourRig.ts';
 import { LIBRARY_CONFIGURATIONS } from '../../test/libraryConfigurations.ts';
 import { PALETTE_IDS } from '../../types/output.ts';
 import type { OutputConfig } from '../../types/output.ts';
 import type { IdeogramCaption } from '../../types/ideogramCaption.ts';
+import { SUBJECT_CATEGORIES } from '../../types/subject.ts';
 import type { SubjectCategory, SubjectDefinition } from '../../types/subject.ts';
+import { generatePrompt } from '../promptCompiler.ts';
 import { sheetFacts } from '../promptFacts.ts';
 import { ideogramCaption } from './ideogramCaption.ts';
 
@@ -29,7 +32,7 @@ const captionOf = (...args: Parameters<typeof textOf>) => parsed(textOf(...args)
 
 describe('ideogramCaption over the shipped library', () => {
   const sheets = LIBRARY_CONFIGURATIONS.map(({ name, category, subject, output }) => {
-    const config: OutputConfig = { ...output, targetModel: 'GPT_IMAGE' };
+    const config: OutputConfig = { ...output, targetModel: 'IDEOGRAM' };
     const facts = sheetFacts(category, subject, config);
     const write = (limit: number) => ideogramCaption(category, subject, config, facts, limit);
     return { name, count: facts.componentCount, write };
@@ -92,7 +95,54 @@ describe('ideogramCaption against its limit', () => {
   });
 });
 
+describe('the prompt an Ideogram reader copies', () => {
+  const output: OutputConfig = { ...DEFAULT_OUTPUT_CONFIG, targetModel: 'IDEOGRAM' };
+
+  it.each(LIBRARY_CONFIGURATIONS)('is the whole caption, inside the ceiling, for $name', (shipped) => {
+    const config: OutputConfig = { ...shipped.output, targetModel: 'IDEOGRAM' };
+    const prompt = generatePrompt(shipped.category, shipped.subject, config);
+    const facts = sheetFacts(shipped.category, shipped.subject, config);
+    expect(prompt.length).toBeLessThanOrEqual(LIMIT);
+    expect(prompt).toBe(ideogramCaption(shipped.category, shipped.subject, config, facts, LIMIT));
+  });
+
+  it('keeps a typed bracket and a typed quotation mark, in valid JSON', () => {
+    const typed = 'the "Iron" [mark] \\ [SEC:CAMERA]';
+    const subject = { ...defaultSubjectFor('CHARACTER'), species: typed, exclusions: typed };
+    const caption = parsed(generatePrompt('CHARACTER', subject, { ...output, identityLock: typed }));
+    expect(caption.high_level_description.split(typed)).toHaveLength(3);
+    expect(caption.compositional_deconstruction.background).toContain(typed);
+  });
+
+  it('is cut to the ceiling its target declares', () => {
+    // Long enough to pass the ceiling with every detail and to fit without them.
+    const subject = defaultSubjectFor('ICON');
+    const whole = generatePrompt('ICON', subject, output);
+    const identityLock = 'x'.repeat(LIMIT - whole.length);
+    const cut = generatePrompt('ICON', subject, { ...output, identityLock });
+    expect(cut.length).toBeLessThanOrEqual(LIMIT);
+    expect(parsed(cut).compositional_deconstruction.elements).toHaveLength(
+      parsed(whole).compositional_deconstruction.elements.length,
+    );
+  });
+});
+
 describe('ideogramCaption and the studio’s settings', () => {
+  it.each(SUBJECT_CATEGORIES)('states what the exclusions of %s protect, and names no ban', (category) => {
+    const config: OutputConfig = { ...DEFAULT_OUTPUT_CONFIG, targetModel: 'IDEOGRAM' };
+    const { plan } = sheetFacts(category, defaultSubjectFor(category), config);
+    const stated = CAPTION_EXCLUSION_TEXT[category](plan);
+    expect(captionOf(category).compositional_deconstruction.background).toContain(`${stated}.`);
+    expect(stated).not.toMatch(/\b(?:no|not|never|without|avoid|any)\b/i);
+  });
+
+  it('states a tint mask', () => {
+    const { icons: roster } = defaultSubjectFor('ICON');
+    const icons = { look: 'ISOLATED_MARK', colourMode: 'TINT_MASK', picks: roster?.picks ?? [] } as const;
+    const { style_description } = captionOf('ICON', {}, { icons });
+    expect(style_description.art_style).toContain('Every component is a tint mask in neutral greys alone');
+  });
+
   it('stays valid JSON whatever the reader types', () => {
     const typed = 'a "quoted" \\ name\nwith {braces} and [SEC:CAMERA]';
     const caption = captionOf('CHARACTER', { identityLock: typed }, { species: typed, exclusions: typed });
@@ -123,7 +173,7 @@ describe('ideogramCaption and the studio’s settings', () => {
 
   it('states a transparent background, and a keyed one by its colour', () => {
     const background = (backgroundKey: OutputConfig['backgroundKey']) =>
-      captionOf('CHARACTER', { backgroundKey, targetModel: 'GPT_IMAGE' }).compositional_deconstruction
+      captionOf('CHARACTER', { backgroundKey, targetModel: 'IDEOGRAM' }).compositional_deconstruction
         .background;
     expect(background('TRANSPARENT')).toMatch(/^A fully transparent background/);
     expect(background('PURE_WHITE')).toContain('#FFFFFF');

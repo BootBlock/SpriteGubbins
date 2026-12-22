@@ -1,5 +1,6 @@
 import {
   BACKGROUND_KEY_TEXT,
+  CAPTION_EXCLUSION_TEXT,
   backdropDescription,
   LETTERING_IS_A_COMPONENT,
 } from '../../constants/promptText/index.ts';
@@ -29,6 +30,7 @@ export function captionBackground(
   return sentences([
     field,
     'Wide, clean, empty gaps separate the components on every side',
+    CAPTION_EXCLUSION_TEXT[category](plan),
     plan.backdrop === 'OWN_SQUARE'
       ? `Each component is itself a level square painted right to its edges, its subject and its own backdrop together. ${captionProse(backdropDescription(output.renderStyle, styleSettings.outline))}`
       : '',
