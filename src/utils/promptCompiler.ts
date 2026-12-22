@@ -110,6 +110,7 @@ export function generatePrompt(
     assembly: CATEGORY_ASSEMBLY[category],
     setting: SETTING_COMPONENTS[category],
     everyComponent: componentClaim(facts.plan, facts.listedAdditions),
+    componentCount: facts.componentCount,
     // The same answers `promptConditions` gave the template's own gates, so a wrapper can never
     // name a block the prompt it wraps does not carry.
     nativeGrid: facts.sizing.nativeScale !== null,

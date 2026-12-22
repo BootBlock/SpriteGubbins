@@ -48,8 +48,10 @@ const DECLARED_FIT: Record<TargetModelId, PromptFit | null> = {
   MIDJOURNEY: null,
   // CLIP's 77-token window, against a shortest prompt of roughly 3,300 estimated tokens here.
   STABLE_DIFFUSION: 'NONE',
-  FLUX: 'NONE',
-  FLUX_API: 'ALL',
+  // 4,096 tokens in the weights' own tokeniser: the sparsest sheets fit and the large ones do not.
+  FLUX: 'SOME',
+  // Black Forest Labs publish no length for FLUX 3.1 Image.
+  FLUX_API: null,
   // 32,000 *characters*, and the largest sheet compiled for this target is about 26,900 of them —
   // so nothing is truncated today. It is `SOME` on the same slack argument every other row uses:
   // six directional-core sheets pass the 25,600 allowance, and a sparse sheet sits at half of it.

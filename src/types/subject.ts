@@ -37,29 +37,16 @@ export type SubjectCategory = (typeof SUBJECT_CATEGORIES)[number];
 
 /**
  * How a category's assembled-whole failure — exploded parts drawn as one finished thing — is named in
- * the two voices the model wrappers state it in.
- *
- * **One record rather than two, because they are one claim**, for the reason `RenderStyleSurface`
- * carries both of its: a generator is reached through a positive channel where Flux is told what the
- * sheet is *not* in prose, because no FLUX.2 model takes a negative prompt to discard it with, and a
- * negative one where Stable Diffusion and Qwen take bare terms. Filing the two apart is what lets a
- * category name one failure in one voice and a different one in the next.
+ * the negative channels of the model wrappers.
  *
  * **The prompt body's three voices were here too, and they are the sheet's now** (issue #278). Those
  * forms name the pieces — the bands stacked, the tiles laid — and a category's sheets do not share
  * their pieces: BACKGROUND's layer library was told not to draw the bands stacked into the finished
- * scene, and it draws no band. They are `SheetPlan.assemblyFailure`. These two stay per category
+ * scene, and it draws no band. They are `SheetPlan.assemblyFailure`. These terms stay per category
  * because the rule on {@link CategoryAssembly.negatives} holds a term against every sheet the category
  * can compile, so a term that passes it names no piece of any of them and cannot be false of one.
  */
 export interface CategoryAssembly {
-  /**
-   * This category's assembled whole, as a clause completing "…, with no cast shadow, no text, and …".
-   *
-   * Lower case, opening "no", no closing full stop — Flux's leading sentence is prose and this is
-   * the last thing in it, so it has to read as English rather than as a term list.
-   */
-  readonly statement: string;
   /**
    * The same failure as bare concepts a negative prompt can carry, weighted by Stable Diffusion and
    * stated flat by Qwen and Midjourney's `--no`.

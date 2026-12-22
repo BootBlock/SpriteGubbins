@@ -50,6 +50,7 @@ const GEMINI_CANVAS: CanvasDelivery = {
   ratioParameter: 'response_format.aspect_ratio',
   sizeParameter: 'response_format.image_size',
   size: '2K',
+  sizeGain: 'gives each component more pixels than the API’s 1K default',
 };
 
 /**
@@ -545,6 +546,18 @@ export const TARGET_MODELS: readonly TargetModel[] = [
     },
   },
   {
+    // **It stays on SD 1.5 and SDXL although Stable Diffusion 3.5 is newer**, as decided on 22 December
+    // 2026. SD 3.5 (October 2024) did not replace SDXL in use: Hugging Face counted 4,865,657 downloads
+    // of SDXL base and 1,346,552 of SD 1.5 that day, against 122,067 of SD 3.5 Medium and 31,303 of SD
+    // 3.5 Large, and the pixel-art adapters found are for SDXL. SD 3.5 also reads T5 beside CLIP, so it
+    // would need a different prompt rather than a new name on this one.
+    // The counts are each model page's own, and the adapter is the most downloaded one found.
+    // https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0
+    // https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5
+    // https://huggingface.co/stabilityai/stable-diffusion-3.5-medium
+    // https://huggingface.co/stabilityai/stable-diffusion-3.5-large
+    // https://huggingface.co/nerijs/pixel-art-xl
+    // https://github.com/Stability-AI/sd3.5
     id: 'STABLE_DIFFUSION',
     name: 'Stable Diffusion (SD 1.5 / SDXL)',
     description:
@@ -586,159 +599,87 @@ export const TARGET_MODELS: readonly TargetModel[] = [
     },
   },
   {
-    // **These two entries name FLUX.2, and FLUX 3 Image has now shipped in both of their forms.**
-    // The release notes date FLUX 3 Image to 1 October 2026, on one endpoint that generates, edits
-    // and combines references, and FLUX 3 Image Klein to 15 October 2026 — "a 5.6B parameter version
-    // of FLUX 3 Image with open weights". This comment said the entries stayed on FLUX.2 because
-    // nothing announced FLUX 3 Image, which was true when written and is not now. Everything the two
-    // entries tell a reader is still true of FLUX.2, which they name; moving them to FLUX 3 means
-    // re-establishing the encoder, the ceilings and the negative-prompt argument from Black Forest
-    // Labs' pages and code, and is issue #507. https://docs.bfl.ai/release-notes
+    // **FLUX 3 Image Klein, the newest open image weights Black Forest Labs publish** as read on
+    // 22 December 2026: "a 5.6B parameter version of FLUX 3 Image with open weights".
+    // https://docs.bfl.ai/release-notes
     //
-    // **A previous wording said FLUX 3 Video was "generally available" and FLUX 3 Image "in limited
-    // early access", and the pages say neither.** It was written uncited and a citation was added
-    // to it later without re-reading the paragraph against the page, which is the very failure the
-    // header above names: a link makes a claim look checked whether or not it was.
+    // **The ceiling is cited to the code the note names.** `MAX_LENGTH = 4096` is declared in the text
+    // encoder, which is Qwen3-VL-4B, and the tokeniser truncates to it.
+    // https://github.com/black-forest-labs/flux-3-image-klein/blob/main/src/flux3/text_encoder.py
     //
-    // **This entry described FLUX.1 for eight months after FLUX.2 replaced it** (25 November 2025,
-    // https://bfl.ai/blog/flux-2).
-    // Its note named a T5 encoder and a 77-token CLIP window, and FLUX.2 has neither: `flux.2-dev`
-    // loads `Mistral3SmallEmbedder` and every `flux.2-klein-*` loads `Qwen3Embedder`, with no CLIP
-    // in the stack at all. The 512 survived the generation change by coincidence rather than by
-    // still being checked.
-    //
-    // **The ceiling is cited to the code the note names.** `MAX_LENGTH = 512` is declared in
-    // `src/flux2/text_encoder.py`, and both embedders tokenise against it with truncation enabled,
-    // which is why one figure covers [dev] and [klein]; `src/flux2/util.py` is where each variant
-    // picks its embedder. This was previously cited only to a deepwiki page — a machine-generated
-    // reading of that repository — while the note beside it claimed the repository itself. The
-    // repository is public, so cite it. FLUX.1's two figures come from the same place: `src/flux/`
-    // `cli.py` loads T5 at 256 for Schnell and 512 for everything else.
-    // https://github.com/black-forest-labs/flux2/blob/main/src/flux2/text_encoder.py
-    //
-    // **Black Forest Labs addressed FLUX.2's negative prompts in two places for a while, and this
-    // paragraph said there was one.** It read that what they say "is written for the hosted tier, and this entry is
-    // not it", that their guide "addresses no open weight in any of its advice", and that the one
-    // place [dev] appears is a Quick Reference multi-reference count. The tier-titled guide is still
-    // as described — "Prompting Guide - FLUX.2 [pro] & [max]", no token limit, `[dev]: ~6` in the
-    // Quick Reference. https://docs.bfl.ai/guides/prompting_guide_flux2
-    //
-    // The second guide is the family-scoped FLUX Prompting Guide, and **it is now written for FLUX 3
-    // Image, with FLUX.2 in one section of its reference page.** This paragraph quoted its scope as
-    // covering FLUX.1 to FLUX.2, its Technical Parameters page as hedging about most FLUX models, and
-    // the same page as advising [klein] by name. As read on 16 October 2026 the summary opens "Prompt
-    // FLUX 3 Image with text, reference images, and optional bounding boxes", and the technical page
-    // says "FLUX 3 Image has no negative prompt field." What it keeps for FLUX.2 is on its Prompt
-    // Reference page: under "FLUX.2 [pro] & [max]" it lists "No negative prompts supported", and under
-    // "FLUX.2 [klein]" it says "What you write is exactly what the model receives" — still nothing on
-    // negative prompts for an open weight. https://docs.bfl.ai/guides/prompting_summary,
-    // https://docs.bfl.ai/guides/prompting_unified_technical and
-    // https://docs.bfl.ai/guides/prompting_unified_reference
-    //
-    // **The conclusion holds, and the argument is the one this entry already made.** The guide never
-    // settled [dev] and [klein], so the reference implementation always did, and it still does. The
-    // CLI exposes no negative field, and classifier-free guidance runs its unconditional branch on
-    // the empty string, which `denoise_cfg` documents as the concatenation of an empty prompt with
-    // the real one. The FLUX.2 [dev] model card was not re-checked this pass: Hugging Face answers
-    // 401 for that repository's README without an accepted licence, so the sentence claiming it says
-    // nothing about prompting is left out rather than restated.
+    // **The weights are meant to read a rewritten prompt, never a typed one.** "Do not use either model
+    // without the prompt upsampler. The model is trained on the captions it writes; a prompt sent as
+    // typed gives noticeably weaker results." So the description says so. The upsampler has instructions
+    // that pull two ways on a sheet: it must "keep every explicit subject, attribute, count, spatial
+    // constraint", and it is to "describe up to about ten instances one by one, beyond that give the
+    // exact count and arrangement". A sheet of more parts than that can come back as a count, which is
+    // why the reader is told to check the caption. That is read from its instructions, not from a run.
+    // https://github.com/black-forest-labs/flux-3-image-klein and
+    // https://github.com/black-forest-labs/flux-3-image-klein/blob/main/src/flux3/pup_prompts.json
     id: 'FLUX',
-    name: 'Flux (open weights — FLUX.2 dev / klein)',
+    name: 'Flux (open weights — FLUX 3 Image Klein)',
     description:
-      'Separate from Stable Diffusion because Black Forest Labs’ own FLUX.2 inference code offers no negative prompt at all — the SD block would be silently discarded — so the same constraints are restated positively, and stated first because only the first 512 tokens are read. A sheet specification is several times that long, so the library ships no preset aimed at these weights.',
-    // **Black Forest Labs do serve [klein], and the note here used to deny it.** It read that both
-    // variants "are open weights you run yourself, so there is no vendor page that generates with
-    // them", and the comment above it that "Black Forest Labs' playground generates with the hosted
-    // tier". Their Playground help article lists the models it generates with as "FLUX.2 [max],
-    // [pro], [flex], [klein], FLUX.1 Kontext [pro]/[max], or FLUX 3 for video", and calls [klein]
-    // "the fastest FLUX model, great for rapid iteration"; their quick start documents three [klein]
-    // endpoints — `/flux-2-klein-4b`, `/flux-2-klein-9b-preview` and `/flux-2-klein-9b`. The
-    // `FLUX_API` entry below already said as much, in the sentence noting they "also serve [klein]
-    // from their own API".
-    // https://help.bfl.ai/articles/8667153955-what-is-the-bfl-playground and
-    // https://docs.bfl.ai/quick_start/generating_images
-    //
-    // **It stays `NONE` anyway, and the reason is the ceiling rather than the count.** What the
-    // Playground serves is a *hosted* [klein], which is the surface `FLUX_API` describes and which
-    // reads 32K tokens; this entry is the weights on your own machine, whose `MAX_LENGTH` stops at
-    // 512. Pointing this target's button at that page would hand a reader a prompt budgeted for 512
-    // tokens and a surface that reads sixty times that — which is the exact defect that made these
-    // two separate entries. So the note now says what is true of each variant instead of denying
-    // the page exists. [dev] is the half that was never wrong: `/flux-dev` in that endpoint list is
-    // FLUX.1 [dev], and the Playground article names no FLUX.2 [dev] among its selectable models.
+      'The inference code for these weights has no negative prompt, so the prompt states the same constraints positively and puts them first. Black Forest Labs say to run every prompt through their prompt upsampler, because the model is trained on the captions it writes. The upsampler rewords your prompt and can merge many parts into one count, so check its caption against the component inventory. The weights read 4,096 tokens, and a large sheet’s specification is longer than that.',
+    // **It stays `NONE` although Black Forest Labs serve Klein from their own API**, because this entry
+    // is the weights on the reader's machine. https://docs.bfl.ai/flux_3/flux3_image_klein
     generatorSite: {
       kind: 'NONE',
-      note: 'These are the FLUX.2 weights on your own machine, which read 512 tokens. The hosted [klein] in Black Forest Labs’ Playground reads the whole prompt, and is the _Flux (BFL API)_ target below.',
+      note: 'You run the FLUX 3 Image Klein weights on your own machine, for example in ComfyUI or Diffusers. For the model that Black Forest Labs host, choose _Flux (BFL API)_ below.',
     },
     capabilities: {
       deliberates: false,
       seesCanvasBeforeDelivery: false,
       emitsText: false,
-      // Black Forest Labs document no transparent output for FLUX.2; the one alpha channel in their
-      // documentation is an inpainting *input* to FLUX.1 Fill (audit finding T1). https://docs.bfl.ml/llms-full.txt
+      // No page or code of this model documents a transparent output (audit finding T1).
       alpha: { kind: 'UNDOCUMENTED' },
       canvas: { kind: 'PROMPT' },
       promptBudget: {
         kind: 'CEILING',
-        limit: 512,
+        limit: 4_096,
         unit: 'tokens',
-        // Deliberately sourced from Black Forest Labs' own inference code rather than a model card:
-        // `MAX_LENGTH` is 512 across every open-weight variant. FLUX.1 dev happens to match it via
-        // T5, and Schnell reads 256, so this ceiling is the safe one for a local Flux of any vintage.
-        // The note names the file so a reader can check the figure where it is declared, which is
-        // the half the entry was missing while it cited a third-party wiki for it.
-        note: 'The MAX_LENGTH the tokeniser truncates to in Black Forest Labs’ own FLUX.2 inference code, shared by [dev] and [klein]. FLUX.1 dev matches it; Schnell reads 256.',
+        note: 'The MAX_LENGTH the tokeniser truncates to in Black Forest Labs’ own FLUX 3 Image Klein inference code.',
       },
     },
   },
   {
-    // The hosted tier, and the reason `FLUX` could not stay one entry: Black Forest Labs advertise
-    // 32K text input tokens for FLUX.2, and a single 512-token entry told a [pro] user their prompt
-    // was seven times over a ceiling that does not apply to them. https://bfl.ai/models/flux-2
+    // **FLUX 3.1 Image, the newest hosted image model** as read on 22 December 2026. It is a separate
+    // entry from the weights above because the two differ in what this app tells a reader: the weights
+    // truncate at a figure their code states and want an upsampler, and this endpoint does neither.
+    // https://docs.bfl.ai/flux_3_1/flux31_image_overview
     //
-    // **That 32K is stated unscoped, and reading it as the hosted tier's is this app's inference.**
-    // The page lists [max], [pro], [flex], [klein] and [dev] together and attributes the figure to
-    // none of them. What rules the weights out is not the page but the code: `MAX_LENGTH` truncates
-    // every open-weight prompt at 512, as the `FLUX` entry above records. Black Forest Labs also
-    // serve [klein] from their own API, so the word "hosted" does not buy the figure either — this
-    // entry names [pro], [max] and [flex] because those are the three the 512 demonstrably cannot
-    // bind. If a per-variant figure is ever published, cite that and delete this paragraph.
-    // https://docs.bfl.ai/quick_start/generating_images
+    // **No prompt length is published for it.** The request schema describes `prompt` only as "Free-form
+    // prompt describing the image.", with no maximum. The 32K this entry used to state was FLUX.2's.
+    // https://docs.bfl.ai/api-reference/utility/generate-an-image-with-flux-3-1
     //
-    // **The marketing page is the only citation again.** A second paragraph here cited the FLUX
-    // Prompting Guide's *Building a prompt* page as stating the same 32K figure under a *Prompt
-    // length* heading. As read on 16 October 2026 that page describes FLUX 3 Image, its *Prompt
-    // length* section gives no figure, and neither does the guide's Prompt Reference page, which is
-    // where its FLUX.2 advice now sits. The model page still reads "32K text input tokens", so the ceiling stands on it alone.
-    // https://bfl.ai/models/flux-2
-    //
-    // **The negative-prompt claim is scoped to the guide that makes it**, and this entry is the
-    // three models that guide speaks to. Its title names [pro] and [max], and its Quick Reference
-    // addresses [flex] directly — a guidance range, a step count and a multi-reference figure — so
-    // all three variants named here are inside what it advises. What it advises nowhere is an open
-    // weight, which is why the `FLUX` entry above argues from the inference code instead. No FLUX.2
-    // endpoint Black Forest Labs document takes a negative prompt parameter either.
-    // https://docs.bfl.ai/guides/prompting_guide_flux2
+    // The same schema lists no negative prompt; `utils/modelWrapperText/flux.ts` argues what follows.
     id: 'FLUX_API',
-    name: 'Flux (BFL API — FLUX.2 pro / max / flex)',
+    name: 'Flux (BFL API — FLUX 3.1 Image)',
     description:
-      'Black Forest Labs’ hosted FLUX.2 tier, which reads 32K tokens — so the whole specification fits. The same positive restatement as the open weights, since Black Forest Labs’ prompting guide for this tier states that FLUX.2 does not support negative prompts.',
-    // The BFL Playground, which Black Forest Labs name as the place to try the hosted tier without
-    // writing code. https://help.bfl.ai/articles/8667153955-what-is-the-bfl-playground
+      'Black Forest Labs’ hosted FLUX 3.1 Image. It has no negative prompt, so the prompt states the same constraints positively and puts them first. Set the output format to PNG, because the default is JPEG and its compression smears the key colour into the edges of your sprites.',
+    // "Try in Playground", on the model's own overview page.
+    // https://docs.bfl.ai/flux_3_1/flux31_image_overview
     generatorSite: { kind: 'PUBLIC', url: 'https://playground.bfl.ai/' },
     capabilities: {
       deliberates: false,
       seesCanvasBeforeDelivery: false,
       emitsText: false,
-      // The same finding for the hosted tier: its `output_format` takes `jpeg`, `png` and `webp`, and no
-      // parameter asks for alpha. https://docs.bfl.ml/api-reference/models/generate-or-edit-an-image-with-flux2-[pro]
+      // `output_format` takes `jpeg` or `png`, and no field asks for alpha.
+      // https://docs.bfl.ai/api-reference/utility/generate-an-image-with-flux-3-1
       alpha: { kind: 'UNDOCUMENTED' },
-      canvas: { kind: 'PROMPT' },
+      // `aspect_ratio` names all four of this app's shapes, and left at `auto` it is "chosen from the
+      // prompt". `2k` is the pixel area of a 2048 square, the tier `GEMINI_CANVAS` recommends for its
+      // reasons. `resolution` has no fixed default either: left at `auto` it too is "chosen from the
+      // prompt". https://docs.bfl.ai/api-reference/utility/generate-an-image-with-flux-3-1
+      canvas: {
+        kind: 'REQUEST_RATIO',
+        ratioParameter: 'aspect_ratio',
+        sizeParameter: 'resolution',
+        size: '2k',
+        sizeGain: 'gives the sheet the pixels of a 2048 square, where the model otherwise chooses a size',
+      },
       promptBudget: {
-        kind: 'CEILING',
-        limit: 32_000,
-        unit: 'tokens',
-        note: 'Advertised FLUX.2 text input limit, stated for the family rather than per variant.',
+        kind: 'UNPUBLISHED',
+        note: 'Black Forest Labs publish no prompt length for FLUX 3.1 Image.',
       },
     },
   },

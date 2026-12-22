@@ -3873,8 +3873,8 @@ describe('generatePrompt — the punctuation the prompt ships with', () => {
     // profile names (issue #283); section 2 reads the style with the detail; and the
     // target is crossed with both the category and the style, because a wrapper is not the
     // self-contained prose it looks like. `modelWrapperText/flux.ts` interpolates
-    // `CATEGORY_ASSEMBLY[category].statement` and `RENDER_STYLE_SURFACE[style].statement`, and the
-    // two negative blocks draw their terms from the same records — so pinning the target loop to one
+    // `RENDER_STYLE_SURFACE[style].statement`, and the negative blocks draw their terms from
+    // `CATEGORY_ASSEMBLY` and the same surface record — so pinning the target loop to one
     // category and one style left four of the nine assembly sentences and seven of the ten surface
     // sentences reaching the assertion only by whichever preset happened to pair them with Flux.
     //

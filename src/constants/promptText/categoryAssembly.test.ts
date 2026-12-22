@@ -112,12 +112,9 @@ describe('CATEGORY_ASSEMBLY', () => {
 
   it.each(SUBJECT_CATEGORIES)('negates nothing %s’s own prompts require', (category) => {
     const required = [...requiredWords(category)];
-    const { negatives, statement } = CATEGORY_ASSEMBLY[category];
+    const { negatives } = CATEGORY_ASSEMBLY[category];
 
-    // The statement is held to the same rule as the terms. Flux reads it positively rather than as a
-    // negative prompt, but the bleed is the same one that made "no shadows" take the form shadow a
-    // 3D render is built from — a claim a generator can attend to word by word either way.
-    for (const claim of [...negatives, statement]) {
+    for (const claim of negatives) {
       for (const word of claim.toLowerCase().match(/[a-z]+/g) ?? []) {
         if (FUNCTION_WORDS.has(word)) continue;
         const clash = required.find((requiredWord) => sameWord(word, requiredWord));
@@ -129,7 +126,7 @@ describe('CATEGORY_ASSEMBLY', () => {
   });
 
   it.each(SUBJECT_CATEGORIES)('gives %s terms both channels can carry as written', (category) => {
-    const { negatives, statement } = CATEGORY_ASSEMBLY[category];
+    const { negatives } = CATEGORY_ASSEMBLY[category];
 
     // Bare concepts: the weighting is Stable Diffusion's convention and is applied in its wrapper, so
     // a `(term:1.3)` stored here would reach Qwen as literal punctuation in a field documented to
@@ -139,15 +136,9 @@ describe('CATEGORY_ASSEMBLY', () => {
       expect(term, category).toBe(term.trim().toLowerCase());
       expect(term, category).not.toMatch(/[(),.:]/);
     }
-
-    // The clause closes Flux's leading sentence — "…, with no cast shadow, no text, and " — so it
-    // opens with its own negation and brings no punctuation of its own.
-    expect(statement, category).toMatch(/^no /);
-    expect(statement, category).toBe(statement.trim().toLowerCase());
-    expect(statement, category).not.toMatch(/[.;]/);
   });
 
-  it('gives no two categories the same statement and terms', () => {
+  it('gives no two categories the same terms', () => {
     // Shared *terms* are fine and deliberate — OBJECT and VEHICLE both fail as a `product shot`. What
     // this catches is an entry copied wholesale when a category is added, which is how the figure
     // vocabulary reached all nine in the first place. CHARACTER and CREATURE are the one pair that
@@ -160,8 +151,8 @@ describe('CATEGORY_ASSEMBLY', () => {
     // shared. Either one gaining a second term again parts them.
     const seen = new Map<string, SubjectCategory[]>();
     for (const category of SUBJECT_CATEGORIES) {
-      const { negatives, statement } = CATEGORY_ASSEMBLY[category];
-      const key = [statement, ...negatives].join(' | ');
+      const { negatives } = CATEGORY_ASSEMBLY[category];
+      const key = negatives.join(' | ');
       seen.set(key, [...(seen.get(key) ?? []), category]);
     }
     expect([...seen.values()].filter((categories) => categories.length > 1)).toEqual([

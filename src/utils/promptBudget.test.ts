@@ -39,11 +39,10 @@ describe('readPromptBudget', () => {
   });
 
   it('separates the two Flux tiers, which is the whole reason there are two', () => {
-    // The open weights stop tokenising at 512 while Black Forest Labs' hosted tier reads 32K. One
-    // entry had to state one of them, and stating 512 told a FLUX.2 [pro] user that a prompt their
-    // endpoint reads comfortably was seven times over budget.
-    expect(readPromptBudget('x', 'FLUX')?.budget.limit).toBe(512);
-    expect(readPromptBudget('x', 'FLUX_API')?.budget.limit).toBe(32_000);
+    // The open weights' own code truncates at a figure, and Black Forest Labs publish none for the
+    // hosted model. One entry would have to state one of those for both.
+    expect(readPromptBudget('x', 'FLUX')?.budget.limit).toBe(4_096);
+    expect(readPromptBudget('x', 'FLUX_API')).toBeNull();
   });
 
   it('measures Seedream against its published advice, and keeps it marked as advice', () => {
@@ -128,10 +127,8 @@ describe('readPromptBudget', () => {
     // A limit with no stated cause is not actionable: 77 tokens is the text encoder's context, not
     // an API refusal, and the two call for different responses from the user.
     expect(readPromptBudget('x', 'STABLE_DIFFUSION')?.budget.note).toMatch(/CLIP text-encoder/i);
-    // Not "T5": FLUX.2 encodes with Mistral ([dev]) or Qwen3 ([klein]) and has no CLIP stage, so a
-    // note naming T5 would be describing FLUX.1 — which is how this row went stale the first time.
+    // The figure is the tokeniser's, declared in the vendor's own code, so the note says where.
     expect(readPromptBudget('x', 'FLUX')?.budget.note).toMatch(/inference code/i);
-    expect(readPromptBudget('x', 'FLUX')?.budget.note).not.toMatch(/T5 text-encoder/i);
   });
 });
 

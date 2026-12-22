@@ -92,17 +92,14 @@ export type AspectRatio = (typeof ASPECT_RATIOS)[number];
  * contract, CLI flags, a negative-prompt block, or a directive prefix — so this changes the shape of
  * the output, not just its wording. `IDEOGRAM` gets no wrapper: its whole prompt is a JSON caption.
  *
- * `FLUX` is separate from `STABLE_DIFFUSION` because one wrapper cannot serve both: no FLUX.2 model
- * takes a negative prompt, so SD's negative block is silently discarded there. The two Flux entries
- * in `constants/models.ts` establish that separately, and say why — Black Forest Labs state it for
- * the hosted tier, and their own inference code offers no negative channel for the weights.
+ * `FLUX` is separate from `STABLE_DIFFUSION` because one wrapper cannot serve both: neither Flux
+ * model takes a negative prompt, so SD's negative block would be discarded there.
+ * `utils/modelWrapperText/flux.ts` establishes that for each tier from its own source.
  *
- * **`FLUX` and `FLUX_API` are the same model family split by how much of the prompt reaches it**,
- * which is the only difference this app can act on: Black Forest Labs advertise 32K text input
- * tokens for FLUX.2 while their own open-weight inference code stops tokenising at 512, so the
- * figure can only be the hosted tier's. One entry would have to state
- * one of those and be wrong for the other half of Flux's users — and the wrong half is the one that
- * gets told a prompt it can read is seven times over budget.
+ * **`FLUX` and `FLUX_API` are split by the surface a reader reaches**: the open weights, whose code
+ * truncates a prompt at a stated length and which want an upsampler in front of them, and the hosted
+ * endpoint, which publishes no length and takes its canvas from the request. One entry would have to
+ * state one of those and be wrong for the other half of Flux's users.
  */
 export const TARGET_MODEL_IDS = [
   'GENERIC',
@@ -264,6 +261,8 @@ export type AlphaDelivery =
  * - `REQUEST_RATIO` — the reader's own request names a ratio from a published list through
  *   `ratioParameter` and a size tier through `sizeParameter`, rather than a width and a height. The
  *   ratio is the shape's own terms, as `16:9`, and `size` is the tier this app recommends.
+ *   `sizeGain` is what that tier gives the reader over a request that names none, as the clause that
+ *   follows “That” in the control's note, because each vendor's request does something different then.
  */
 export type CanvasDelivery =
   | { readonly kind: 'PROMPT' }
@@ -273,6 +272,7 @@ export type CanvasDelivery =
       readonly ratioParameter: string;
       readonly sizeParameter: string;
       readonly size: string;
+      readonly sizeGain: string;
     };
 
 /** The sizes a target's request option accepts, as its vendor documents them. */

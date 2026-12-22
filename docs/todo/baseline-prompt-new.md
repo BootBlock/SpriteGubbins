@@ -1901,6 +1901,15 @@ hard edges, no shadows, no text, and no assembled figure.
 > portrait's expressions. It now says “components”, and a second sentence states the class §4's guard
 > opens with (`componentClaim`), which the open weights otherwise never reach.
 
+> **Corrected on 22 December 2026 — the Flux targets are FLUX 3 Image Klein and FLUX 3.1 Image**
+> (issue #507). Black Forest Labs replaced FLUX.2 in both forms. Their guide asks for a prompt that
+> says what is present, so the sentence above lost its “no …” clauses and moved to the start of the
+> prompt: “A sprite sheet of exactly [count] separate components, spaced apart on a [BACKGROUND_KEY]
+> background. Each one is drawn [the style's surface]. Every component is [the sheet's own class]. The
+> background around them is clean and unmarked, one even colour right up to every component’s edge.”
+> The category's assembly clause went with FLUX.2's 512-token window. The hosted target takes its
+> canvas from the request (`aspect_ratio` and `resolution`), as the Gemini image models do.
+
 ### `GOOGLE_IMAGEN`
 Prepend one plain-language framing sentence. Imagen handles descriptive natural language well and
 long rule lists poorly, so consider emitting a **condensed** variant for this target.
@@ -2198,6 +2207,12 @@ reassuring tick, and why a figure is only ever added with a source beside it.
 | `CHATGPT_5_6_SOL` | **922,000 tokens** | Maximum input tokens: the 1,050,000 context window, less the 128,000 output tokens reserved against it. What this field measures is the prompt alone. |
 | `MIDJOURNEY` | none published, `UNPUBLISHED` | No article in Midjourney's public help centre states a prompt length. Its own guidance runs the other way regardless: "short and simple prompts typically generate the best images", and "avoid making long lists or detailed instructions". |
 | `GENERIC` | none published, `NO_VENDOR` | It names no particular model, so there is no vendor to publish a length. |
+
+> **Corrected on 22 December 2026 — both Flux rows** (issue #507). `FLUX` is now **4,096 tokens**:
+> `MAX_LENGTH` in the text encoder of FLUX 3 Image Klein's own inference code. `FLUX_API` is now
+> `UNPUBLISHED`: the 32,000 tokens were FLUX.2's figure, and the API reference for FLUX 3.1 Image
+> gives its `prompt` field no length. So “only Stable Diffusion and Flux are exceeded” below is now
+> true of some Flux sheets and not of all: one built-in preset is written to fit the open weights.
 
 Two of these took a second pass to get right, which is the point of writing the source beside each.
 The Gemini and GPT Image rows were first recorded as "none published" on the strength of the pages
