@@ -15,9 +15,8 @@
  * **Each wrapper is traceable to something its vendor documents**, which is the bar — not symmetry.
  * A wrapper exists only where a vendor documents something the template cannot say: a flag syntax, a
  * negative-prompt channel, a rewrite to survive. Adding a sentence for symmetry would be inventing a
- * behaviour. The Gemini image models had no file here until Nano Banana 3, because the *template*
- * already gives a thinking model its self-audit and component map; what earned one is an order of work
- * and an alpha phrase, which Google document and the template does not state.
+ * behaviour. The *template* gives the Gemini image models their self-audit and component map, so their
+ * file holds only what is left: an order of work, and Google's phrases for an alpha channel.
  *
  * **`GPT_IMAGE` had a file here and lost it**, which is that bar applied in the other direction.
  * It carried DALL·E 3's directive prefix, and the prefix was justified by a prompt rewrite OpenAI

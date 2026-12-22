@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { defaultSubjectFor } from '../../constants/categories/index.ts';
 import { DEFAULT_OUTPUT_CONFIG } from '../../constants/output/index.ts';
-import { PRESETS } from '../../constants/presets/index.ts';
+import { ICON_SET_PRESETS } from '../../constants/presets/iconSets.ts';
+import { sheetSeriesFor } from '../../constants/sheetPlans/index.ts';
 import { sectionOf } from '../../test/promptSections.ts';
 import type { OutputConfig, TargetModelId } from '../../types/output.ts';
 import { DIRECTION_SETS } from '../../types/rendering.ts';
@@ -81,25 +82,51 @@ describe('a transparent sheet for Nano Banana 3', () => {
     for (const renderStyle of ['PIXEL_ART', 'RETRO_PIXEL_ART'] as const) {
       expect(transparent('ITEM', { renderStyle }), renderStyle).not.toContain(SEE_THROUGH);
     }
-    expect(transparent('ITEM', { palette: 'MEGA_DRIVE' })).not.toContain(SEE_THROUGH);
+    expect(transparent('ITEM', { renderStyle: 'PAINTED_2D', palette: 'MEGA_DRIVE' })).not.toContain(
+      SEE_THROUGH,
+    );
   });
 
-  it.each(PRESETS)('never asks $name for partial alpha its own contract forbids', (preset) => {
-    const prompt = generatePrompt(preset.category, preset.subject, {
+  it.each(['CLAY_RENDER', 'SILHOUETTE_ONLY'] as const)('leaves the one fill of %s alone', (renderStyle) => {
+    expect(transparent('VEHICLE', { renderStyle })).not.toContain(SEE_THROUGH);
+  });
+
+  it('obeys a style reference that draws a pixel or does not', () => {
+    const painted = { renderStyle: 'PAINTED_2D' } as const;
+    expect(transparent('ITEM', { ...painted, styleReference: 'DIABLO_II' })).toContain(SEE_THROUGH);
+    for (const styleReference of ['AGE_OF_EMPIRES_II', 'CAVE_STORY', 'BLASPHEMOUS'] as const) {
+      expect(transparent('ITEM', { ...painted, styleReference }), styleReference).not.toContain(SEE_THROUGH);
+    }
+  });
+
+  it('asks for no partial alpha on an overlay sheet, whose engine applies the opacity', () => {
+    const preset = ICON_SET_PRESETS.find((candidate) => candidate.id === 'cyberpunk-action-bar-consumables');
+    if (preset === undefined) throw new Error('No cyberpunk action bar preset.');
+    const mode = 'SINGLE_DIRECTION_POSE_LIBRARY';
+    const prompt = generatePrompt('ICON', preset.subject, {
       ...DEFAULT_OUTPUT_CONFIG,
       ...preset.output,
       targetModel: 'GEMINI_NANO_BANANA',
       backgroundKey: 'TRANSPARENT',
+      renderStyle: 'PAINTED_2D',
+      palette: 'FREE',
+      styleReference: 'NONE',
+      // The overlay sheet closes the series.
+      sheetIndex: sheetSeriesFor('ICON', preset.subject, mode, 'SINGLE_FRONT').length - 1,
     });
-    if (/no partial alpha anywhere|painted edge to edge/.test(prompt)) {
-      expect(prompt).not.toContain(SEE_THROUGH);
-    }
+    expect(prompt).toContain('no partial alpha anywhere');
+    expect(prompt).toContain(GAPS);
+    expect(prompt).not.toContain(SEE_THROUGH);
   });
 });
 
 describe('every other sheet', () => {
   it.each(GEMINI)('says nothing of alpha to %s on a colour key', (targetModel) => {
-    const prompt = compile('ITEM', { targetModel, backgroundKey: 'MAGENTA_FF00FF' });
+    const prompt = compile('ITEM', {
+      targetModel,
+      backgroundKey: 'MAGENTA_FF00FF',
+      renderStyle: 'PAINTED_2D',
+    });
     expect(prompt).not.toContain(ISOLATED);
     expect(prompt).not.toContain(SEE_THROUGH);
   });

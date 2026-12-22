@@ -261,8 +261,8 @@ export type AlphaDelivery =
  *   to request, derived from `limits` by `requestSizeFor`, as the Background Key control states the
  *   request options a `REQUEST_PARAMETER` alpha channel needs.
  * - `REQUEST_RATIO` — the reader's own request names a ratio from a published list through
- *   `ratioParameter` and a size tier through `sizeParameter`, rather than a width and a height. `ratios`
- *   spells each shape as that option takes it, and `size` is the tier this app recommends.
+ *   `ratioParameter` and a size tier through `sizeParameter`, rather than a width and a height. The
+ *   ratio is the shape's own terms, as `16:9`, and `size` is the tier this app recommends.
  */
 export type CanvasDelivery =
   | { readonly kind: 'PROMPT' }
@@ -270,7 +270,6 @@ export type CanvasDelivery =
   | {
       readonly kind: 'REQUEST_RATIO';
       readonly ratioParameter: string;
-      readonly ratios: Readonly<Record<AspectRatio, string>>;
       readonly sizeParameter: string;
       readonly size: string;
     };

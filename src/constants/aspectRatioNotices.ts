@@ -13,5 +13,5 @@ export const ASPECT_RATIO_NOTICES = {
 
   /** The named ratio and size tier to set, on a target that takes those rather than a width and height. */
   ratio: (ratioParameter: string, ratio: string, sizeParameter: string, size: string): string =>
-    `Your request sets this target’s canvas. Set ${ratioParameter} to “${ratio}”, so the shape does not depend on how the model reads the prompt. Set ${sizeParameter} to “${size}”, which gives each component more pixels than the API’s 1K default and still opens in the Quantise tab.`,
+    `Your request sets this target’s canvas. Set ${ratioParameter} to “${ratio}”, or the model may choose another shape. Set ${sizeParameter} to “${size}”. That gives each component more pixels than the API’s 1K default, and the Quantise tab can still open the sheet.`,
 } as const;

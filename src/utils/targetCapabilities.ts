@@ -141,7 +141,7 @@ export function promptBudgetFigureFor(target: TargetModelId): PromptBudgetFigure
 /**
  * How this target returns a transparent background, if it can — see {@link AlphaDelivery}. Read by
  * `backgroundKeysFor`, which withdraws `TRANSPARENT` where the vendor documents none, by the Background
- * Key control's note, and by Sol's wrapper, which tells Sol to set the image tool's option.
+ * Key control's note, and by {@link paintsNamedCheckerboard}.
  */
 export function alphaDeliveryFor(target: TargetModelId): AlphaDelivery {
   return capabilitiesFor(target).alpha;

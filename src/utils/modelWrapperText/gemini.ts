@@ -7,10 +7,7 @@ interface GeminiAlpha {
   readonly transparent: boolean;
   /** Whether each component is a square painted edge to edge, which has no gap inside it to keep empty. */
   readonly fullBleed: boolean;
-  /**
-   * Whether a component may be partly transparent. False where the specification rules it out: an
-   * engine that applies opacity itself, a full-bleed square, a pinned palette and a pixel-art edge.
-   */
+  /** Whether a component may be partly transparent, from `allowsPartialAlpha`. */
   readonly partialAlpha: boolean;
 }
 
@@ -40,7 +37,9 @@ interface GeminiAlpha {
  * effect made of light alone is never told to be.
  * The gap sentence is from Google's prompting guide, which says to call out interior gaps, as in "keep
  * space inside handles transparent".
- * The words this vendor says to avoid are kept out of the body by `PAINTS_NAMED_CHECKERBOARD`.
+ * The sentence gives way to an effect whose medium is opaque, which section 1 can state beside a smoke
+ * plume. `PAINTS_NAMED_CHECKERBOARD` keeps the checkerboard and the matte out of the body; the backdrop
+ * phrases Google also warn about appear in none of it, which `gemini.test.ts` checks.
  *
  * https://aistudio.google.com/docs/image-generation
  * https://docs.cloud.google.com/gemini/platform/models/capabilities/gemini-image-generation-best-practices
@@ -59,9 +58,9 @@ A gap inside a component, such as the space inside a handle, is transparent too.
   const seeThrough =
     alpha.transparent && alpha.partialAlpha
       ? `
-Where a component is made of glass, smoke or another see-through material, draw that material
-semi-transparent in the alpha channel wherever no other part of the component is behind it, and end it
-at a hard edge. Draw solid materials fully opaque.`
+Where the subject names glass, smoke or another see-through material, and nothing calls it opaque,
+draw that material semi-transparent in the alpha channel wherever no other part of the component is
+behind it, and end it at a hard edge. Draw solid materials fully opaque.`
       : '';
 
   return `Generate one image: a sprite sheet for a video game. The specification below describes it. Work in this order.

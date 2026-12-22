@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ASPECT_RATIOS } from '../types/output.ts';
 import { aspectRatioNote } from './aspectRatioNote.ts';
-import { ASPECT_RATIO_TERMS } from './aspectRatioTerms.ts';
 import { TARGET_MODELS } from './models.ts';
 
 /**
@@ -9,6 +8,9 @@ import { TARGET_MODELS } from './models.ts';
  * whose request decides the canvas, and says nothing on a target whose prompt does.
  */
 const GEMINI = ['GEMINI_NANO_BANANA', 'GEMINI_PRO_IMAGE'] as const;
+
+/** The ratios as Google's size tables spell them. */
+const SPELLED = { WIDE_16_9: '16:9', SQUARE_1_1: '1:1', TALL_9_16: '9:16', ULTRAWIDE_21_9: '21:9' } as const;
 
 describe('aspectRatioNote', () => {
   it('declares a request ratio on the Gemini image models alone', () => {
@@ -34,9 +36,8 @@ describe('aspectRatioNote', () => {
 
   it.each(GEMINI)('tells a %s reader the ratio and the size tier for every canvas', (target) => {
     for (const aspectRatio of ASPECT_RATIOS) {
-      const { width, height } = ASPECT_RATIO_TERMS[aspectRatio];
       const note = aspectRatioNote(target, aspectRatio);
-      expect(note).toContain(`Set response_format.aspect_ratio to “${String(width)}:${String(height)}”`);
+      expect(note).toContain(`Set response_format.aspect_ratio to “${SPELLED[aspectRatio]}”`);
       expect(note).toContain('response_format.image_size to “2K”');
     }
   });

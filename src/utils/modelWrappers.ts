@@ -148,6 +148,8 @@ export function wrapForModel(
      * outside the square stays negated wherever a channel can name it without the bare word — `drop
      * shadow` in the two negative blocks, "no drop shadow" in Flux's sentence — and each wrapper's own
      * docblock says why.
+     *
+     * **Read by Gemini for the gap sentence**, because a square painted edge to edge has no gap inside it.
      */
     readonly ownBackdrop: boolean;
     /** Whether section 1 states a colour line, from the subject's colour fields. Read by Sol. */
@@ -164,16 +166,13 @@ export function wrapForModel(
      * phrase to ask with.
      */
     readonly transparent: boolean;
-    /**
-     * Whether the engine, not the sheet, applies each component's opacity, so the contract section
-     * forbids partial alpha. Read by Gemini, which must not then ask for a semi-transparent material.
-     */
-    readonly engineOpacity: boolean;
+    /** Whether a component may be partly transparent, from `allowsPartialAlpha`. Read by Gemini. */
+    readonly partialAlpha: boolean;
     /**
      * Every section name this prompt carries and the number its heading landed on, from
      * `sectionNumbers`.
      *
-     * Sol and Seedream both cite sections in the text they add, and this runs after
+     * Sol, Seedream and Gemini cite sections in the text they add, and this runs after
      * `applySectionNumbers` has consumed the `[SEC:…]` markers — so a wrapper has no marker to write
      * and used to write the numeral instead. Passing the map is what makes those citations derive
      * from the same walk the prompt body's own citations do, rather than being a second hand-kept
@@ -263,11 +262,7 @@ export function wrapForModel(
         {
           transparent: options.transparent,
           fullBleed: options.ownBackdrop,
-          partialAlpha:
-            !options.engineOpacity &&
-            !options.ownBackdrop &&
-            !options.palette &&
-            !options.surface.negatives.includes('anti-aliased edges'),
+          partialAlpha: options.partialAlpha,
         },
         options.sectionNumbers,
       );

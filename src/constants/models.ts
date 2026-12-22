@@ -29,8 +29,9 @@ export const MIDJOURNEY_VERSION = '--v 8.2';
 /**
  * How a request sets the canvas of every Gemini image model listed here.
  *
- * "Nano Banana image models generate 1K images by default and support 2K and 4K output", and the guide's
- * size tables list all four of this app's shapes for both models.
+ * "Nano Banana image models generate 1K images by default and support 2K and 4K output", with 8K from
+ * Nano Banana 3 as well, and the guide's
+ * size tables list all four of this app's shapes for both models, spelled as `16:9` is.
  * https://aistudio.google.com/docs/image-generation
  *
  * **Google's pages disagree about a request that names no ratio, so the control always gives one.** The
@@ -41,18 +42,12 @@ export const MIDJOURNEY_VERSION = '--v 8.2';
  * https://docs.cloud.google.com/gemini/platform/models/capabilities/gemini-image-generation-best-practices
  *
  * **2K rather than the largest tier.** A sheet divides one canvas among its components, so 1K leaves
- * each of them few pixels. At 4K a 16:9 sheet from Pro is 5504 × 3072, which is past
- * `MAX_IMAGE_PIXELS`, so the Quantise tab would refuse it.
+ * each of them few pixels. 8K is past `MAX_IMAGE_PIXELS` at every shape, and at 4K a 16:9 sheet from Pro is
+ * 5504 × 3072, which is past it too, so the Quantise tab would refuse either.
  */
 const GEMINI_CANVAS: CanvasDelivery = {
   kind: 'REQUEST_RATIO',
   ratioParameter: 'response_format.aspect_ratio',
-  ratios: {
-    WIDE_16_9: '16:9',
-    SQUARE_1_1: '1:1',
-    TALL_9_16: '9:16',
-    ULTRAWIDE_21_9: '21:9',
-  },
   sizeParameter: 'response_format.image_size',
   size: '2K',
 };
@@ -275,7 +270,7 @@ export const TARGET_MODELS: readonly TargetModel[] = [
     // Google's current Nano Banana model: the image generation guide calls it "The latest
     // high-efficiency image generation and editing model" and says of Nano Banana 2 "Use Nano Banana 3
     // for new projects". The deprecation table names `gemini-nano-banana-3` as the replacement against
-    // every retired Imagen id, where it named 2.1 until this release.
+    // every retired Imagen id.
     // https://aistudio.google.com/docs/image-generation and
     // https://aistudio.google.com/docs/deprecations
     //
@@ -354,7 +349,7 @@ export const TARGET_MODELS: readonly TargetModel[] = [
     id: 'GEMINI_PRO_IMAGE',
     name: 'Gemini 3 Pro Image / Nano Banana Pro',
     description:
-      'The heavier Gemini image model, built for complex layouts and precise text rendering. It receives the same full specification and self-audit as Nano Banana 3 and can return a component map, but it is not documented to return an alpha channel, so its sheets need a coloured background key.',
+      'The heavier Gemini image model, built for complex layouts and precise text rendering. It receives the same full specification and self-audit as Nano Banana 3. It can also return a component map. It is not documented to return an alpha channel, so its sheets need a coloured background key.',
     // The link Google's own model page gives as “Try in Google AI Studio”. This linked the id
     // DeepMind's Nano Banana Pro page still carries, `gemini-3-pro-image-preview`, which the
     // deprecation table shut down on 25 June 2026 with `gemini-3-pro-image` as its replacement.

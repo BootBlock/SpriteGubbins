@@ -15,8 +15,14 @@ export function aspectRatioNote(target: TargetModelId, aspectRatio: AspectRatio)
   const canvas = canvasDeliveryFor(target);
   if (canvas.kind === 'PROMPT') return '';
   if (canvas.kind === 'REQUEST_RATIO') {
-    const { ratioParameter, ratios, sizeParameter, size } = canvas;
-    return ASPECT_RATIO_NOTICES.ratio(ratioParameter, ratios[aspectRatio], sizeParameter, size);
+    const { ratioParameter, sizeParameter, size } = canvas;
+    const { width, height } = ASPECT_RATIO_TERMS[aspectRatio];
+    return ASPECT_RATIO_NOTICES.ratio(
+      ratioParameter,
+      `${String(width)}:${String(height)}`,
+      sizeParameter,
+      size,
+    );
   }
   const size = requestSizeFor(ASPECT_RATIO_TERMS[aspectRatio], canvas.limits);
   return size === null

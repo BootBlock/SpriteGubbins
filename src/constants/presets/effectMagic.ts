@@ -203,8 +203,8 @@ export const EFFECT_MAGIC_PRESETS: readonly PresetArchetype[] = [
       surfaceDetail: 'CLEAN_PRODUCTION',
       outlineStyle: 'PURE_BLACK_OUTLINE',
       lightingModel: 'ISOMETRIC_TOP_LEFT',
-      // Smoke and refraction are see-through, so any key colour would show through them and stay there
-      // once the field was removed. This target returns a real alpha channel, so the smoke keeps its own.
+      // Smoke is see-through, so any key colour would show through it and stay there once the field was
+      // removed. This target returns a real alpha channel, so the smoke keeps its own.
       backgroundKey: 'TRANSPARENT',
       aspectRatio: 'TALL_9_16',
       targetModel: 'GEMINI_NANO_BANANA',

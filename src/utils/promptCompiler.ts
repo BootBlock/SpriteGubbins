@@ -1,3 +1,4 @@
+import { allowsPartialAlpha } from './allowsPartialAlpha.ts';
 import { PROMPT_TEMPLATE } from '../constants/promptTemplate.ts';
 import {
   CATEGORY_ASSEMBLY,
@@ -102,7 +103,7 @@ export function generatePrompt(
     tileShare: statesTileShare(facts.plan.fit, facts.plan.cellGrid),
     // The resolved key, which is never `TRANSPARENT` on a target that documents no alpha.
     transparent: facts.backgroundKey === 'TRANSPARENT',
-    engineOpacity: config.ENGINE_OPACITY === 'yes',
+    partialAlpha: allowsPartialAlpha(facts, RENDER_STYLE_SURFACE[output.renderStyle]),
     // The headings' own numbers, from the same walk that resolved the prompt body's citations — so a
     // wrapper naming a section cannot come to name a different one than the prose does.
     sectionNumbers: numbers,
