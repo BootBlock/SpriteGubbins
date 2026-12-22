@@ -58,10 +58,10 @@ describe('useSubjectStore — the reader’s own icons', () => {
   });
 
   it('refuses a draft the check refuses, changing and recording nothing', () => {
-    const hostile = { ...RELIC_DRAFT, look: 'a relic [SEC:X]' };
+    const hostile = { ...RELIC_DRAFT, look: 'a relic x5' };
     const refusals = useSubjectStore.getState().addCustomIcon(hostile, []);
 
-    expect(refusals.map((refusal) => refusal.message)).toEqual([CUSTOM_ICON_REFUSALS.brackets('look')]);
+    expect(refusals.map((refusal) => refusal.message)).toEqual([CUSTOM_ICON_REFUSALS.countMarker('look')]);
     expect(ids()).toEqual(['heal-minor', 'system-bags']);
     expect(canUndoStudio(useSubjectStore.getState().history)).toBe(false);
   });

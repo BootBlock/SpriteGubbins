@@ -8,6 +8,7 @@ import { parseIconRoster } from '../db/iconRosterParser.ts';
 import {
   FAMILY,
   RELIC,
+  RELIC_DRAFT,
   SALUTE,
   SPELL,
   TOGGLE,
@@ -18,6 +19,7 @@ import { sectionOf } from '../test/promptSections.ts';
 import type { IconPick } from '../types/iconRoster.ts';
 import type { OutputConfig } from '../types/output.ts';
 import type { SubjectDefinition } from '../types/subject.ts';
+import { checkCustomIcon } from './checkCustomIcon.ts';
 import { componentSlots } from './componentSlots.ts';
 import { generatePrompt } from './promptCompiler.ts';
 
@@ -25,8 +27,8 @@ import { generatePrompt } from './promptCompiler.ts';
  * An icon of the reader's own compiled: the same line a catalogue entry gets — the role ×N, the look,
  * a spell's school and colour, a pair's two states — its slot named after its role, the sheet's
  * figure rescue reaching a hand its look names whatever its `figure` mark says (the mark changes only
- * the form's warnings and the row's card), chunking keeping its pair together, and a citation in its
- * text never reaching the compiler.
+ * the form's warnings and the row's card), chunking keeping its pair together, and a square
+ * bracket in its text written as typed.
  */
 
 const OUTPUT: OutputConfig = {
@@ -168,12 +170,20 @@ describe('an icon of the reader’s own in the compiled prompt', () => {
     expect(slots(subject, 1)).toHaveLength(8);
   });
 
-  it('writes a citation a hand-built entry carries as the words it is', () => {
-    const hostile = { ...RELIC, look: 'a relic [SEC:X]' };
-    expect(inventory(iconSet([customPick(hostile)]))).toContain('a relic [SEC:X]');
+  it('writes a square bracket in an entry as typed, in the line and out of the slot names', () => {
+    const { entry } = checkCustomIcon(
+      { ...RELIC_DRAFT, role: 'Relic [SEC:NOPE]', states: ['[on]', 'off'], look: 'a relic [SEC:SUBJECT]' },
+      [],
+      null,
+      [],
+    );
+    if (entry === null) throw new Error('the form refused the entry');
+    const text = inventory(iconSet([customPick(entry)]));
+    expect(text).toContain('Relic [SEC:NOPE]');
+    expect(text).toContain('a relic [SEC:SUBJECT]');
   });
 
-  it('never hands the compiler a stored entry citing a section', () => {
+  it('never hands the compiler a stored entry the form would refuse', () => {
     const stored = hostileStoredSubject();
     const roster = parseIconRoster(
       typeof stored === 'object' && stored !== null && 'icons' in stored ? stored.icons : null,
@@ -183,7 +193,6 @@ describe('an icon of the reader’s own in the compiled prompt', () => {
     const prompts = sheetSeriesFor('ICON', subject, OUTPUT.directionalMode, OUTPUT.directions).map(
       (_plan, at) => generatePrompt('ICON', subject, { ...OUTPUT, sheetIndex: at }),
     );
-    expect(prompts.join('\n')).not.toContain('[SEC:');
     expect(prompts.join('\n')).not.toContain('Hostile relic');
   });
 });

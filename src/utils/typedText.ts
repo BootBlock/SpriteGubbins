@@ -4,8 +4,8 @@
  * Every marker the template engine reads opens with a square bracket, and the text a reader types is
  * composed into the app's own sentences before those are cited over: an extra overlay piece is an
  * entry of its sheet plan, and a palette's or a rig's name is written into the block describing it.
- * A name reading `[SEC:X]` was therefore a citation of a section no prompt has, and it threw out of a
- * render with no error boundary above it.
+ * A name reading `[SEC:X]` was therefore a citation of a section no prompt has, and it threw out of the
+ * render that shows the prompt.
  *
  * **So the bracket is exchanged on the way in and restored on the way out**, by `generatePrompt`, which
  * is the one place all of that text enters. Telling the reader's words from the app's at each site that

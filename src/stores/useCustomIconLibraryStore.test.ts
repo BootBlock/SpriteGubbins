@@ -89,7 +89,7 @@ describe('useCustomIconLibraryStore', () => {
 
   it('refuses a draft the check refuses, changing neither the set nor the library', async () => {
     expect(
-      await store().writeCustomIcon(DEFAULT_PROJECT_ID, { ...RELIC_DRAFT, look: 'a [SEC:X]' }, null),
+      await store().writeCustomIcon(DEFAULT_PROJECT_ID, { ...RELIC_DRAFT, look: 'a relic x5' }, null),
     ).toBe(false);
     expect(rosterIds()).toEqual(['heal-minor']);
     expect(await backend.listCustomIcons()).toEqual([]);

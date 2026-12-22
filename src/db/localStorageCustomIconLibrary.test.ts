@@ -59,7 +59,7 @@ describe('the icon library on the localStorage fallback', () => {
         toCustomIconRow(savedIcon(RELIC)),
         {
           ...toCustomIconRow(savedIcon(SPELL)),
-          entry_json: JSON.stringify({ ...SPELL, look: 'a grid [SEC:X]' }),
+          entry_json: JSON.stringify({ ...SPELL, look: 'a grid x5' }),
         },
         {
           ...toCustomIconRow(savedIcon(TOGGLE)),

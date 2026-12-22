@@ -41,8 +41,8 @@ describe('the library pack’s icon libraries', () => {
   });
 
   it.each([
-    ['a square bracket', { ...RELIC, look: 'a relic [SEC:X]' }],
-    ['a count', { ...RELIC, role: 'Arrow ×5' }],
+    ['a count in its look', { ...RELIC, look: 'a relic x5' }],
+    ['a count in its role', { ...RELIC, role: 'Arrow ×5' }],
     ['a long dash in a role', { ...RELIC, role: 'Relic — of the deep' }],
     ['a slot the catalogue answers to', { ...RELIC, role: 'Heal minor' }],
     ['a slot the overlay sheet answers to', { ...RELIC, role: 'Cooldown sweep' }],

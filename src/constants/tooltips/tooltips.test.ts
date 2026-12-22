@@ -274,7 +274,7 @@ const GUIDANCE: readonly (readonly [string, string])[] = [
   ),
   ['CUSTOM_ICON_REFUSALS.stateEmpty', CUSTOM_ICON_REFUSALS.stateEmpty('first')],
   ['CUSTOM_ICON_REFUSALS.tooLong', CUSTOM_ICON_REFUSALS.tooLong('look', 201)],
-  ['CUSTOM_ICON_REFUSALS.brackets', CUSTOM_ICON_REFUSALS.brackets('state')],
+  ['CUSTOM_ICON_REFUSALS.countMarker', CUSTOM_ICON_REFUSALS.countMarker('state')],
   [
     'CUSTOM_ICON_REFUSALS.taken',
     CUSTOM_ICON_REFUSALS.taken('heal-minor', 'the catalogue’s “Minor healing consumable”'),

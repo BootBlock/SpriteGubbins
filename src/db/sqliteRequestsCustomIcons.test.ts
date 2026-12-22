@@ -125,7 +125,7 @@ describe('the icon library on SQLite', () => {
     const db = database();
     db.exec(
       `INSERT INTO custom_icon_entries (id, project_id, entry_json, updated_at) VALUES
-        ('hostile', '${DEFAULT_PROJECT_ID}', '${JSON.stringify({ ...RELIC, look: 'a relic [SEC:X]' })}', 1),
+        ('hostile', '${DEFAULT_PROJECT_ID}', '${JSON.stringify({ ...RELIC, look: 'a relic x5' })}', 1),
         ('unreadable', '${DEFAULT_PROJECT_ID}', 'not json', 1)`,
     );
     expect(listed(db)).toEqual([null, null]);

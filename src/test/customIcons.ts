@@ -107,14 +107,14 @@ export function customIconSubject(): SubjectDefinition {
 }
 
 /**
- * {@link customIconSubject} as storage might hold it after a hand edit: one more entry, whose look cites
- * a section no prompt carries — what the compiler would throw on if the parser let it through.
+ * {@link customIconSubject} as storage might hold it after a hand edit: one more entry, whose look holds
+ * a count — what would add drawings to its inventory line if the parser let it through.
  */
 export function hostileStoredSubject(): unknown {
   const subject = customIconSubject();
   const hostile = {
     source: 'CUSTOM',
-    entry: { ...RELIC, id: 'hostile-relic', role: 'Hostile relic', look: 'a relic [SEC:X]' },
+    entry: { ...RELIC, id: 'hostile-relic', role: 'Hostile relic', look: 'a relic x5' },
   };
   return JSON.parse(
     JSON.stringify({

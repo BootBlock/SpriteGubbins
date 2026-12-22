@@ -257,11 +257,11 @@ export function applySectionNumbers(template: string, numbers: SectionNumbers): 
  * them would otherwise reach the model as literal template text.
  *
  * **It is applied to app-authored prose only, and the compiler is where that boundary is drawn.**
- * Running it over the value record wholesale would resolve citations in the sixteen free-text
- * subject fields as well, so a reader who typed `[SEC:NOPE]` into one would throw out of the
- * compiler mid-render — the failure {@link assertBlocksResolved} sits before {@link substitute} to
- * avoid. `generatePrompt` therefore resolves the values it authors itself and assigns the values
- * carrying the reader's own text afterwards, untouched.
+ * A reader who typed `[SEC:NOPE]` would otherwise throw out of the compiler mid-render — the failure
+ * {@link assertBlocksResolved} sits before {@link substitute} to avoid. The boundary is held twice:
+ * `generatePrompt` holds the bracket of everything the reader typed (`typedText.ts`), because a
+ * palette's, a rig's or an extra piece's name is composed into the app's own sentences, and
+ * `promptValues` assigns the values that are the reader's text alone after the rest are resolved.
  *
  * One implementation with the template's own citations, so a section added anywhere moves the
  * prompt body's citations and the constants' together.

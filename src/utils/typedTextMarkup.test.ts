@@ -44,6 +44,21 @@ const FIELDS: readonly (readonly [string, Typed])[] = [
       },
     }),
   ],
+  [
+    'rig piece name',
+    (text) => ({
+      subject: {},
+      output: {
+        directionalMode: 'CUTOUT_RIG_SINGLE_DIRECTION',
+        rigContract: {
+          ...UNSUNG_SAVIOUR_HUMANOID_RIG,
+          slots: UNSUNG_SAVIOUR_HUMANOID_RIG.slots.map((slot, at) =>
+            at === 0 ? { ...slot, pack_piece_name: text } : slot,
+          ),
+        },
+      },
+    }),
+  ],
 ];
 
 /** One category's prompt for each end of its series, with `text` typed into the field. */

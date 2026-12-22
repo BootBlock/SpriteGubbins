@@ -163,7 +163,7 @@ describe('SqliteBackend — icons of the reader’s own', () => {
       toCustomIconRow(savedIcon(RELIC)),
       {
         ...toCustomIconRow(savedIcon(SPELL)),
-        entry_json: JSON.stringify({ ...SPELL, look: 'a grid [SEC:X]' }),
+        entry_json: JSON.stringify({ ...SPELL, look: 'a grid x5' }),
       },
       { ...toCustomIconRow(savedIcon(SPELL)), project_id: null },
     ]);
@@ -193,7 +193,7 @@ describe('SqliteBackend — icons of the reader’s own', () => {
     expect(request.pack.customIcons).toEqual([savedIcon(RELIC), savedIcon(SPELL, HARBOUR.id)]);
   });
 
-  it('drops a stored entry citing a section from a preset row, so the preset compiles', async () => {
+  it('drops a stored entry the form would refuse from a preset row, and keeps the rest', async () => {
     const backend = await open();
     const listing = backend.listPresets();
     reply('listPresets', [
@@ -205,7 +205,7 @@ describe('SqliteBackend — icons of the reader’s own', () => {
     if (subject === undefined) throw new Error('the preset did not load');
     // The first icon sheet, which opens the series and draws the reader's own entries.
     const prompt = generatePrompt('ICON', subject, { ...DEFAULT_OUTPUT_CONFIG, sheetIndex: 0 });
-    expect(prompt).not.toContain('[SEC:');
+    expect(prompt).not.toContain('Hostile relic');
     expect(prompt).toContain('Nightcity Keycard Relic ×1');
   });
 });

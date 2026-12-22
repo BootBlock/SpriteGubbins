@@ -20,10 +20,9 @@ import { takenIconSlotNames } from './takenIconSlotNames.ts';
  *
  * **What it refuses, and why each is a refusal rather than a warning:**
  *
- * - **An empty, over-long or bracketed role, look, state or family member** (`customIconTextRefusals`). Each text reaches the inventory, which the
- *   compiler resolves `[SEC:…]` citations over, so a square bracket either throws out of the compiler or
- *   is silently replaced by a section number (R9 of `docs/todo/done/icon-catalogue.md`). An empty text is a
- *   line with nothing to draw, and the limits are `CUSTOM_ICON_LIMITS`'.
+ * - **An empty or over-long role, look, state or family member** (`customIconTextRefusals`). An empty text
+ *   is a line with nothing to draw, and the limits are `CUSTOM_ICON_LIMITS`'. A square bracket is
+ *   accepted: `generatePrompt` keeps the reader's text clear of the template's markers (`typedText.ts`).
  * - **A count in any text, or a long dash in a role or state** (`COUNT_MARKER`, `LINE_SEPARATOR`).
  *   Section 4 reads `×N` as N separate drawings and the dash as the line's divide between role and look,
  *   so either in the reader's words breaks the line: `Arrow ×5` would ask for five arrows in one slot

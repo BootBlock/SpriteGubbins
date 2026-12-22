@@ -51,9 +51,6 @@ export const CUSTOM_ICON_REFUSALS = {
   tooLong: (what: CustomIconText, length: number): string =>
     `Your ${TEXT_NAMES[what]} is ${String(length)} characters long, and a ${TEXT_NAMES[what]} holds at most ${String(CUSTOM_ICON_LIMITS[what])}.`,
 
-  brackets: (what: CustomIconText): string =>
-    `Your ${TEXT_NAMES[what]} contains a square bracket. The prompt uses square brackets for its own section references, so use round brackets instead.`,
-
   countMarker: (what: CustomIconText): string =>
     `Your ${TEXT_NAMES[what]} contains a count, such as “×5” or “x5”. The sheet reads a count as that many separate drawings, so name one icon and leave the count to the game.`,
 
