@@ -9,6 +9,7 @@ import { RESOLUTION_PROFILES } from '../src/types/output.ts';
 import { SUBJECT_CATEGORIES } from '../src/types/subject.ts';
 import { withCompanionOutputs } from '../src/utils/imageConfig.ts';
 import { generatePrompt } from '../src/utils/promptCompiler.ts';
+import { takesCaption } from '../src/utils/takesCaption.ts';
 
 /**
  * Whether a compiled prompt states one scale, or two a line apart (issue #405).
@@ -72,14 +73,17 @@ describe('one scale per prompt', () => {
   });
 
   it('holds for every shipped preset, in the studio a reader loads it into', () => {
-    const clashes = PRESETS.filter((preset) => {
-      const prompt = generatePrompt(
-        preset.category,
-        preset.subject,
-        withCompanionOutputs(preset.output, DEFAULT_OUTPUT_CONFIG),
-      );
-      return statesOwnScale(prompt) && TARGET_LINE.test(prompt);
-    }).map((preset) => preset.name);
+    // A preset whose target takes a caption has no section 2: its one scale is `captionSizing`'s.
+    const clashes = PRESETS.filter((preset) => !takesCaption(preset.output.targetModel))
+      .filter((preset) => {
+        const prompt = generatePrompt(
+          preset.category,
+          preset.subject,
+          withCompanionOutputs(preset.output, DEFAULT_OUTPUT_CONFIG),
+        );
+        return statesOwnScale(prompt) && TARGET_LINE.test(prompt);
+      })
+      .map((preset) => preset.name);
 
     expect(clashes).toStrictEqual([]);
   });

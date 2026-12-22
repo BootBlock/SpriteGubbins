@@ -158,7 +158,7 @@ export const INTERFACE_KIT_PRESETS: readonly PresetArchetype[] = [
       resolutionProfile: 'CUSTOM',
       spriteTargetSize: '96 × 48 px per button slice',
       aspectRatio: 'SQUARE_1_1',
-      targetModel: 'GEMINI_PRO_IMAGE',
+      targetModel: 'IDEOGRAM',
     },
   },
   {

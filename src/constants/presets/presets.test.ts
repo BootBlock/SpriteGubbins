@@ -190,7 +190,12 @@ describe('every shipped preset', () => {
     const prompt = promptFor(preset);
     expect(prompt).not.toMatch(/\[(?:DEFINE|OPTIONAL|IF):|\[\/IF\]|\[N\]/);
     expect(prompt).not.toContain('DEFINED');
-    expect(prompt).toContain(`# MODULAR SPRITE-SHEET SPECIFICATION — ${preset.category}`);
+    // The category is stated in the title of the specification, and in the first line of an Ideogram caption.
+    expect(prompt).toContain(
+      preset.output.targetModel === 'IDEOGRAM'
+        ? `A sprite sheet of game assets, category ${preset.category.toLowerCase()}:`
+        : `# MODULAR SPRITE-SHEET SPECIFICATION — ${preset.category}`,
+    );
   });
 
   it.each(PRESETS)(

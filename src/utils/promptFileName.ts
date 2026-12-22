@@ -1,3 +1,4 @@
+import type { PromptFileType } from './promptFileType.ts';
 import { slugify } from './slugify.ts';
 
 /**
@@ -15,7 +16,9 @@ import { slugify } from './slugify.ts';
  * engine looks a piece up by its name as written, so those are kept verbatim and
  * `rigPieceNameProblem` refuses one that cannot be a file name instead. An empty stem — a blank species, or one written entirely in
  * punctuation — falls back to `sprite` rather than producing a file called `-prompt.md`.
+ *
+ * The extension is the one `promptFileType` gives the target, because one target’s prompt is JSON.
  */
-export function promptFileName(species: string): string {
-  return `${slugify(species) || 'sprite'}-prompt.md`;
+export function promptFileName(species: string, extension: PromptFileType['extension']): string {
+  return `${slugify(species) || 'sprite'}-prompt.${extension}`;
 }

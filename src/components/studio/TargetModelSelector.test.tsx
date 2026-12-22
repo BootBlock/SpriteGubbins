@@ -13,7 +13,7 @@ import { TargetModelSelector } from './TargetModelSelector.tsx';
  * on every entry and read by nothing — but it can only see that the name is *mentioned*. A consumer
  * that looked the description up and then dropped it would satisfy that check and leave the user
  * exactly where they were, so the rendering is asserted here, against the real entries rather than a
- * fixture: these eleven strings are the content, and a test written against invented ones would pass
+ * fixture: these twelve strings are the content, and a test written against invented ones would pass
  * while the shipped copy was missing.
  */
 const LABEL = '3. Target AI Generator';

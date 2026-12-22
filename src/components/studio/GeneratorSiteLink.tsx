@@ -18,7 +18,7 @@ interface GeneratorSiteLinkProps {
  * *generation* surface rather than the vendor's front page — ChatGPT Images, Midjourney's Create
  * page, the BFL Playground — because the next thing a reader does after Copy Prompt is paste it.
  *
- * **Four of the eleven targets have nowhere to open**, and the button stays rather than
+ * **Four of the twelve targets have nowhere to open**, and the button stays rather than
  * disappearing: two of them are weights people run on their own machine, the third names no model at
  * all, and the fourth is an API endpoint whose vendor runs no page in front of it. Each is a finding the
  * reader cannot infer from the name, and a control that comes and goes as the select changes says

@@ -11,7 +11,7 @@ import { kindsIn } from '../../utils/sheetPlanValidation.ts';
  * `kindsIn` rather than declared beside them, as `planDraws` reads its answer, so a plan that
  * gains or loses a looping piece changes what the two sentences say in the same edit.
  */
-const listsRepeatingPieces = (plan: SheetPlan): boolean => kindsIn(plan).includes('tile');
+export const listsRepeatingPieces = (plan: SheetPlan): boolean => kindsIn(plan).includes('tile');
 
 /**
  * What ICON's exclusion line bans in place of backgrounds on a sheet of full-bleed squares — the

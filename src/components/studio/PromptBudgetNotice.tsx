@@ -1,5 +1,6 @@
 import { useOutputStore } from '../../stores/useOutputStore.ts';
 import { describeOverage, describeUsage, readPromptBudget } from '../../utils/promptBudget.ts';
+import { takesCaption } from '../../utils/takesCaption.ts';
 import type { BudgetReading } from '../../utils/promptBudget.ts';
 import { Badge } from '../common/Badge.tsx';
 
@@ -17,8 +18,12 @@ interface PromptBudgetNoticeProps {
  * on. Wording the second as the first would tell a Seedream user their prompt is truncated, which
  * ByteDance do not say and which would send them shortening a brief that is being read in full.
  *
- * Both stay gold rather than one of them going quiet, because the palette reserves gold for "needs
- * attention" and both of these are: the prompt is valid and compiles either way, and what is
+ * **A caption past its ceiling is a third.** The compiler cuts the detail of a caption to fit, so the
+ * sentence that says nothing was trimmed is false there. What is left over the ceiling is the reader's
+ * own text, and only the reader can shorten it.
+ *
+ * All stay gold rather than one of them going quiet, because the palette reserves gold for "needs
+ * attention" and each of these is: the prompt is valid and compiles either way, and what is
  * reported is a disagreement with the target, put where the user is about to act on it.
  */
 const FINDINGS = {
@@ -27,6 +32,12 @@ const FINDINGS = {
     against: 'a documented',
     consequence:
       'The prompt below is unchanged. Nothing here trims it to fit — a specification silently cut to a ceiling would contract for a sheet it no longer describes. Choose a target that reads the whole prompt, or take this one as a starting point to shorten by hand.',
+  },
+  CAPTION_CEILING: {
+    badge: 'Over this target’s ceiling',
+    against: 'a documented',
+    consequence:
+      'The JSON below has the detail of every component cut already, and it is still too long. What is left is the text you typed, which the app does not cut. Shorten your subject fields, or choose a target that reads the full specification.',
   },
   GUIDANCE: {
     badge: 'Past this target’s advised length',
@@ -50,8 +61,9 @@ const FINDINGS = {
  * `UNPUBLISHED` and `NO_VENDOR` carry no figure to measure against, and `readPromptBudget` answers
  * `null` for both.
  *
- * As with {@link ComponentBudgetNotice}, nothing is trimmed — what is reported is a disagreement,
- * put where the user is about to act on it.
+ * As with {@link ComponentBudgetNotice}, the notice trims nothing — what is reported is a disagreement,
+ * put where the user is about to act on it. A caption is the one prompt the compiler has cut before it
+ * arrives here, and its finding says so.
  */
 export function PromptBudgetNotice({ prompt }: PromptBudgetNoticeProps) {
   const targetModel = useOutputStore((state) => state.output.targetModel);
@@ -61,14 +73,22 @@ export function PromptBudgetNotice({ prompt }: PromptBudgetNoticeProps) {
   // document at the same moment as its text is not reliably announced. `Toast` documents why.
   return (
     <div aria-live="polite" aria-atomic="true">
-      {reading?.isOver === true && <BudgetFinding reading={reading} />}
+      {reading?.isOver === true && <BudgetFinding reading={reading} isCaption={takesCaption(targetModel)} />}
     </div>
   );
 }
 
 /** The panel itself, worded for whichever kind of figure the prompt has gone past. */
-function BudgetFinding({ reading }: { readonly reading: BudgetReading }) {
-  const finding = FINDINGS[reading.budget.kind];
+function BudgetFinding({
+  reading,
+  isCaption,
+}: {
+  readonly reading: BudgetReading;
+  /** Whether the prompt is a caption, which the compiler cut before this measured it. */
+  readonly isCaption: boolean;
+}) {
+  const finding =
+    FINDINGS[isCaption && reading.budget.kind === 'CEILING' ? 'CAPTION_CEILING' : reading.budget.kind];
 
   return (
     <section className="animate-fade-in mb-3 rounded-2xl border border-gold/30 bg-gold/10 p-4 shadow-lg">

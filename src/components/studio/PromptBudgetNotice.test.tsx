@@ -49,6 +49,17 @@ describe('PromptBudgetNotice', () => {
     expect(screen.getByText(/Nothing here trims it to fit/)).toBeInTheDocument();
   });
 
+  it('tells an Ideogram reader that the caption is cut already, and does not call it unchanged', () => {
+    // The compiler cuts a caption's detail to the ceiling, so one that is still over it holds only
+    // what the reader typed. "Nothing here trims it" would be false for this target alone.
+    renderFor('IDEOGRAM', 'x'.repeat(10_001));
+
+    expect(screen.getByText('Over this target’s ceiling')).toBeInTheDocument();
+    expect(screen.getByText(/against a documented 10000/)).toBeInTheDocument();
+    expect(screen.getByText(/has the detail of every component cut already/)).toBeInTheDocument();
+    expect(screen.queryByText(/unchanged/)).toBeNull();
+  });
+
   it('says nothing for a target whose vendor published no figure', () => {
     // Silence means nobody stated one, never that Midjourney reads everything — which is why there
     // is no reassuring case in the copy for a reader to mistake for one.

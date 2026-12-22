@@ -111,7 +111,7 @@ const TOOLTIP_SETS = discoverTooltipSets();
  * checked.
  *
  * `TARGET_MODELS` earns its place here for the reason its own selector gives: the ⓘ beside that
- * control explains what a target model *is*, in one sentence for all eleven, and the half that can
+ * control explains what a target model *is*, in one sentence for all twelve, and the half that can
  * only be written per target is rendered under the control instead. It is the control's own
  * explanation shown a second way, not a label — so it is held to the same rules.
  */

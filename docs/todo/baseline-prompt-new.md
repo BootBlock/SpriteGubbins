@@ -2199,6 +2199,7 @@ reassuring tick, and why a figure is only ever added with a source beside it.
 | `FLUX` | **512 tokens** | `MAX_LENGTH` in Black Forest Labs' own FLUX.2 inference code, shared by [dev] and [klein]. FLUX.1 dev matches it; Schnell reads 256. |
 | `FLUX_API` | **32,000 tokens** | Advertised FLUX.2 text input limit on the hosted tier. *(Added later — see the correction below.)* |
 | `QWEN_IMAGE` | **4,500 tokens** | Model input token limit — the tightest ceiling here the whole specification still fits inside. |
+| `IDEOGRAM` | **10,000 characters** | The `prompt` field: "What to generate, up to 10,000 characters". *(Added later — see the note below.)* |
 | `SEEDREAM` | **600 English words**, as guidance | ByteDance state it on the `prompt` parameter itself, and describe scattered information and overlooked details past it — degradation, not truncation, so the studio words it as a trade-off. |
 | `GPT_IMAGE` | **32,000 characters** | "The maximum length is 32000 characters for the GPT image models" — the Images API's `prompt` parameter. |
 | `GEMINI_PRO_IMAGE` | **65,536 tokens** | Model input token limit. |
@@ -2339,6 +2340,15 @@ A pinned third-party version is a claim with an expiry date; it wants re-checkin
 > background from a prompt alone, which 5.0 did not have, so the target now takes the `TRANSPARENT` key
 > and the Background Key note names the two request options. The 600-word advice is unchanged. No page
 > found says that 5.5 plans its layout: ByteDance say that of 5.0 Pro, and the self-audit rests on it.
+
+> **Target added on 22 December 2026 — `IDEOGRAM` (Ideogram 4.6), and its prompt is not this template.**
+> Its prompt field takes [10,000 characters](https://developer.ideogram.ai/v2/api-reference/images/generate),
+> which the specification passes, and it accepts a
+> [structured JSON prompt](https://docs.ideogram.ai/prompting/json-prompting). `generatePrompt` returns that
+> caption, built by `src/utils/ideogramCaption/` from the same resolved facts, and no section of this
+> template reaches the target. The caption leaves out the depth order, where each rig piece attaches, the
+> other sheets of a series and the assembly text. Ideogram takes no negative prompt, so each category's
+> exclusions are stated as what they protect (`promptText/captionExclusions.ts`).
 
 > **Corrected after shipping — Qwen's negative block was emitted through a channel Alibaba do not
 > document, and the emitted text changed** ([issue #153](https://github.com/BootBlock/spriteGubbins/issues/153)).

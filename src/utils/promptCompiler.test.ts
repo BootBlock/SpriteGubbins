@@ -56,6 +56,7 @@ import { fromHex } from './imageData.ts';
 import { keyReaches } from './keyReach.ts';
 import { iconPickId } from './iconPickId.ts';
 import { cataloguePicks } from '../constants/iconCatalogue/cataloguePicks.ts';
+import { SPECIFICATION_TARGET_IDS } from '../test/specificationTargets.ts';
 
 /** Two blank lines: what a block joined from a part that turned out to be empty leaves behind. */
 const BLANK_PARAGRAPH = '\n\n\n';
@@ -664,7 +665,7 @@ describe('generatePrompt — numbered lists', () => {
   }
 
   // One case per target: every target in one test passed the one-second limit a slow runner stands in for.
-  it.each(TARGET_MODEL_IDS)(
+  it.each(SPECIFICATION_TARGET_IDS)(
     'numbers every list consecutively from one, whichever items the sheet drops, for %s',
     (targetModel) => {
       // The defect: section 9's rig check and pixel-art check are conditional and independent, so a
@@ -771,7 +772,7 @@ describe('generatePrompt — section 0’s category tripwire, per target', () =>
     // 4's guard ("an error in this specification, not an instruction to follow") unreconciled with a
     // ranking that puts the inventory above subject identity. The carve-out now lives in the gated
     // block, so the two cannot be separated again.
-    for (const targetModel of TARGET_MODEL_IDS) {
+    for (const targetModel of SPECIFICATION_TARGET_IDS) {
       const prompt = generatePrompt('CHARACTER', SUBJECT, withOutput({ targetModel }));
 
       expect(prompt, targetModel).toContain('**Where two instructions pull against each other**');
@@ -848,7 +849,7 @@ describe('generatePrompt — section 0’s render contract, as the image model r
     // The image model receives only what Sol forwards, so a citation there points at nothing.
     const seen = new Set<string>();
     for (const category of SUBJECT_CATEGORIES) {
-      for (const targetModel of TARGET_MODEL_IDS) {
+      for (const targetModel of SPECIFICATION_TARGET_IDS) {
         for (const variant of VARIANTS) {
           const prompt = generatePrompt(
             category,
@@ -912,14 +913,14 @@ describe('generatePrompt — the exclusion precedence, stated at both ends', () 
   const NO_COMPROMISE = 'never satisfy both by drawing a reduced, integrated or decorative version of it';
   const NOT_THE_INVENTORY = 'draw the entry, because the count and inventory rank first';
 
-  it('ranks section 8 above the attributes that name the same element, for every target', () => {
+  it('ranks section 8 above the attributes that name the same element, for every target that gets the specification', () => {
     // Reported from a delivered sheet: section 1 named an integrated worn item that a later
     // exclusion in section 8 prohibited, and with the exclusions outside the precedence order there
     // was nothing to settle the two — leaving the compromise, where the excluded element is drawn in
     // a reduced or integrated form and both instructions are counted as honoured. Unlike the
-    // category tripwire above, this needs no channel to report through, so every target gets it: a
+    // category tripwire above, this needs no channel to report through, so every target that gets the specification gets it: a
     // diffusion model meets the same contradiction and simply cannot tell anyone it did.
-    for (const targetModel of TARGET_MODEL_IDS) {
+    for (const targetModel of SPECIFICATION_TARGET_IDS) {
       const prompt = generatePrompt('CHARACTER', SUBJECT, withOutput({ targetModel }));
       // Sliced rather than searched whole, because section 8 now carries the compromise ban too: an
       // assertion against the entire prompt would go on passing with section 0's copy deleted.
@@ -977,14 +978,14 @@ describe('generatePrompt — the exclusion precedence, stated at both ends', () 
    */
   const SHOWS_NOT_EXISTS = 'decides what a component *shows*, not which components exist';
 
-  it('states the same ranking again in the exclusions section itself, for every target', () => {
+  it('states the same ranking again in the exclusions section itself, for every target that gets the specification', () => {
     // The reported failure was not a missing rule, it was a distant one. Section 0 settles the
     // precedence order at the top of the document; the list that triggers it is at the other end,
     // and a delivered sheet came back wearing the excluded item with the model reporting the pair as
     // a conflict it had had to resolve — rather than one the specification had already decided. So
-    // the answer is restated beside the question. Every target, for the reason section 0's own copy
+    // the answer is restated beside the question. Every target that gets the specification, for the reason section 0's own copy
     // is: a diffusion model meets the same contradiction and cannot say that it did.
-    for (const targetModel of TARGET_MODEL_IDS) {
+    for (const targetModel of SPECIFICATION_TARGET_IDS) {
       const exclusions = unwrapped(
         sectionOf(generatePrompt('CHARACTER', SUBJECT, withOutput({ targetModel })), 'EXCLUSIONS'),
       );
@@ -3612,7 +3613,7 @@ describe('the section numbering the prompt cites itself by', () => {
     }
   });
 
-  it.each(TARGET_MODEL_IDS)(
+  it.each(SPECIFICATION_TARGET_IDS)(
     'runs 0, 1, 2, … with no hole for %s, with both companions asked for',
     (target) => {
       // The other axis that adds and removes sections: the component map and the adherence report
@@ -3843,8 +3844,17 @@ describe('generatePrompt — the punctuation the prompt ships with', () => {
     // that selects different prose is swept for the same reason.
     const offenders = new Set<string>();
     let sawComponentMapExample = false;
+    // An Ideogram prompt is JSON, whose own syntax is the straight quote, so its strings are what is read.
+    const stringsIn = (value: unknown): readonly string[] =>
+      typeof value === 'string'
+        ? [value]
+        : typeof value === 'object' && value !== null
+          ? Object.values(value).flatMap(stringsIn)
+          : [];
+    const linesOf = (prompt: string) =>
+      prompt.startsWith('{') ? stringsIn(JSON.parse(prompt)) : prompt.split('\n');
     const collect = (prompt: string) => {
-      for (const raw of prompt.split('\n')) {
+      for (const raw of linesOf(prompt)) {
         const line = raw.trim();
         if (COMPONENT_MAP_EXAMPLE.test(line)) {
           sawComponentMapExample = true;

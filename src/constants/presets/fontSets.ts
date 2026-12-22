@@ -16,7 +16,7 @@ import type { PresetArchetype } from '../../types/preset.ts';
  * makes rather than a rule the app enforces. Lettering is the deliverable image generators get wrong
  * most often, and a set with three malformed glyphs has to be redrawn by hand — so the archetypes
  * lead with the targets most likely to return something usable, while the category itself stays
- * available on all eleven. `categories/font.ts` says the same thing to the reader, under
+ * available on all twelve. `categories/font.ts` says the same thing to the reader, under
  * `Font Family`, which is where somebody choosing this category will read it.
  *
  * **Autoregressive is not `deliberates`, and the two are easy to conflate here.** Three of the four

@@ -35,6 +35,7 @@ const DELIBERATING_IMAGE_ONLY = ['SEEDREAM'] as const;
 /** Everything else — single-pass endpoints with no channel to answer back through. */
 const SINGLE_PASS = [
   'QWEN_IMAGE',
+  'IDEOGRAM',
   'MIDJOURNEY',
   'STABLE_DIFFUSION',
   'FLUX',

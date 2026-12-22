@@ -47,7 +47,7 @@ import type { CategoryDefinition } from '../../types/subject.ts';
  *
  * **Whether a target can deliver a usable set is a separate question, and it is not gated here.**
  * Diffusion targets render glyphs unreliably and the autoregressive ones do better, but that is a
- * claim about output nobody in this repository has measured against all eleven — so the category is
+ * claim about output nobody in this repository has measured against all twelve — so the category is
  * offered to every target and the risk is stated in `Font Family`’s own guidance, where a reader
  * choosing the category will read it. A capability gate written on an assumption would hide the
  * category from targets that can do it and vouch for ones that cannot.

@@ -15,6 +15,7 @@ const SEPARATE_FIELD_BLOCK: Readonly<Record<TargetModelId, string | null>> = {
   GEMINI_PRO_IMAGE: null,
   SEEDREAM: null,
   QWEN_IMAGE: QWEN_NEGATIVE_BLOCK,
+  IDEOGRAM: null,
   MIDJOURNEY: null,
   STABLE_DIFFUSION: STABLE_DIFFUSION_NEGATIVE_BLOCK,
   FLUX: null,
